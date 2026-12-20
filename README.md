@@ -6,3 +6,11 @@ Fuente de https://tgponeleonda.neocities.org. Todo lo que está en `public/` se 
 - El deploy **no borra** archivos de Neocities (`cleanup: false`): lo que ya está online y no está en el repo queda como está.
 - Requiere el secreto `NEOCITIES_API_KEY` (Settings → Secrets and variables → Actions).
 - Cuidado: si agregás `public/index.html`, reemplaza el index online.
+
+## Cuentas (Supabase)
+
+- `supabase/schema.sql`: tablas `profiles`, `scores`, `saves` con RLS. Pegarlo en Supabase → SQL Editor → Run.
+- `public/tgp-config.js`: poner la **URL** y la clave **anon** del proyecto (nunca la `service_role`). Vacío = los juegos andan como siempre, sin cuentas.
+- `public/tgp-cuentas.js`: expone `window.TGP` (login, perfil, `submitScore`, `topScores`, `saveGame`, `loadGame`). Cada juego lo incluye con `<script src="../tgp-config.js"></script><script src="../tgp-cuentas.js"></script>`.
+- En Supabase → Authentication → URL Configuration, poner `https://tgponeleonda.neocities.org` como Site URL (para los mails de confirmación y recuperación).
+- Conectado hasta ahora: TGPETRIS (puntaje online al terminar la partida y pestaña "Online"; en coop se usa la cuenta del jugador 1).

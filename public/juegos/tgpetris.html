@@ -104,6 +104,7 @@ select{font-family:var(--ui);font-size:14px;background:var(--panel2);color:var(-
 @media (max-width:640px){.cols{grid-template-columns:1fr}.rs{grid-template-columns:70px 1fr 78px}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
+<script src="../tgp-config.js"></script><script src="../tgp-cuentas.js"></script>
 </head><body>
 
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -160,7 +161,7 @@ select{font-family:var(--ui);font-size:14px;background:var(--panel2);color:var(-
 <section id="scores" class="screen" hidden>
   <div class="setwrap">
     <h2>PUNTAJES</h2>
-    <div class="seg" id="hsTabs"><button data-t="coop">2 jugadores</button><button data-t="solo">1 jugador</button></div>
+    <div class="seg" id="hsTabs"><button data-t="coop">2 jugadores</button><button data-t="solo">1 jugador</button><button data-t="online" id="hsOnlineTab" hidden>Online</button></div>
     <div class="box" id="hsBox"></div>
     <div class="row"><button class="btn primary" id="bScoresBack">VOLVER</button></div>
   </div>
@@ -505,6 +506,7 @@ function gameOver(){
     `<span>Puntos</span><b>${G.score}</b><span>Líneas</span><b>${G.lines}</b><span>Líneas coop</span><b>${G.coop}</b><span>Súper líneas coop</span><b>${G.sup}</b><span>Nivel</span><b>${G.level}</b>`+
     `<span>Piezas J1 / J2</span><b>${G.pl[0].placed} / ${G.pl[1].placed}</b><span>Tiempo</span><b>${mm}:${String(ss).padStart(2,'0')}</b><span>Récord</span><b>${S.best}</b>`;
   $('#overRec').hidden=!rec;
+  if(window.TGP&&TGP.profile&&G.score>0)TGP.submitScore('tgpetris',solo?'solo':'coop',G.score,{lines:G.lines,level:G.level,coop:G.coop,sup:G.sup});
   const list=solo?S.hs1:S.hs;
   const qual=G.score>0&&(list.length<10||G.score>list[list.length-1].s);
   hsPending=qual?{mode:G.mode,s:G.score,l:G.lines,c:G.coop,v:G.level,u:G.sup}:null;
@@ -664,9 +666,18 @@ $('#bOMenu').onclick=()=>{sfx.click();G.state='menu';show('menu')};
 const cleanName=v=>String(v).toUpperCase().replace(/[^A-ZÑ]/g,'').slice(0,3);
 function checkHs(){const solo=hsPending&&hsPending.mode==='solo';$('#hsSave').disabled=!(hsPending&&cleanName($('#hn1').value).length===3&&(solo||cleanName($('#hn2').value).length===3))}
 let hsTab='coop';
+function renderOnline(box){
+  box.innerHTML='<p class="hsempty">Cargando…</p>';
+  Promise.all([TGP.topScores('tgpetris','coop',10),TGP.topScores('tgpetris','solo',10)]).then(([c,o])=>{
+    const t=(h,l)=>`<h3 style="margin:10px 0 4px">${h}</h3>`+(l.length?'<table class="hstable"><thead><tr><th>#</th><th>JUGADOR</th><th>PUNTOS</th></tr></thead><tbody>'+l.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.avatar)} <i>${esc(e.username)}</i></td><td>${e.score}</td></tr>`).join('')+'</tbody></table>':'<p class="hsempty">Sin puntajes todavía.</p>');
+    box.innerHTML=t('2 jugadores (cuenta del jugador 1)',c)+t('1 jugador',o);
+  });
+}
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderScores(){
   const box=$('#hsBox'),solo=hsTab==='solo',list=solo?S.hs1:S.hs;
   document.querySelectorAll('#hsTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===hsTab));
+  if(hsTab==='online'){renderOnline(box);return}
   if(!list.length){box.innerHTML='<p class="hsempty">Todavía no hay puntajes en este modo. Jugá una partida y entrá a la lista.</p>';return}
   box.innerHTML=solo?
     '<table class="hstable"><thead><tr><th>#</th><th>JUGADOR</th><th>PUNTOS</th><th>NIVEL</th><th>LÍNEAS</th></tr></thead><tbody>'+
@@ -690,6 +701,7 @@ for(const id of['#hn1','#hn2'])$(id).addEventListener('input',e=>{e.target.value
 $('#hn1').addEventListener('keydown',e=>{if(e.key==='Enter'){if(hsPending&&hsPending.mode==='solo')saveHs();else $('#hn2').focus()}});
 $('#hn2').addEventListener('keydown',e=>{if(e.key==='Enter')saveHs()});
 $('#hsSave').onclick=saveHs;
+if(window.TGP&&TGP.enabled)TGP.ready.then(()=>{$('#hsOnlineTab').hidden=false});
 $('#bScores').onclick=()=>{ac();sfx.click();hsNew=null;renderScores();show('scores')};
 $('#bScoresBack').onclick=()=>{sfx.click();show('menu')};
 
