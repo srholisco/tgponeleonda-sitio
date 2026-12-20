@@ -52,3 +52,12 @@ create policy "subir mi puntaje"    on public.scores   for insert with check (au
 create policy "borrar mi puntaje"   on public.scores   for delete using (auth.uid() = user_id);
 -- Partidas guardadas: privadas.
 create policy "mis partidas"        on public.saves    for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Permisos de la API (por si "Grant API access to new tables automatically" está desmarcado).
+-- La seguridad real la ponen las políticas RLS de arriba.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.scores to anon, authenticated;
+grant update (avatar) on public.profiles to authenticated;
+grant insert, delete on public.scores to authenticated;
+grant usage, select on sequence public.scores_id_seq to authenticated;
+grant select, insert, update, delete on public.saves to authenticated;
