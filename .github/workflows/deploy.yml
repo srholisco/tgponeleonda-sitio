@@ -1,0 +1,22 @@
+name: Deploy a Neocities
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: neocities-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Sube solo lo que cambió de public/. No borra nada de Neocities (cleanup: false).
+      - uses: neocities/deploy-to-neocities@v1
+        with:
+          api_token: ${{ secrets.NEOCITIES_API_KEY }}
+          cleanup: false
+          dist_dir: public
