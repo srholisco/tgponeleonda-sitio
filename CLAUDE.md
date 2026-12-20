@@ -27,7 +27,7 @@ Este repo es **público**: no anotar acá contraseñas, claves privadas, mails n
 - Después del push: mirar la pestaña Actions del repo y, si hay red, la página publicada.
 
 ## Estado (diciembre 2026)
-- Hecho: cuentas, partidas guardadas y ranking en los 8 juegos; perfiles, búsqueda, amigos y mensajes; botón "Transferir por Mercado Pago" (copia el alias y abre Mercado Pago) en Redes y en "Apoyá el proyecto".
+- Hecho: botones táctiles en TGPETRIS (solo en pantallas táctiles; 1 o 2 jugadores, vertical y horizontal); cuentas, partidas guardadas y ranking en los 8 juegos; perfiles, búsqueda, amigos y mensajes; botón "Transferir por Mercado Pago" (copia el alias y abre Mercado Pago) en Redes y en "Apoyá el proyecto".
 - Ideas sin pedir todavía: monedas compartidas entre juegos, subir foto de perfil, bloquear o denunciar usuarios. Si se crea un link de pago de monto abierto, va en el botón de Mercado Pago.
 - Pendiente de confirmar por quien administra: que el ranking y las físicas anden bien en su compu.
 
