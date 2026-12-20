@@ -1,0 +1,56 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>TGPONELE ONDA</title>
+<style>html,body{margin:0;height:100%;background:#0b0b10;color:#eee;font-family:system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}canvas{max-width:100%;max-height:100%;background:#12121c}
+#lang{position:fixed;top:8px;left:8px;z-index:5;background:#1b1b2a;color:#eee;border:1px solid #ff3da5;border-radius:8px;padding:5px 8px;font-size:14px}
+#ui{position:fixed;left:0;right:0;bottom:12px;text-align:center;z-index:5;display:none}
+#ui button,#ui a{background:#c6ff3d;color:#111;border:0;border-radius:10px;padding:11px 16px;font-size:16px;font-weight:700;margin:4px;text-decoration:none;display:inline-block;cursor:pointer}
+#ui a{background:#ff3da5;color:#fff}</style></head><body>
+<select id="lang" aria-label="Language"></select>
+<div id="wrap"><canvas id="c" width="360" height="640"></canvas></div>
+<div id="ui"><button id="rt"></button><button id="sh"></button><a id="mo" href="../index.html#juegos"></a></div>
+<script src="../tgp-config.js"></script><script src="../tgp-cuentas.js"></script>
+<script>
+const TR={"en": {"tap": "Tap to start", "score": "Score", "best": "Best", "over": "Game over", "retry": "Play again", "share": "Share score", "copied": "Copied!", "more": "More games", "title": "Cumbia Stack", "sub": "Tap to drop the block. Stack it perfectly.", "perfect": "PERFECT!", "stext": "I stacked {n} blocks in Cumbia Stack. Beat me:"}, "es": {"tap": "Tocá para empezar", "score": "Puntos", "best": "Récord", "over": "Fin del juego", "retry": "Jugar de nuevo", "share": "Compartir puntaje", "copied": "¡Copiado!", "more": "Más juegos", "title": "Cumbia Stack", "sub": "Tocá para soltar el bloque. Apilalo perfecto.", "perfect": "¡PERFECTO!", "stext": "Apilé {n} bloques en Cumbia Stack. Ganame:"}, "pt": {"tap": "Toque para começar", "score": "Pontos", "best": "Recorde", "over": "Fim de jogo", "retry": "Jogar de novo", "share": "Compartilhar", "copied": "Copiado!", "more": "Mais jogos", "title": "Cumbia Stack", "sub": "Toque para soltar o bloco. Empilhe perfeito.", "perfect": "PERFEITO!", "stext": "Empilhei {n} blocos no Cumbia Stack. Me vença:"}, "fr": {"tap": "Touche pour jouer", "score": "Score", "best": "Record", "over": "Partie finie", "retry": "Rejouer", "share": "Partager", "copied": "Copié !", "more": "Plus de jeux", "title": "Cumbia Stack", "sub": "Touche pour lâcher le bloc. Empile parfaitement.", "perfect": "PARFAIT !", "stext": "J'ai empilé {n} blocs dans Cumbia Stack. Bats-moi :"}, "de": {"tap": "Tippen zum Start", "score": "Punkte", "best": "Rekord", "over": "Spiel vorbei", "retry": "Nochmal", "share": "Teilen", "copied": "Kopiert!", "more": "Mehr Spiele", "title": "Cumbia Stack", "sub": "Tippe, um den Block fallen zu lassen. Stapel perfekt.", "perfect": "PERFEKT!", "stext": "Ich habe {n} Blöcke in Cumbia Stack gestapelt. Schlag mich:"}, "ru": {"tap": "Нажми, чтобы начать", "score": "Счёт", "best": "Рекорд", "over": "Игра окончена", "retry": "Ещё раз", "share": "Поделиться", "copied": "Скопировано!", "more": "Ещё игры", "title": "Cumbia Stack", "sub": "Нажимай, чтобы бросить блок. Складывай ровно.", "perfect": "ИДЕАЛЬНО!", "stext": "Я сложил {n} блоков в Cumbia Stack. Побей:"}, "tr": {"tap": "Başlamak için dokun", "score": "Skor", "best": "Rekor", "over": "Oyun bitti", "retry": "Tekrar oyna", "share": "Paylaş", "copied": "Kopyalandı!", "more": "Daha fazla oyun", "title": "Cumbia Stack", "sub": "Bloğu bırakmak için dokun. Tam üst üste koy.", "perfect": "MÜKEMMEL!", "stext": "Cumbia Stack'te {n} blok dizdim. Geç beni:"}};const LANGS={"en": "English", "es": "Español", "pt": "Português", "fr": "Français", "de": "Deutsch", "ru": "Русский", "tr": "Türkçe"};
+function pickLang(){try{const s=localStorage.getItem('tg_lang');if(s&&TR[s])return s}catch(e){}const n=((navigator.language||'en')+'').slice(0,2).toLowerCase();return TR[n]?n:'en'}
+let LANG=pickLang(),T=TR[LANG];
+const sel=document.getElementById('lang');for(const k in LANGS){const o=document.createElement('option');o.value=k;o.textContent=LANGS[k];sel.appendChild(o)}
+function applyLang(){T=TR[LANG];sel.value=LANG;document.documentElement.lang=LANG;document.title=T.title+' · TGPONELE ONDA';rt.textContent=T.retry;sh.textContent=T.share;mo.textContent=T.more}
+const rt=document.getElementById('rt'),sh=document.getElementById('sh'),mo=document.getElementById('mo'),ui=document.getElementById('ui');
+sel.onchange=()=>{LANG=sel.value;try{localStorage.setItem('tg_lang',LANG)}catch(e){}applyLang()};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=360,H=640,KEY='cumbiastack';
+let best=0;try{best=+localStorage.getItem('best_'+KEY)||0}catch(e){}
+function saveBest(n){if(n>best){best=n;try{localStorage.setItem('best_'+KEY,n)}catch(e){}}}
+function txt(s,x,y,size,col,al){ctx.font='700 '+size+'px system-ui,sans-serif';ctx.fillStyle=col||'#fff';ctx.textAlign=al||'center';ctx.fillText(s,x,y)}
+function wrap(s,x,y,size,col,max){const w=s.split(' ');let l='';ctx.font='600 '+size+'px system-ui,sans-serif';for(const a of w){const t=l?l+' '+a:a;if(ctx.measureText(t).width>max&&l){txt(l,x,y,size,col);y+=size+6;l=a}else l=t}txt(l,x,y,size,col)}
+sh.onclick=async()=>{const m=T.stext.replace('{n}',window.__score||0)+' '+location.href.split('?')[0];try{if(navigator.share){await navigator.share({text:m});return}}catch(e){}try{await navigator.clipboard.writeText(m);sh.textContent=T.copied;setTimeout(()=>sh.textContent=T.share,1500)}catch(e){prompt(m)}};
+rt.onclick=()=>{ui.style.display='none';reset()};
+function over(n){window.__score=n;saveBest(n);if(n>0&&window.TGP)TGP.submitScore('cumbiastack','',n);ui.style.display='block'}
+document.addEventListener('visibilitychange',()=>{});
+let st,blocks,cur,dir,speed,score,hue,pop,state,cam,perfectN,fall;
+function reset(){const w=200;blocks=[{x:W/2-w/2,w:w,h:hue=Math.random()*360}];score=0;speed=2.2;state='ready';cam=0;pop=0;perfectN=0;fall=[];spawn()}
+function spawn(){const b=blocks[blocks.length-1];cur={x:dir>0?-b.w:W,w:b.w,h:(b.h+14)%360};dir=blocks.length%2?1:-1;cur.x=dir>0?-cur.w:W}
+let dir0=1;dir=1;
+function drop(){if(state==='over')return;if(state==='ready'){state='play';return}
+ const b=blocks[blocks.length-1];const l=Math.max(cur.x,b.x),r=Math.min(cur.x+cur.w,b.x+b.w);const ov=r-l;
+ if(ov<=0){fall.push({x:cur.x,w:cur.w,y:0,v:0,h:cur.h});state='over';over(score);return}
+ if(Math.abs(cur.x-b.x)<5){cur.x=b.x;cur.w=b.w;pop=30;perfectN++;if(perfectN>=3&&cur.w<220)cur.w=Math.min(220,cur.w+6)}else{perfectN=0;
+  if(cur.x<b.x)fall.push({x:cur.x,w:b.x-cur.x,y:0,v:0,h:cur.h});else fall.push({x:b.x+b.w,w:cur.x+cur.w-(b.x+b.w),y:0,v:0,h:cur.h});cur.x=l;cur.w=ov}
+ blocks.push({x:cur.x,w:cur.w,h:cur.h});score++;speed=Math.min(6,2.2+score*0.07);spawn();}
+function loop(){requestAnimationFrame(loop);
+ if(state==='play'){cur.x+=dir*speed;if(cur.x>W-0&&dir>0)dir=-1;if(cur.x+cur.w<0&&dir<0)dir=1}
+ const bh=26,target=Math.max(0,(blocks.length-8)*bh);cam+=(target-cam)*.1;
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'hsl('+((blocks.length*14)%360)+',45%,14%)');g.addColorStop(1,'#0b0b10');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const base=H-90+cam;
+ blocks.forEach((b,i)=>{ctx.fillStyle='hsl('+b.h+',85%,58%)';ctx.fillRect(b.x,base-i*bh,b.w,bh-2)});
+ if(state!=='over'){ctx.fillStyle='hsl('+cur.h+',85%,62%)';ctx.fillRect(cur.x,base-blocks.length*bh,cur.w,bh-2)}
+ fall.forEach(f=>{f.v+=.6;f.y+=f.v;ctx.fillStyle='hsl('+f.h+',70%,45%)';ctx.fillRect(f.x,base-(blocks.length)*bh+f.y,f.w,bh-2)});fall=fall.filter(f=>f.y<700);
+ txt(score,W/2,70,56,'#fff');txt(T.best+': '+best,W/2,98,16,'#c6ff3d');
+ if(pop>0){txt(T.perfect,W/2,140,26,'#ff3da5');pop--}
+ if(state==='ready'){txt(T.title,W/2,200,34,'#c6ff3d');wrap(T.sub,W/2,236,16,'#ddd',300);txt(T.tap,W/2,H-30,20,'#ff3da5')}
+ if(state==='over'){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);txt(T.over,W/2,230,36,'#ff3da5');txt(T.score+': '+score,W/2,280,26);txt(T.best+': '+best,W/2,312,18,'#c6ff3d')}}
+function tap(e){if(e.target.closest&&e.target.closest('#ui,#lang'))return;e.preventDefault();drop()}
+document.addEventListener('pointerdown',tap);document.addEventListener('keydown',e=>{if(e.code==='Space')drop()});
+
+
+applyLang();reset();loop();
+</script></body></html>

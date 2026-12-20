@@ -49,8 +49,14 @@
     sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { storageKey: 'tgp.auth', persistSession: true, autoRefreshToken: true } });
     var s = (await sb.auth.getSession()).data.session;
     T.user = s ? s.user : null; await loadProfile();
-    sb.auth.onAuthStateChange(async function (_e, ses) {
-      T.user = ses ? ses.user : null; await loadProfile(); emit();
+    sb.auth.onAuthStateChange(function (ev, ses) {
+      // setTimeout: supabase-js se traba si se consulta la base dentro de este callback.
+      setTimeout(async function () {
+        T.user = ses ? ses.user : null; await loadProfile();
+        if (ev === 'PASSWORD_RECOVERY') mode = 'newpass';
+        emit();
+        if (ev === 'PASSWORD_RECOVERY') T.openLogin();
+      }, 0);
     });
     emit();
   }).catch(function (e) { console.error('TGP', e); T.enabled = false; });
@@ -90,6 +96,7 @@
       '#tgpBox h2{margin:0 0 12px;font-size:18px}#tgpBox label{display:block;margin:10px 0 4px;font-size:13px;opacity:.8}' +
       '#tgpBox input{width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #fff4;background:#0c0c11;color:#fff;font-size:15px}' +
       '#tgpBox button{margin-top:12px;padding:8px 14px;border-radius:8px;border:0;background:#6c5ce7;color:#fff;font-weight:600;cursor:pointer;font-size:14px}' +
+      '#tgpSlot #tgpBtn{position:static;padding:8px 12px;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}' +
       '#tgpBox button.sec{background:#2b2b38}#tgpBox .av{display:flex;flex-wrap:wrap;gap:6px}#tgpBox .av button{margin:0;padding:4px 8px;font-size:20px;background:#2b2b38}' +
       '#tgpBox .av button.on{outline:2px solid #6c5ce7}#tgpMsg{margin-top:10px;font-size:13px;min-height:1em;color:#ffb86b}');
     document.head.appendChild(st);
@@ -99,7 +106,12 @@
     btn = el('button', { id: 'tgpBtn', type: 'button' }); btn.onclick = function () { T.openLogin(); };
     panel = el('div', { id: 'tgpPanel', hidden: '' }); panel.onclick = function (e) { if (e.target === panel) panel.hidden = true; };
     panel.appendChild(el('div', { id: 'tgpBox' }));
-    document.body.append(btn, panel);
+    // Si la página tiene <span id="tgpSlot">, el botón va ahí; si no, flota arriba a la derecha.
+    var slot = document.getElementById('tgpSlot');
+    if (slot) slot.appendChild(btn); else document.body.appendChild(btn);
+    document.body.appendChild(panel);
+    // Que escribir en el panel no dispare los controles del juego.
+    panel.addEventListener('keydown', function (e) { e.stopPropagation(); });
   }
   function box() { return document.getElementById('tgpBox'); }
   function msg(t) { var m = document.getElementById('tgpMsg'); if (m) m.textContent = t || ''; }
@@ -115,7 +127,7 @@
   function friendly(err) {
     var m = (err && err.message) || 'Error';
     if (/Invalid login/i.test(m)) return 'Email o contraseña incorrectos.';
-    if (/already registered|duplicate|unique/i.test(m)) return 'Ese email o nombre de usuario ya está en uso.';
+    if (/already registered|duplicate|unique|Database error saving/i.test(m)) return 'Ese email o nombre de usuario ya está en uso.';
     if (/Password should/i.test(m)) return 'La contraseña tiene que tener al menos 6 caracteres.';
     if (/Email not confirmed/i.test(m)) return 'Confirmá tu email (te mandamos un link).';
     return m;
@@ -123,6 +135,16 @@
   var mode = 'login', chosenAv = AVATARS[0];
   T.openLogin = function () {
     build(); panel.hidden = false; var b = box();
+    if (T.user && mode === 'newpass') {
+      b.innerHTML = '<h2>Nueva contraseña</h2><label>Contraseña</label><input id="tgpP" type="password" autocomplete="new-password"><div id="tgpMsg"></div><button id="tgpGo" type="button">Guardar</button> <button class="sec" id="tgpX" type="button">Cerrar</button>';
+      bind('tgpX', function () { mode = 'login'; panel.hidden = true; });
+      bind('tgpGo', async function () {
+        var r = await sb.auth.updateUser({ password: document.getElementById('tgpP').value });
+        if (r.error) return msg(friendly(r.error));
+        mode = 'login'; panel.hidden = true;
+      });
+      return;
+    }
     if (T.user) {
       b.innerHTML = '<h2>' + esc(T.profile ? T.profile.avatar + ' ' + T.profile.username : 'Mi cuenta') + '</h2><p style="opacity:.7;margin:0">' + esc(T.user.email || '') + '</p>' +
         '<label>Avatar</label><div class="av">' + AVATARS.map(function (a) { return '<button type="button" data-a="' + a + '"' + (T.profile && T.profile.avatar === a ? ' class="on"' : '') + '>' + a + '</button>'; }).join('') + '</div>' +

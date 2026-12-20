@@ -1,0 +1,150 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>TGPONELE Ritmo</title>
+<meta name="claude:search" content="Juego de ritmo para navegador con música RKT y cumbia 420 generada en el momento. Se tocan tres carriles al compás, con el dedo o con las teclas A, S y D, y se busca el mejor puntaje y combo. Colores neón sobre fondo violeta oscuro, estilo arcade musical.">
+<style>
+/* layout: una sola columna tipo arcade: marcador, pista, menú superpuesto */
+:root{--bg:#150c22;--panel:#231538;--fg:#fbf6ff;--muted:#b9a8d4;--l0:#ff4fa3;--l1:#c8ff3d;--l2:#37e0ff;--line:#3d2a5e;color-scheme:dark}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+main{height:100%;box-sizing:border-box;max-width:460px;margin:0 auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:8px}
+h1,h2,.num{font-family:"Bungee",Impact,sans-serif;font-weight:400;margin:0}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+header h1{font-size:17px}
+.num{font-size:20px;font-variant-numeric:tabular-nums;color:var(--l1)}
+#stage{position:relative;flex:1;min-height:420px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.screen{position:absolute;inset:0;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+.screen h2{font-size:28px;line-height:1.1;text-wrap:balance}
+.screen p{margin:0;color:var(--muted);line-height:1.45}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;color:var(--fg);background:transparent;border:2px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;text-decoration:none;display:flex;justify-content:space-between;gap:8px}
+button:hover,.btn:hover{border-color:var(--l2)}
+:focus-visible{outline:3px solid var(--l1);outline-offset:2px}
+.primary{background:var(--l1);border-color:var(--l1);color:#150c22;justify-content:center}
+input{font:600 15px Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg);border:2px solid var(--line);border-radius:10px;padding:10px;min-width:0;flex:1;text-transform:uppercase}
+.row{display:flex;gap:8px}
+small{color:var(--muted)}
+#langrow{display:flex;justify-content:flex-end}#lang{font:600 12px Inter,system-ui,sans-serif;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600&display=swap">
+<main>
+<div id="langrow"><select id="lang" aria-label="Language"></select></div>
+<header><h1>TGPONELE RITMO</h1><span class="num" id="score">0</span></header>
+<div id="stage">
+<canvas id="cv" aria-label="Pista de juego"></canvas>
+<section class="screen" id="menu">
+<h2 data-i="h2">Pegale al ritmo</h2>
+<p data-i="how">Tocá cada carril cuando la ficha llega a la línea. En compu: teclas A, S y D.</p>
+<button id="s0" data-song="0"><span>Cumbia del barrio</span><small id="b0"></small></button>
+<button id="s1" data-song="1"><span>RKT a fondo</span><small id="b1"></small></button>
+<button id="s2" data-song="2"><span>Turbo 420 (VIP)</span><small id="b2">bloqueado</small></button>
+<div id="vip">
+<p data-i="vipinfo">El Pase VIP suma el tema Turbo 420 y el modo sin fallos para practicar. Comprándolo apoyás el juego.</p>
+<div class="row" style="margin-top:8px"><a class="btn" href="https://sucuchito.app/tgponele" target="_blank" rel="noopener" data-i="store">Ir a la tienda</a></div>
+<div class="row" style="margin-top:8px"><input id="code" data-ph="code" placeholder="Código VIP" aria-label="Código VIP"><button id="unlock" data-i="unlock">Activar</button></div>
+<small id="msg" role="status"></small>
+</div>
+<label id="practiceRow" hidden><input type="checkbox" id="practice" style="flex:none"> <span data-i="practice">Modo sin fallos</span></label>
+<p><a href="https://sucuchito.app/tgponele" target="_blank" rel="noopener" style="color:var(--l2)" data-i="more">Sonidos, plugins y beats de TGPONELE</a></p>
+</section>
+<section class="screen" id="end" hidden>
+<h2 id="endTitle">Terminaste</h2>
+<p id="endStats"></p>
+<button class="primary" id="again" data-i="again">Jugar de nuevo</button>
+<button id="share" data-i="share">Copiar mi puntaje</button>
+<button id="back" data-i="back">Elegir otro tema</button>
+<p><a href="https://sucuchito.app/tgponele" target="_blank" rel="noopener" style="color:var(--l2)" data-i="own">¿Querés hacer tus propios temas? Mirá la tienda</a></p>
+</section>
+</div>
+</main>
+<script src="../tgp-config.js"></script><script src="../tgp-cuentas.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const TR={"en": {"h2": "Hit the beat", "how": "Tap each lane when the note reaches the line. On a computer: keys A, S and D.", "locked": "locked", "record": "best", "vipinfo": "The VIP pass adds the Turbo 420 track and a no-fail practice mode. Buying it supports the game.", "store": "Go to the shop", "code": "VIP code", "unlock": "Unlock", "more": "Sounds, plugins and beats by TGPONELE", "practice": "No-fail mode", "badcode": "That code is not valid. Copy it exactly as it came in the purchase email.", "needvip": "Turbo 420 unlocks with the VIP pass.", "done": "Finished", "great": "You're a machine!", "good": "Nice!", "cut": "The party got cut short", "stats": "{song}: {score} points. You hit {hits} of {total} ({pct}%). Best combo: {best}.", "again": "Play again", "share": "Copy my score", "copied": "Copied", "back": "Pick another track", "own": "Want to make your own tracks? Visit the shop", "sharetxt": "I scored {score} points on \"{song}\" in TGPONELE Ritmo. Can you beat me?", "perfect": "AMAZING!", "okw": "GOOD", "miss": "MISS", "ready": "GET READY...", "aria": "Game lanes"}, "es": {"h2": "Pegale al ritmo", "how": "Tocá cada carril cuando la ficha llega a la línea. En compu: teclas A, S y D.", "locked": "bloqueado", "record": "récord", "vipinfo": "El Pase VIP suma el tema Turbo 420 y el modo sin fallos para practicar. Comprándolo apoyás el juego.", "store": "Ir a la tienda", "code": "Código VIP", "unlock": "Activar", "more": "Sonidos, plugins y beats de TGPONELE", "practice": "Modo sin fallos", "badcode": "Ese código no es. Copialo tal como llegó en el mail de compra.", "needvip": "Turbo 420 se activa con el Pase VIP.", "done": "Terminaste", "great": "¡Sos una máquina!", "good": "¡Buena!", "cut": "Se cortó la joda", "stats": "{song}: {score} puntos. Acertaste {hits} de {total} ({pct}%). Mejor combo: {best}.", "again": "Jugar de nuevo", "share": "Copiar mi puntaje", "copied": "Copiado", "back": "Elegir otro tema", "own": "¿Querés hacer tus propios temas? Mirá la tienda", "sharetxt": "Hice {score} puntos en \"{song}\" de TGPONELE Ritmo. ¿Me ganás?", "perfect": "¡TREMENDO!", "okw": "BIEN", "miss": "UY", "ready": "PREPARATE...", "aria": "Pista de juego"}, "pt": {"h2": "Acerte o ritmo", "how": "Toque em cada pista quando a nota chegar à linha. No computador: teclas A, S e D.", "locked": "bloqueado", "record": "recorde", "vipinfo": "O Passe VIP adiciona a faixa Turbo 420 e o modo sem erros para praticar. Ao comprar, você apoia o jogo.", "store": "Ir à loja", "code": "Código VIP", "unlock": "Ativar", "more": "Sons, plugins e beats da TGPONELE", "practice": "Modo sem erros", "badcode": "Esse código não vale. Copie exatamente como veio no e-mail da compra.", "needvip": "Turbo 420 é liberada com o Passe VIP.", "done": "Terminou", "great": "Você é uma máquina!", "good": "Boa!", "cut": "A festa acabou cedo", "stats": "{song}: {score} pontos. Você acertou {hits} de {total} ({pct}%). Melhor combo: {best}.", "again": "Jogar de novo", "share": "Copiar minha pontuação", "copied": "Copiado", "back": "Escolher outra faixa", "own": "Quer fazer suas próprias faixas? Veja a loja", "sharetxt": "Fiz {score} pontos em \"{song}\" no TGPONELE Ritmo. Você me vence?", "perfect": "INCRÍVEL!", "okw": "BOM", "miss": "OPS", "ready": "PREPARE-SE...", "aria": "Pista do jogo"}, "fr": {"h2": "Suivez le rythme", "how": "Touchez chaque piste quand la note atteint la ligne. Sur ordinateur : touches A, S et D.", "locked": "verrouillé", "record": "record", "vipinfo": "Le pass VIP ajoute le morceau Turbo 420 et un mode sans échec pour s'entraîner. L'acheter soutient le jeu.", "store": "Aller à la boutique", "code": "Code VIP", "unlock": "Activer", "more": "Sons, plugins et beats de TGPONELE", "practice": "Mode sans échec", "badcode": "Ce code n'est pas valide. Copiez-le exactement comme dans l'e-mail d'achat.", "needvip": "Turbo 420 se débloque avec le pass VIP.", "done": "Terminé", "great": "Quelle machine !", "good": "Bien !", "cut": "La fête s'est arrêtée trop tôt", "stats": "{song} : {score} points. Vous avez réussi {hits} sur {total} ({pct} %). Meilleur combo : {best}.", "again": "Rejouer", "share": "Copier mon score", "copied": "Copié", "back": "Choisir un autre morceau", "own": "Envie de créer vos propres morceaux ? Voyez la boutique", "sharetxt": "J'ai fait {score} points sur « {song} » dans TGPONELE Ritmo. Tu peux me battre ?", "perfect": "GÉNIAL !", "okw": "BIEN", "miss": "RATÉ", "ready": "PRÉPAREZ-VOUS...", "aria": "Pistes de jeu"}, "de": {"h2": "Triff den Beat", "how": "Tippe jede Spur an, wenn die Note die Linie erreicht. Am Computer: Tasten A, S und D.", "locked": "gesperrt", "record": "Rekord", "vipinfo": "Der VIP-Pass schaltet den Titel Turbo 420 und einen Übungsmodus ohne Fehler frei. Mit dem Kauf unterstützt du das Spiel.", "store": "Zum Shop", "code": "VIP-Code", "unlock": "Aktivieren", "more": "Sounds, Plugins und Beats von TGPONELE", "practice": "Modus ohne Fehler", "badcode": "Dieser Code ist ungültig. Kopiere ihn genau so, wie er in der Kauf-E-Mail stand.", "needvip": "Turbo 420 wird mit dem VIP-Pass freigeschaltet.", "done": "Fertig", "great": "Du bist eine Maschine!", "good": "Gut!", "cut": "Die Party war zu früh vorbei", "stats": "{song}: {score} Punkte. Du hast {hits} von {total} getroffen ({pct} %). Bester Combo: {best}.", "again": "Nochmal spielen", "share": "Meine Punkte kopieren", "copied": "Kopiert", "back": "Anderen Titel wählen", "own": "Willst du eigene Tracks machen? Schau in den Shop", "sharetxt": "Ich habe {score} Punkte bei „{song}\" in TGPONELE Ritmo. Schlägst du mich?", "perfect": "WAHNSINN!", "okw": "GUT", "miss": "DANEBEN", "ready": "MACH DICH BEREIT...", "aria": "Spielspuren"}, "ru": {"h2": "Попади в ритм", "how": "Нажимай на дорожку, когда нота доходит до линии. На компьютере: клавиши A, S и D.", "locked": "закрыто", "record": "рекорд", "vipinfo": "VIP-пропуск открывает трек Turbo 420 и режим тренировки без ошибок. Покупая его, ты поддерживаешь игру.", "store": "В магазин", "code": "VIP-код", "unlock": "Активировать", "more": "Звуки, плагины и биты от TGPONELE", "practice": "Режим без ошибок", "badcode": "Этот код не подходит. Скопируй его точно так, как в письме о покупке.", "needvip": "Turbo 420 открывается с VIP-пропуском.", "done": "Готово", "great": "Ты машина!", "good": "Хорошо!", "cut": "Вечеринка закончилась рано", "stats": "{song}: {score} очков. Попаданий: {hits} из {total} ({pct}%). Лучшее комбо: {best}.", "again": "Играть снова", "share": "Скопировать результат", "copied": "Скопировано", "back": "Выбрать другой трек", "own": "Хочешь делать свои треки? Загляни в магазин", "sharetxt": "Я набрал {score} очков в «{song}» в TGPONELE Ritmo. Сможешь побить?", "perfect": "ОГОНЬ!", "okw": "ХОРОШО", "miss": "МИМО", "ready": "ПРИГОТОВЬСЯ...", "aria": "Дорожки игры"}, "tr": {"h2": "Ritme vur", "how": "Nota çizgiye geldiğinde her şeride dokun. Bilgisayarda: A, S ve D tuşları.", "locked": "kilitli", "record": "rekor", "vipinfo": "VIP bilet Turbo 420 parçasını ve hatasız pratik modunu ekler. Satın alarak oyuna destek olursun.", "store": "Mağazaya git", "code": "VIP kodu", "unlock": "Etkinleştir", "more": "TGPONELE'den sesler, eklentiler ve beat'ler", "practice": "Hatasız mod", "badcode": "Bu kod geçerli değil. Satın alma e-postasındaki gibi aynen kopyala.", "needvip": "Turbo 420, VIP bilet ile açılır.", "done": "Bitti", "great": "Tam bir makinesin!", "good": "Güzel!", "cut": "Parti erken bitti", "stats": "{song}: {score} puan. {total} notanın {hits} tanesini vurdun (%{pct}). En iyi kombo: {best}.", "again": "Tekrar oyna", "share": "Puanımı kopyala", "copied": "Kopyalandı", "back": "Başka parça seç", "own": "Kendi parçalarını yapmak ister misin? Mağazaya bak", "sharetxt": "TGPONELE Ritmo'da \"{song}\" parçasında {score} puan yaptım. Beni geçebilir misin?", "perfect": "HARİKA!", "okw": "İYİ", "miss": "KAÇTI", "ready": "HAZIRLAN...", "aria": "Oyun şeritleri"}};const LANGS={"en": "English", "es": "Español", "pt": "Português", "fr": "Français", "de": "Deutsch", "ru": "Русский", "tr": "Türkçe"};const LOC={"en": "en-US", "es": "es-AR", "pt": "pt-BR", "fr": "fr-FR", "de": "de-DE", "ru": "ru-RU", "tr": "tr-TR"};function pickLang(){try{const s=localStorage.getItem('tg_lang');if(s&&LANGS[s])return s}catch(e){}const n=(navigator.language||'en').slice(0,2).toLowerCase();return LANGS[n]?n:'en'}let LANG=pickLang();const t=k=>TR[LANG][k];const fmt=n=>n.toLocaleString(LOC[LANG]);const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});document.querySelectorAll('[data-ph]').forEach(e=>{e.placeholder=t(e.dataset.ph);e.setAttribute('aria-label',t(e.dataset.ph))});document.title=document.title;}function buildLangSelect(on){const s=document.getElementById('lang');if(!s)return;Object.keys(LANGS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=LANGS[k];s.appendChild(o)});s.value=LANG;s.addEventListener('change',()=>{on(s.value);s.blur()})}
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const COL=['#ff4fa3','#c8ff3d','#37e0ff'];
+const SONGS=[
+ {name:'Cumbia del barrio',bpm:96,bars:24,root:45,prog:[0,0,5,7],dens:0},
+ {name:'RKT a fondo',bpm:108,bars:28,root:43,prog:[0,8,3,10],dens:1},
+ {name:'Turbo 420',bpm:122,bars:32,root:41,prog:[0,3,8,7],dens:2}];
+const CHARTS=[
+ [[0,4,8,12],[0,4,6,8,12],[0,3,8,11,12],[0,4,8,10,12,14]],
+ [[0,3,6,8,12],[0,3,6,8,11,14],[0,2,4,8,10,12],[0,3,6,10,12,14]],
+ [[0,2,4,6,8,11,14],[0,3,6,8,10,12,14],[0,2,3,6,8,10,11,14],[0,2,4,8,10,12,13,14]]];
+let ac,out,noiseBuf,song,cur=0,notes=[],t0=0,step=0,playing=false,timer,score=0,combo=0,best=0,hits=0,misses=0,life=100,flash=[0,0,0],word='',wordT=0,vip=store.get('tg_vip')==='1';
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function tone(t,f,d,type,v,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)}
+function noise(t,d,v,freq){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=freq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+d+.02)}
+function playStep(i,t){
+ const s=i%16,bar=Math.floor(i/16),ch=song.root+song.prog[bar%4],d=song.dens;
+ if(d===0){if(s%4===0)tone(t,130,.18,'sine',.7,45);if(s%4===2)noise(t,.09,.25,3000);if(s%4===3)noise(t,.05,.18,5000);}
+ else{if(s%4===0)tone(t,150,.2,'sine',.8,42);if(s===3||s===6||s===11||s===14)noise(t,.11,.4,1500);if(s%2===0)noise(t,.03,.14,7000);}
+ if(s===0||s===6||s===8||(d&&s===11))tone(t,hz(ch-12),.22,'square',.13);
+ if(s%4===2){tone(t,hz(ch+12),.1,'sawtooth',.05);tone(t,hz(ch+19),.1,'sawtooth',.04)}
+ if(bar>=2&&CHARTS[d][bar%4].includes(s)){const scale=[0,3,5,7,10];tone(t,hz(ch+24+scale[(s*3+bar)%5]),.16,'triangle',.14)}
+}
+function build(){notes=[];const sp=60/song.bpm/4;for(let b=2;b<song.bars;b++){CHARTS[song.dens][b%4].forEach((s,k)=>{notes.push({t:(b*16+s)*sp,lane:(k+b+(s>>2))%3,done:false})})}}
+function start(n){
+ cur=n;song=SONGS[n];
+ if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ ac.resume();if(out)out.disconnect();out=ac.createGain();out.gain.value=.7;out.connect(ac.destination);
+ build();score=combo=best=hits=misses=0;life=100;step=0;t0=ac.currentTime+.4;playing=true;word='';
+ $('menu').hidden=$('end').hidden=true;$('score').textContent='0';
+ clearInterval(timer);const sp=60/song.bpm/4,total=song.bars*16;
+ timer=setInterval(()=>{while(step<total&&t0+step*sp<ac.currentTime+.15){playStep(step,t0+step*sp);step++}if(ac.currentTime>t0+total*sp+.5)finish(true)},30);
+}
+function say(w){word=w;wordT=performance.now()}
+function hit(l){
+ if(!playing)return;flash[l]=performance.now();
+ const now=ac.currentTime-t0-(ac.outputLatency||0);
+ let bn=null,bd=.16;for(const n of notes){if(!n.done&&n.lane===l){const d=Math.abs(n.t-now);if(d<bd){bd=d;bn=n}}}
+ if(!bn){combo=0;return}
+ bn.done=true;hits++;combo++;best=Math.max(best,combo);life=Math.min(100,life+2);
+ const perfect=bd<.065;score+=(perfect?100:60)*(1+Math.min(3,Math.floor(combo/10)));
+ say(perfect?t('perfect'):t('okw'));$('score').textContent=score;
+}
+function finish(ok){
+ if(!playing)return;playing=false;clearInterval(timer);if(!ok)out.disconnect(),out=null;
+ const practice=$('practice').checked;
+ if(!practice&&score>(+store.get('tg_b'+cur)||0))store.set('tg_b'+cur,score);
+  if(!practice&&score>0&&window.TGP)TGP.submitScore('ritmo',String(cur),score,{hits:hits});
+ const pct=Math.round(100*hits/notes.length);
+ $('endTitle').textContent=!ok?t('cut'):pct>=90?t('great'):pct>=60?t('good'):t('done');
+ $('endStats').textContent=fill(t('stats'),{song:song.name,score,hits,total:notes.length,pct,best});
+ $('end').hidden=false;$('share').textContent=t('share');refresh();
+}
+function refresh(){
+ for(let i=0;i<3;i++){const b=+store.get('tg_b'+i)||0;$('b'+i).textContent=(i===2&&!vip)?t('locked'):(b?t('record')+' '+b:'')}
+ $('vip').hidden=vip;$('practiceRow').hidden=!vip;
+}
+function hash(s){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h}
+const VIPH=hash(['TGP','RITMO','VIP','420'].join('-'));
+$('unlock').onclick=()=>{if(hash($('code').value.trim().toUpperCase())===VIPH){vip=true;store.set('tg_vip','1');refresh()}else $('msg').textContent=t('badcode')};
+document.querySelectorAll('[data-song]').forEach(b=>b.onclick=()=>{const n=+b.dataset.song;if(n===2&&!vip){$('msg').textContent=t('needvip');$('code').focus();return}start(n)});
+$('again').onclick=()=>start(cur);
+$('back').onclick=()=>{$('end').hidden=true;$('menu').hidden=false};
+$('share').onclick=()=>{const x=fill(t('sharetxt'),{score,song:song.name});const b=$('share');navigator.clipboard.writeText(x).then(()=>b.textContent=t('copied')).catch(()=>b.textContent=x)};
+const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0;
+function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(size).observe(cv);
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();hit(Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/r.width*3))))});
+addEventListener('keydown',e=>{if(e.repeat)return;const l={a:0,s:1,d:2,arrowleft:0,arrowdown:1,arrowright:2}[e.key.toLowerCase()];if(l!==undefined&&playing){e.preventDefault();hit(l)}});
+function draw(){
+ requestAnimationFrame(draw);if(!W)return;g.clearRect(0,0,W,H);
+ const lw=W/3,y0=H-90,now=ac&&playing?ac.currentTime-t0-(ac.outputLatency||0):0,p=performance.now();
+ for(let l=0;l<3;l++){const f=Math.max(0,1-(p-flash[l])/180);g.fillStyle=COL[l];g.globalAlpha=.05+f*.3;g.fillRect(l*lw,0,lw,H);g.globalAlpha=1;g.strokeStyle=COL[l];g.lineWidth=4;g.strokeRect(l*lw+10,y0-17,lw-20,34)}
+ if(!playing)return;
+ for(const n of notes){if(n.done)continue;const dt=n.t-now;
+  if(dt<-.16){n.done=true;misses++;combo=0;say(t('miss'));if(!$('practice').checked){life-=7}continue}
+  if(dt>1.8)break;const y=y0*(1-dt/1.8);g.fillStyle=COL[n.lane];g.fillRect(n.lane*lw+14,y-13,lw-28,26)}
+ g.fillStyle='#3d2a5e';g.fillRect(12,12,W-24,8);g.fillStyle=life>35?'#c8ff3d':'#ff4fa3';g.fillRect(12,12,(W-24)*Math.max(0,life)/100,8);
+ g.textAlign='center';g.fillStyle='#fbf6ff';
+ if(combo>1){g.font='40px Bungee, Impact, sans-serif';g.fillText('x'+combo,W/2,70)}
+ if(now<60/song.bpm*7){g.font='22px Bungee, Impact, sans-serif';g.fillText(t('ready'),W/2,H/2)}
+ else if(p-wordT<400){g.font='24px Bungee, Impact, sans-serif';g.fillText(word,W/2,H*.4)}
+ if(life<=0)finish(false);
+}
+buildLangSelect(l=>{LANG=l;try{localStorage.setItem('tg_lang',l)}catch(e){}applyLang();$('cv').setAttribute('aria-label',t('aria'));refresh()});
+applyLang();$('cv').setAttribute('aria-label',t('aria'));refresh();draw();
+</script>

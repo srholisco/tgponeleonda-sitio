@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIUDADANOS DEL TODO · TGPONELE ONDA</title>
+<meta name="description" content="CIUDADANOS DEL TODO, por TGPONELE ONDA. Juegos para jugar gratis, beats, plugins y clases de TGPONELE ONDA. RKT, cumbia 420, trap, hard trap y new jazz. Subempresa al dominio mundial.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#110e1b;--panel:#1b1730;--line:#2f2850;--text:#f2eefc;--mute:#a79fc4;--lime:#c6f23a;--pink:#ff3d81;--r:14px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font:400 16px/1.55 Inter,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(17,14,27,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px}
+.logo{font:400 20px Bungee,sans-serif;letter-spacing:.5px;text-decoration:none}
+.logo b{color:var(--lime);font-weight:400}
+nav{display:flex;gap:6px}
+nav a{padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px}
+nav a:hover,nav a:focus-visible{color:var(--text);background:var(--panel);outline:none}
+.hero{padding:56px 0 28px}
+h1{font:400 clamp(38px,8vw,84px)/.98 Bungee,sans-serif;margin:0 0 18px;max-width:11ch}
+h1 span{color:var(--lime)}
+.hero p{max-width:46ch;color:var(--mute);font-size:18px;margin:0 0 24px}
+.cta{display:inline-block;background:var(--lime);color:#14200a;font-weight:800;padding:13px 22px;border-radius:999px;text-decoration:none}
+.cta:hover,.cta:focus-visible{background:#d8ff55;outline:3px solid #fff3}
+section{padding:44px 0}
+h2{font:400 clamp(26px,4vw,38px)/1.1 Bungee,sans-serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 22px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.gcard{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:border-color .15s,transform .15s}
+.gcard:hover,.gcard:focus-visible,.gcard[aria-pressed=true]{border-color:var(--lime)}
+.gcard:hover{transform:translateY(-2px)}
+.gcard .tag{font-size:12px;font-weight:800;color:var(--lime)}
+.gcard h3{margin:0;font:400 20px Bungee,sans-serif}
+.gcard p{margin:0;color:var(--mute);font-size:14px}
+.gcard .go{margin-top:auto;font-weight:800;font-size:14px;color:var(--pink)}
+.stage{margin-top:18px;background:#000;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:none}
+.stage.on{display:block}
+.stage .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--panel);font-weight:600;font-size:14px;gap:12px}
+.stage .bar a,.stage .bar button{all:unset;cursor:pointer;color:var(--lime);font-weight:800}
+.stage iframe{display:block;width:100%;height:min(86vh,820px);border:0;background:#000}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;text-decoration:none}
+.item:hover,.item:focus-visible{border-color:var(--pink);outline:none}
+.item .n{font-weight:600;line-height:1.3}
+.item .k{font-size:13px;color:var(--mute)}
+.item .p{font:400 17px Bungee,sans-serif;color:var(--lime);white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.box h3{margin:0 0 10px;font:400 18px Bungee,sans-serif}
+.box iframe{width:100%;border:0;border-radius:10px;display:block}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+.links a{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);text-decoration:none;font-weight:600}
+.links a:hover,.links a:focus-visible{border-color:var(--lime);outline:none}
+.load{all:unset;cursor:pointer;display:inline-block;padding:10px 16px;border-radius:999px;background:var(--line);font-weight:800}
+.load:hover,.load:focus-visible{background:#3d3466}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:14px}
+@media (max-width:560px){nav a{padding:8px 9px;font-size:13px}.logo{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.cov{display:block;margin:-16px -16px 6px;border-radius:13px 13px 0 0;overflow:hidden;line-height:0}.cov svg{width:100%;height:auto;display:block}.item{justify-content:flex-start}.item .th{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;background:var(--line)}.item>span:not(.p){flex:1;min-width:0}.item .p{margin-left:auto}.chans{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.chans button{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--ink);color:var(--text);font:600 13px Inter,sans-serif;cursor:pointer}.chans button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}.tgp{display:grid;gap:14px}.tgp .box iframe{height:min(80vh,640px);background:#000}.tgp p{margin:0 0 10px;color:var(--mute)}#xx{max-height:640px;overflow:auto}#xx .twitter-tweet{margin:0 0 10px!important}header.top{background:color-mix(in srgb,var(--ink) 92%,transparent)}
+#dice{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--lime);cursor:pointer;display:grid;place-items:center;padding:0;flex:none}
+#dice:hover{border-color:var(--lime)}
+#dice:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+#dice svg{width:26px;height:26px}
+#dice.roll svg{animation:dspin .45s linear infinite}
+@keyframes dspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#dice.roll svg{animation:none}}
+body,header.top,.item,.gcard,.box,.card{transition:background-color .25s,color .25s,border-color .25s}
+.logo{display:flex;flex-direction:column;line-height:1.05}.lsub{font:400 10px/1.2 Bungee,sans-serif;margin-top:3px;opacity:.9;letter-spacing:1px}@media(max-width:600px){.logo{font-size:12px}.lsub{font-size:8px}}
+.links a{display:inline-flex;align-items:center;gap:9px}.links svg{width:20px;height:20px;flex:none}.links a.cafe{background:var(--lime);border-color:var(--lime);color:#0b0710}.links a.cafe:hover,.links a.cafe:focus-visible{filter:brightness(1.1);border-color:var(--text)}
+#tgpSlot{display:flex;flex:none}#tgpSlot:empty{display:none}
+.stage .rank{padding:12px 14px;background:var(--panel);border-top:1px solid var(--line);font-size:14px}.stage .rank[hidden]{display:none}.rank h4{margin:8px 0 4px;color:var(--lime)}.rank ol{margin:0;padding-left:22px}.rank li span{float:right;font-weight:800}.rank p{margin:4px 0;color:var(--mute)}
+@media (max-width:760px){header.top .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:8px;gap:8px}header.top nav{order:5;width:100%;justify-content:center}}
+</style></head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="logo" href="#">CIUDADANOS DEL TODO<small class="lsub">TGPONELE <b>ONDA</b></small></a>
+ <nav aria-label="Secciones"><a href="#juegos">Juegos</a><a href="#tienda">Tienda</a><a href="#tgp">TGP</a><a href="#redes">Redes</a></nav><span id="tgpSlot"></span><button id="dice" type="button" aria-label="Tirar el dado: cambiar los colores del sitio" title="Tirar el dado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/></svg></button>
+</div></header>
+<main>
+<div class="wrap hero">
+ <h1>Jugá, escuchá, <span>producí.</span></h1>
+ <p>Ocho juegos gratis que se juegan acá mismo, y los beats, plugins y clases de TGPONELE ONDA para hacer tu propio RKT, cumbia 420, trap, hard trap y new jazz. Subempresa al dominio mundial.</p>
+ <a class="cta" href="#juegos">Elegir un juego</a>
+</div>
+<section id="juegos"><div class="wrap">
+ <h2>Juegos</h2><p class="sub">Tocá uno y se abre abajo. Funcionan en el celu y en la compu.</p>
+ <div class="games" id="games"></div>
+ <div class="stage" id="stage"><div class="bar"><span id="gname"></span><span><button id="grank" type="button" aria-expanded="false" hidden>Ranking</button> &nbsp; <a id="gopen" href="#" target="_blank" rel="noopener">Abrir sola</a> &nbsp; <button id="gclose">Cerrar</button></span></div><div class="rank" id="rank" hidden></div><iframe id="gframe" title="Juego" allow="autoplay; fullscreen"></iframe></div>
+</div></section>
+<section id="tienda"><div class="wrap">
+ <h2>Tienda</h2><p class="sub">Lo que se compra en nuestra tienda de Sucuchito. El pago y la entrega se hacen ahí.</p>
+ <div class="shop">
+  <a class="item" href="https://sucuchito.app/tgponele/productos/tgponele-rkt-kit-vol-1-sonidos-rkt-y-cumbia-420"><img class="th" loading="lazy" alt="" src="https://img.sucuchito.app/product-images/a8fcefbb-9a30-4fdb-8ce0-f04f0ac871ba/2b3d52ff-0b38-43eb-b50e-f5f7fd2d4274/057863a7-8801-42be-88d3-4cd6f57c24d2.webp/640.webp"><span><span class="n">RKT Kit Vol. 1</span><br><span class="k">Sonidos RKT y cumbia 420</span></span><span class="p">$4.990</span></a>
+  <a class="item" href="https://sucuchito.app/tgponele/productos/tgponele-fx-multiefecto-vst3-windows"><img class="th" loading="lazy" alt="" src="https://img.sucuchito.app/product-images/a8fcefbb-9a30-4fdb-8ce0-f04f0ac871ba/bf99c298-d5aa-43cf-9055-63eec17d0fcf/18b0ba43-69fe-43e2-bdc6-6a499d8429dc.webp/640.webp"><span><span class="n">TGPONELE FX</span><br><span class="k">Multiefecto VST3 para Windows</span></span><span class="p">$9.990</span></a>
+  <a class="item" href="https://sucuchito.app/tgponele/productos/tgponele-onda-sintetizador-vst3-windows"><img class="th" loading="lazy" alt="" src="https://img.sucuchito.app/product-images/a8fcefbb-9a30-4fdb-8ce0-f04f0ac871ba/34923e44-777b-4dca-8953-597888740456/0da8c50f-e712-42d5-8bcf-8faaafb19dea.webp/640.webp"><span><span class="n">TGPONELE ONDA</span><br><span class="k">Sintetizador VST3 para Windows</span></span><span class="p">$14.990</span></a>
+  <a class="item" href="https://sucuchito.app/tgponele/productos/combo-tgponele-fx-onda-kit-rkt"><img class="th" loading="lazy" alt="" src="https://img.sucuchito.app/product-images/a8fcefbb-9a30-4fdb-8ce0-f04f0ac871ba/1a14cb96-c0d8-4b41-9bd4-dda0ea8873c7/79cf1d33-a500-4c0c-923e-bc003c765102.webp/640.webp"><span><span class="n">Combo FX + ONDA + Kit RKT</span><br><span class="k">Todo junto, más barato</span></span><span class="p">$24.990</span></a>
+  <a class="item" href="https://sucuchito.app/tgponele/productos/guia-tu-primer-beat-rkt-y-cumbia-420-en-fl-studio"><img class="th" loading="lazy" alt="" src="https://img.sucuchito.app/product-images/a8fcefbb-9a30-4fdb-8ce0-f04f0ac871ba/b8ba86fc-ee71-427d-bc2d-cbbdd7002aa8/3c4553e8-ee7b-484e-9bed-0c6e4eb2ec9f.webp/640.webp"><span><span class="n">Guía: tu primer beat</span><br><span class="k">RKT y cumbia 420 en FL Studio</span></span><span class="p">$3.500</span></a>
+  <a class="item" href="https://sucuchito.app/tgponele/productos/clase-online-de-produccion-en-fl-studio-1-hora"><img class="th" loading="lazy" alt="" src="https://img.sucuchito.app/product-images/a8fcefbb-9a30-4fdb-8ce0-f04f0ac871ba/6df1e89d-6641-4d97-90c2-a8015ff33c1f/72773875-797e-49c2-be91-c148d20c5421.webp/640.webp"><span><span class="n">Clase online de producción</span><br><span class="k">1 hora en FL Studio</span></span><span class="p">$15.000</span></a>
+  <a class="item" href="https://sucuchito.app/tgponele/productos/beat-a-medida-rkt-cumbia-420-o-trap"><img class="th" loading="lazy" alt="" src="https://img.sucuchito.app/product-images/a8fcefbb-9a30-4fdb-8ce0-f04f0ac871ba/6a920f06-63d7-4413-bce5-b68b21d6eb95/38c3e5dd-61df-4b6e-8d8c-971ff74e48d3.webp/640.webp"><span><span class="n">Beat a medida</span><br><span class="k">RKT, cumbia 420 o trap</span></span><span class="p">$30.000</span></a>
+  <a class="item" href="https://sucuchito.app/tgponele/productos/mezcla-y-mastering-online-de-tu-tema"><img class="th" loading="lazy" alt="" src="https://img.sucuchito.app/product-images/a8fcefbb-9a30-4fdb-8ce0-f04f0ac871ba/b159d69f-c8c0-4aa1-b3bb-c28ccc45e836/df3628f5-1a92-4e1e-8331-648bb99c4684.webp/640.webp"><span><span class="n">Mezcla y mastering</span><br><span class="k">De tu tema, online</span></span><span class="p">$35.000</span></a>
+  <a class="item" href="https://sucuchito.app/tgponele/productos/whatsapp-ordenado-para-tu-comercio"><img class="th" loading="lazy" alt="" src="https://img.sucuchito.app/product-images/a8fcefbb-9a30-4fdb-8ce0-f04f0ac871ba/8f1d1025-a273-4406-bc0e-70086cb53264/5db42254-4a21-4107-9582-282746f37b83.webp/640.webp"><span><span class="n">WhatsApp ordenado</span><br><span class="k">Para tu comercio</span></span><span class="p">$60.000</span></a>
+  <a class="item" href="https://sucuchito.app/tgponele/productos/pase-vip-juegos-tgponele-ritmo-y-kiosco"><img class="th" loading="lazy" alt="" src="https://img.sucuchito.app/product-images/a8fcefbb-9a30-4fdb-8ce0-f04f0ac871ba/b8dab062-d2f4-4fda-9d58-46a75218efc0/b20129b5-da5a-4e6a-9603-4f5a07c14b75.webp/640.webp"><span><span class="n">Pase VIP de los juegos</span><br><span class="k">Ritmo y Kiosco, modo sin fallos</span></span><span class="p">$1.500</span></a>
+ </div>
+ <p class="sub" style="margin-top:16px">Ver <a href="https://sucuchito.app/tgponele">toda la tienda</a>.</p>
+</div></section>
+<section id="tgp"><div class="wrap"><h2>TGP</h2><p class="sub">Nuestra web oficial.</p><div class="box tgp"><div><p>Nuestra web oficial, tgp.lat. Se abre en una pestaña nueva.</p><a class="cta" href="https://tgp.lat" target="_blank" rel="noopener">Abrir tgp.lat</a></div></div></div></section>
+<section id="redes"><div class="wrap">
+ <h2>Redes</h2><p class="sub">Seguinos y escuchá lo que subimos.</p>
+ <div class="links">
+  <a href="https://www.tiktok.com/@tgponele.sells" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" ><path d="M19.6 6.7a4.9 4.9 0 0 1-3.8-4.3V2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .8.1V9.2a6.3 6.3 0 1 0 5.5 6.2V8.7a8.2 8.2 0 0 0 4.8 1.5V6.8c-.3 0-.7 0-1-.1z"/></svg><span>TikTok</span></a>
+  <a href="https://www.instagram.com/tgponele.sells/" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>
+  <a href="https://x.com/tgponelesells" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" ><path d="M18.2 2h3.3l-7.2 8.3L22.8 22h-6.7l-5.2-6.8L4.9 22H1.6l7.7-8.8L1.2 2H8l4.7 6.2L18.2 2zm-1.2 18h1.8L7.1 3.9H5.1L17 20z"/></svg><span>X</span></a>
+  <a href="https://www.youtube.com/channel/UCUwilVH3u0cWUAsDyH3Lyqw" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor" ><path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12c0 1.3.1 2.6.4 3.8a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1c.3-1.2.4-2.5.4-3.8s-.1-2.6-.4-3.8zM10 15.2V8.8l5.2 3.2-5.2 3.2z"/></svg><span>YouTube</span></a>
+  <a href="https://open.spotify.com/playlist/5M2YVcvAaxuOUVF4yq8GPD" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7 9.5c3.5-1 7.5-.7 10.5 1.2M7.6 12.7c3-.8 6.2-.5 8.8 1M8.2 15.7c2.4-.6 4.8-.3 6.8.9"/></svg><span>Spotify</span></a>
+  <a href="https://tgp.lat" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 2.9 2.8 16.1 0 19M12 2.5c-2.8 2.9-2.8 16.1 0 19"/></svg><span>TGP Label</span></a>
+  <a class="cafe" href="https://cafecito.app/tgponele" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2.5v3M12 2.5v3"/></svg><span>Invitanos un cafecito</span></a>
+ </div>
+ <div class="cols">
+  <div class="box"><h3>Música</h3>
+   <iframe loading="lazy" style="height:352px" title="Playlist de Spotify" src="https://open.spotify.com/embed/playlist/5M2YVcvAaxuOUVF4yq8GPD" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
+  <div class="box"><h3>Videos</h3><div class="chans" role="group" aria-label="Canales"><button type="button" data-pl="all" aria-pressed="true">Todos (aleatorio)</button><button type="button" data-pl="UUUwilVH3u0cWUAsDyH3Lyqw" aria-pressed="false">TGPONELE ONDA</button><button type="button" data-pl="UUzOAPS4Cn99rXUH2wB8lb8g" aria-pressed="false">TGP Label</button><button type="button" data-pl="UUsvA-Hp1f_rvxGtwj_rBPjw" aria-pressed="false">chinchu tgp</button><button type="button" data-pl="UUZxhzNOROeM_eLiwwsmXGYw" aria-pressed="false">DEKHA</button><button type="button" data-pl="UUx3B0cJbfcpKWSWzNwve-3g" aria-pressed="false">NZØ</button></div><iframe id="ytf" loading="lazy" style="aspect-ratio:16/9" title="Videos de YouTube" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe><p class="sub" style="margin:10px 0 0"><a href="https://www.youtube.com/@zbunkersegundo" rel="noopener">TGPONELE ONDA</a> · <a href="https://www.youtube.com/@tgplabel23512" rel="noopener">TGP Label</a> · <a href="https://www.youtube.com/@chinchutgp" rel="noopener">chinchu tgp</a> · <a href="https://www.youtube.com/@dekh4" rel="noopener">DEKHA</a> · <a href="https://www.youtube.com/@nz9904" rel="noopener">NZØ</a></p></div>
+  <div class="box" id="apoyo"><h3>Apoyá el proyecto</h3><p class="sub" style="margin:0 0 10px">Todo lo que hacemos es gratis de escuchar y jugar. Si querés apoyar, podés mandar una propina por Mercado Pago a este alias.</p><div class="links"><button type="button" id="cpalias" style="font:inherit;cursor:pointer;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text)">Alias Mercado Pago: <b style="color:var(--lime)">zenon.</b> · copiar</button></div><p class="sub" style="margin:10px 0 0"><a href="https://cafecito.app/tgponele" target="_blank" rel="noopener" style="color:var(--lime)">Invitanos un cafecito</a>: también llega a la cuenta de Mercado Pago del proyecto.</p><p class="sub" id="cpmsg" style="margin:8px 0 0" aria-live="polite"></p></div><div class="box" id="equipo"><h3>Equipo para producir</h3><p class="sub" style="margin:0 0 10px">Interfaces, auriculares, controladores y micrófonos que se usan para hacer beats. Son links de afiliado de Mercado Libre: no pagás más y el proyecto recibe una comisión.</p><div class="links"><a href="https://meli.la/1MhxzDL" target="_blank" rel="sponsored noopener">Focusrite Scarlett Solo 4ta gen</a><a href="https://meli.la/1UX3XQj" target="_blank" rel="sponsored noopener">Focusrite Scarlett 2i2 4ta gen</a><a href="https://meli.la/1S79DiS" target="_blank" rel="sponsored noopener">Tascam US-2x2HR</a><a href="https://meli.la/1dGgACV" target="_blank" rel="sponsored noopener">Audio-Technica ATH-M30x</a><a href="https://meli.la/2zECx7M" target="_blank" rel="sponsored noopener">Audio-Technica ATH-M20x</a><a href="https://meli.la/2ddvfNY" target="_blank" rel="sponsored noopener">Shure SRH440</a><a href="https://meli.la/1fWu5XF" target="_blank" rel="sponsored noopener">Akai MPK Mini MK4</a><a href="https://meli.la/2YYnkxD" target="_blank" rel="sponsored noopener">Arturia MiniLab 3</a><a href="https://meli.la/1scJb2i" target="_blank" rel="sponsored noopener">Audio-Technica AT2035</a><a href="https://meli.la/2zAvcWY" target="_blank" rel="sponsored noopener">Audio-Technica AT2020</a><a href="https://meli.la/1N3N3MZ" target="_blank" rel="sponsored noopener">HyperX QuadCast 2</a></div></div><div class="box"><h3>Artistas de la playlist</h3><p class="sub" style="margin:0 0 10px">Canales de quienes suenan en la playlist (los videos de arriba incluyen sus temas con Chinchu):</p><div class="links"><a href="https://www.youtube.com/@gsgprod1" rel="noopener">gsgprod</a><a href="https://www.youtube.com/@RRSUDAKA" rel="noopener">RRSUDAKA</a><a href="https://www.youtube.com/@gatitomcnrbtipekiropua1554" rel="noopener">Gatito MC</a><a href="https://www.youtube.com/@chinchutgp" rel="noopener">Chinchu</a><a href="https://www.youtube.com/@dekh4" rel="noopener">DEKHA</a><a href="https://www.youtube.com/@nz9904" rel="noopener">NZØ</a></div><p class="sub" style="margin:10px 0 0">También en la playlist: Tzar, gsgprod, RRSUDAKA, Gatito MC, milak, FILLET, Luvstreet, Yvng Meem, Agxsh, 280beatz, keydd 225, FR', Kingt, Figue, PaMonkey, Demew, Agukki, Kudi, Rayen., Nosaint, MCKNAS, ROLDAN BOYZ, Skyline Beatz, Stan Vr, Daax, Jackzian, Carzé, Psycki, Somma, Lil Porris, Young Mirko, Big Paio, Ancap Rocky, Paypon, Fernanflow, Potti, Verginista, Spax, Kizek.</p></div><div class="box" id="tt"><h3>TikTok</h3></div>
+  <div class="box" id="xx"><h3>X</h3></div>
+ </div>
+</div></section>
+</main>
+<footer><div class="wrap">TGPONELE ONDA. Las compras se hacen en <a href="https://sucuchito.app/tgponele">Sucuchito</a>. Consultas: <a href="https://sucuchito.app/tgponele/contacto">contacto</a>.</div></footer>
+<script>
+const stage=document.getElementById('stage'),fr=document.getElementById('gframe'),grid=document.getElementById('games'),rankBtn=document.getElementById('grank'),rankBox=document.getElementById('rank');
+let games=[],actual=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const marcar=id=>grid.querySelectorAll('.gcard').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===id));
+function cerrarRanking(){rankBox.hidden=true;rankBox.textContent='';rankBtn.setAttribute('aria-expanded','false')}
+fetch('juegos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(lista=>{games=lista;grid.innerHTML=lista.map(g=>'<button type="button" class="gcard" data-id="'+esc(g.id)+'" aria-pressed="false"><span class="cov">'+g.portada+'</span><span class="tag">'+g.tag+'</span><h3>'+g.titulo+'</h3><p>'+g.descripcion+'</p><span class="go">Jugar</span></button>').join('')}).catch(e=>{console.error(e);grid.innerHTML='<p class="sub">No se pudieron cargar los juegos. Recargá la página.</p>'});
+grid.addEventListener('click',e=>{const c=e.target.closest('.gcard');if(!c)return;actual=games.find(g=>g.id===c.dataset.id);marcar(actual.id);cerrarRanking();fr.src=actual.src;document.getElementById('gname').textContent=actual.nombre;document.getElementById('gopen').href=actual.src;rankBtn.hidden=!(window.TGP&&TGP.enabled&&actual.ranking);stage.classList.add('on');stage.scrollIntoView({behavior:'smooth',block:'start'})});
+document.getElementById('gclose').addEventListener('click',()=>{actual=null;cerrarRanking();fr.src='about:blank';stage.classList.remove('on');marcar(null)});
+rankBtn.addEventListener('click',async()=>{if(!rankBox.hidden)return cerrarRanking();const g=actual;rankBox.hidden=false;rankBtn.setAttribute('aria-expanded','true');rankBox.innerHTML='<p>Cargando…</p>';
+const tablas=await Promise.all(g.ranking.map(async m=>{const vistos=new Set(),top=(await TGP.topScores(g.id,m.modo,100)).filter(f=>!vistos.has(f.username)&&vistos.add(f.username)).slice(0,10);return '<h4>'+esc(m.nombre)+'</h4>'+(top.length?'<ol>'+top.map(f=>'<li>'+esc(f.avatar+' '+f.username)+'<span>'+Number(f.score).toLocaleString('es-AR')+'</span></li>').join('')+'</ol>':'<p>Todavía no hay puntajes.</p>')}));
+if(actual===g&&!rankBox.hidden)rankBox.innerHTML=(TGP.user?'':'<p>Para aparecer acá, tocá «Ingresar» arriba.</p>')+tablas.join('')});
+const IDS={feat:["97FmYRV2qQU","gCzomZG_5uQ"],tgp:["GlBHU2XsifY","cwiq_qSWbdc","jo_koninERI"],chinchu:["97FmYRV2qQU","gjfhmkxtwy4","hfr9xzqh0S0","gCzomZG_5uQ","bnIGZGdnFzw","ilvrwTFAGow","W5RdkHJNfh4","r1boTSO2mu0","dDP-AkdRMcE","bxr5OhIIJuE","8vtmQUdeTVs","dqbew1fYXBc"],dekha:["UbhsH1gg7kg","EhzeVN3Q6Ns","IhQL4ORoLqY","AkBWS41ysv8","-JYjGccXbjU","6y0pkvCG5RM","zass9i58meE","WsPMsLj7sCA","PxQEUV17i1A","DqjOL-9mJkw","1paRZPlPr14","0twTJpkrBMU"],nz:["ekU7HXvyqQ0","5d2j3l8LaG8","ojlndQfoklc","0XsoowuoyZ8","gt-LX1OxbkA","NpFO1BcC-kg","im6CwKWJo5A","W7l02o6xhHw","IajiC0FjTXk","xV5de-melF0"]};
+function shuffled(){const a=[].concat(IDS.feat,IDS.tgp,IDS.chinchu,IDS.dekha,IDS.nz);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const ytf=document.getElementById("ytf");
+function playAll(){const a=shuffled();ytf.src="https://www.youtube.com/embed/"+a[0]+"?playlist="+a.slice(1).join(",")}
+playAll();
+document.querySelectorAll(".chans button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".chans button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(b.dataset.pl==="all")playAll();else ytf.src="https://www.youtube.com/embed/videoseries?list="+b.dataset.pl}));
+function loadTT(){const box=document.getElementById("tt");box.innerHTML='<h3>TikTok</h3><blockquote class="tiktok-embed" cite="https://www.tiktok.com/@tgponele.sells" data-unique-id="tgponele.sells" data-embed-type="creator" style="max-width:780px;min-width:288px"><section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@tgponele.sells">@tgponele.sells</a></section></blockquote>';const s=document.createElement("script");s.async=true;s.src="https://www.tiktok.com/embed.js";document.body.appendChild(s)}
+function loadX(){const box=document.getElementById("xx");box.innerHTML='<h3>X</h3><blockquote class="twitter-tweet" data-theme="dark" data-dnt="true"><a href="https://twitter.com/tgponelesells/status/2132738228814016861"></a></blockquote><blockquote class="twitter-tweet" data-theme="dark" data-dnt="true"><a href="https://twitter.com/tgponelesells/status/2132662096823558475"></a></blockquote><blockquote class="twitter-tweet" data-theme="dark" data-dnt="true"><a href="https://twitter.com/tgponelesells/status/2132661935065723066"></a></blockquote>';const s=document.createElement("script");s.async=true;s.src="https://platform.twitter.com/widgets.js";document.body.appendChild(s)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);e.target.id==="tt"?loadTT():loadX()}}),{rootMargin:"300px"});
+io.observe(document.getElementById("tt"));io.observe(document.getElementById("xx"));
+</script>
+<script>
+(function(){
+var P=[
+['#110e1b','#1b1730','#2f2850','#f2eefc','#a79fc4','#c6f23a','#ff3d81'],
+['#0a0a0f','#15121c','#3a1f4d','#f5e9ff','#b39bd0','#ff2bd6','#7a5cff'],
+['#06130f','#0d2219','#1e4a37','#e6fff3','#8fc4a8','#3dffa2','#ffd23d'],
+['#14080a','#241012','#4d2226','#ffeceb','#c99a9c','#ff4d3d','#ffb13d'],
+['#07101c','#0e1c30','#1f3d63','#e8f3ff','#8fb1d6','#3dd6ff','#ff5fa8'],
+['#1a1405','#2a2109','#54431a','#fff6dc','#c9b57c','#ffd23d','#ff6a3d'],
+['#0e0a1f','#1a1238','#3b2a7a','#efeaff','#a99ee0','#9d7bff','#3dffd2'],
+['#120a14','#221128','#4a2552','#ffe9fb','#c79bd0','#ff7ad9','#c6f23a'],
+['#0b0b0b','#171717','#333333','#f4f4f4','#a0a0a0','#ffffff','#ff3d3d'],
+['#041418','#082229','#14505c','#e3fbff','#86bfc9','#2de2e6','#ff9f3d']
+];
+var btn=document.getElementById('dice');if(!btn)return;
+var root=document.documentElement,busy=false,ctx=null;
+var K=['--ink','--panel','--line','--text','--mute','--lime','--pink'];
+function apply(p){for(var i=0;i<K.length;i++)root.style.setProperty(K[i],p[i]);}
+try{var sv=localStorage.getItem('tgp-paleta');if(sv){var q=JSON.parse(sv);if(q&&q.length===7)apply(q);}}catch(e){}
+function ac(){try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();}catch(e){ctx=null}return ctx}
+function tick(t,v){var c=ctx;if(!c)return;var o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(1800,t);o.frequency.exponentialRampToValueAtTime(700,t+.03);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.06);
+var n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*.03,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);n.buffer=b;var g2=c.createGain();g2.gain.value=v*.7;n.connect(g2);g2.connect(c.destination);n.start(t);}
+function ding(t){var c=ctx;if(!c)return;[1318,1760,2093].forEach(function(f,i){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.07);g.gain.exponentialRampToValueAtTime(.18,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.07+.9);o.connect(g);g.connect(c.destination);o.start(t+i*.07);o.stop(t+i*.07+1);});}
+function cur(){return K.map(function(k){return getComputedStyle(root).getPropertyValue(k).trim()})}
+btn.addEventListener('click',function(){
+if(busy)return;busy=true;btn.classList.add('roll');ac();
+var now=cur().join(),pool=P.filter(function(p){return p.join()!==now});
+for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
+var seq=pool.slice(0,7),gaps=[90,105,130,175,240,340,500],at=0,k=0;
+function step(){var p=seq[k];apply(p);var c=ac();if(c)tick(c.currentTime,k===6?.12:.09);k++;
+if(k<7){at=gaps[k-1];setTimeout(step,at);}
+else{setTimeout(function(){var c2=ac();if(c2)ding(c2.currentTime);btn.classList.remove('roll');try{localStorage.setItem('tgp-paleta',JSON.stringify(p))}catch(e){}busy=false;},420);}}
+step();
+});
+})();
+</script>
+<script>(function(){var b=document.getElementById("cpalias"),m=document.getElementById("cpmsg");if(!b)return;b.addEventListener("click",function(){function ok(){m.textContent="Alias copiado: zenon."}function no(){m.textContent="Copialo a mano: zenon."}try{navigator.clipboard.writeText("zenon.").then(ok,no)}catch(e){no()}})})();</script>
+<script src="tgp-config.js"></script><script src="tgp-cuentas.js"></script>
+</body></html>
