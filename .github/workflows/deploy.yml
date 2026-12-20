@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Conecta los juegos a las cuentas (modifica solo la copia que se sube).
+      - run: node .github/scripts/conectar.js public
       # Sube solo lo que cambió de public/. No borra nada de Neocities (cleanup: false).
       - uses: bcomnes/deploy-to-neocities@v3.0.7
         with:

@@ -8,8 +8,6 @@ canvas{display:block;margin:0 auto;height:100%;max-width:100%;outline:none}
 </style></head><body>
 <select id="lang" aria-label="Language" style="position:fixed;top:6px;left:6px;z-index:5;font:600 12px system-ui,sans-serif;background:#1b1029cc;color:#fff;border:1px solid #ffffff44;border-radius:8px;padding:3px 4px;opacity:.9"></select>
 <canvas id="c" width="480" height="860" tabindex="0"></canvas>
-<script src="../tgp-config.js"></script><script src="../tgp-cuentas.js"></script>
-<script>if(window.TGP)TGP.sync('moonbloom',['moonbloom1'])</script>
 <script>
 /* ---------- platform bridge (CrazyGames / GameMonetize / standalone) ---------- */
 const Bridge={p:'none',last:0,muted:false,
@@ -147,7 +145,7 @@ function mergeAt(a,b){const t=S.board[a];S.board[b]=t+1;S.board[a]=-1;const x=BX
 function deliver(i){const o=S.orders[i],idx=[];S.board.forEach((v,k)=>{if(v===o.t&&idx.length<o.n)idx.push(k)});
   if(idx.length<o.n){Audio_.bad();return}
   idx.forEach(k=>{const x=BX+(k%COLS)*CS+CS/2,y=BY+((k/COLS)|0)*CS+CS/2;burst(x,y,PAL[o.t],10);S.board[k]=-1});
-  const rv=rew(o.t)*o.n*(o.x2?2:1);S.coins+=rv;const r=orderRect(i);float(r[0]+r[2]/2,r[1]+30,'+'+rv);Audio_.coin();S.orders.splice(i,1);S.orders_done++;if(S.orders_done%5===0&&window.TGP)TGP.submitScore('moonbloom','',S.orders_done);fillOrders();if(S.tut<2)S.tut=2;
+  const rv=rew(o.t)*o.n*(o.x2?2:1);S.coins+=rv;const r=orderRect(i);float(r[0]+r[2]/2,r[1]+30,'+'+rv);Audio_.coin();S.orders.splice(i,1);S.orders_done++;fillOrders();if(S.tut<2)S.tut=2;
   save();if(S.orders_done%6===0)Bridge.inter(()=>{});}
 function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=pt(e);ptr=p;Audio_.ctx&&Audio_.ctx.state==='suspended'&&Audio_.ctx.resume();

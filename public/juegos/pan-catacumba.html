@@ -141,8 +141,6 @@ select{background:#140d1c;color:var(--ink);border:2px solid var(--stone);border-
 </div></section>
 <div id="touch"><div class="g"><button class="tb" id="tl" aria-label="Izquierda">◀</button><button class="tb" id="tr" aria-label="Derecha">▶</button><button class="tb sm" id="ts" aria-label="Correr">Correr</button></div><div class="g"><button class="tb sm" id="tg" aria-label="Recoger o tirar">Agarrar</button><button class="tb sm" id="ta" aria-label="Atacar">Atacar</button><button class="tb" id="tj" aria-label="Saltar">▲</button></div></div>
 <button class="btn alt" id="tp" aria-label="Pausa">II</button>
-<script src="../tgp-config.js"></script><script src="../tgp-cuentas.js"></script>
-<script>if(window.TGP)TGP.sync('pan-catacumba',['pan-catacumba-v1'])</script>
 <script>
 (()=>{"use strict";
 const LV=[];
@@ -1385,7 +1383,7 @@ drawBossBar();drawPesos()}
 const screens=['title','select','pause','done','end','settings','shop'];
 function show(id){screens.forEach(s=>$(s).hidden=s!==id);document.body.classList.toggle('playing',!id);if(id){const b=$(id).querySelector('.btn,.lv:not(:disabled)');if(b)b.focus({preventScroll:true})}else if(document.activeElement)document.activeElement.blur()}
 function startLevel(i){loadLevel(i);deaths=0;state='play';show(null)}
-function finish(){state='done';const t=L.time,i=L.i,old=save.best[i],nb=old==null||t<old;if(nb)save.best[i]=t;const got=coins.filter(c=>c.got).length;save.pesos+=got;save.unlocked=Math.max(save.unlocked,Math.min(LV.length-1,i+1));persist();if(window.TGP)TGP.submitScore('pan-catacumba','',save.best.filter(x=>x!=null).length);
+function finish(){state='done';const t=L.time,i=L.i,old=save.best[i],nb=old==null||t<old;if(nb)save.best[i]=t;const got=coins.filter(c=>c.got).length;save.pesos+=got;save.unlocked=Math.max(save.unlocked,Math.min(LV.length-1,i+1));persist();
 if(i===9||i===19){startCine(i===9?1:2);return}
 if(i===29){endW3();return}
 $('dStats').textContent=fmt(t)+'  ·  ☠ '+deaths+'  ·  +'+got+' tgpesos';$('dBest').textContent=nb?'¡Nuevo récord!':'Récord: '+fmt(old);show('done')}

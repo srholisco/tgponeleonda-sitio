@@ -14,7 +14,8 @@ Fuente de https://tgponeleonda.neocities.org. Todo lo que está en `public/` se 
 - `public/tgp-cuentas.js`: expone `window.TGP` (login, perfil, `submitScore`, `topScores`, `saveGame`, `loadGame`). Cada juego lo incluye con `<script src="../tgp-config.js"></script><script src="../tgp-cuentas.js"></script>`.
 - En Supabase → Authentication → URL Configuration, poner `https://tgponeleonda.neocities.org` como Site URL (para los mails de confirmación y recuperación).
 - Conectados los 8 juegos: puntaje online (ranking desde el index; TGPETRIS además tiene pestaña "Online", y en coop usa la cuenta del jugador 1) y partida guardada en la cuenta con `TGP.sync(id, [claves])`.
-- Para sumar un juego: su HTML en `public/juegos/` y una entrada en `public/juegos.json`.
+- **Actualizar un juego:** reemplazá su HTML en `public/juegos/` (mismo nombre) y hacé push. No hace falta agregarle nada: el deploy lo conecta (`.github/scripts/conectar.js` + `public/tgp-juego.js`). Sigue conectado mientras guarde sus récords con las mismas claves de `localStorage`.
+- Para sumar un juego: su HTML en `public/juegos/`, una entrada en `public/juegos.json` y, para ranking y partida en la cuenta, sus claves en `tgp-juego.js`.
 
 ### Perfiles, amigos y mensajes
 `public/tgp-social.js` (solo en el index). Necesita correr `supabase/social.sql` en el SQL Editor; hasta entonces no muestra nada. Cada perfil se puede enlazar como `/#u/nombre`. Amigos y mensajes están en el menú del usuario; "en línea" usa Supabase Realtime (presencia).

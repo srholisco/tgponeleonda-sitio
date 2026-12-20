@@ -8,8 +8,6 @@ canvas{display:block;margin:0 auto;height:100%;max-width:100%;outline:none}
 </style></head><body>
 <select id="lang" aria-label="Language" style="position:fixed;top:6px;left:6px;z-index:5;font:600 12px system-ui,sans-serif;background:#1b1029cc;color:#fff;border:1px solid #ffffff44;border-radius:8px;padding:3px 4px;opacity:.9"></select>
 <canvas id="c" width="480" height="860" tabindex="0"></canvas>
-<script src="../tgp-config.js"></script><script src="../tgp-cuentas.js"></script>
-<script>if(window.TGP)TGP.sync('boltrush',['boltrush1'])</script>
 <script>
 /* ---------- platform bridge ---------- */
 const Bridge={p:'none',last:0,
@@ -85,7 +83,7 @@ function tap(x,y){
   setTimeout(()=>{checkClear();if(state==='play'){if(bolts.every(b=>!b.on)&&tray.length===0||(bolts.every(b=>!b.on)))winLevel();else if(stuck())loseLevel()}},260);
 }
 function winLevel(){if(state!=='play')return;state='win';Snd.win();Bridge.stop();for(let i=0;i<60;i++)burst(240+Math.random()*100-50,300+Math.random()*100,COLS[i%7],1);
-  save.lvl=Math.max(save.lvl,L+1);save.best=Math.max(save.best,L);persist();if(window.TGP)TGP.submitScore('boltrush','',L);}
+  save.lvl=Math.max(save.lvl,L+1);save.best=Math.max(save.best,L);persist();}
 function loseLevel(){state='lose';Snd.bad();Bridge.stop();}
 /* ---------- drawing ---------- */
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
