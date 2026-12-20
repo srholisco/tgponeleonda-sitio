@@ -170,7 +170,7 @@
   }
   function build() {
     if (btn || !document.body) return; css();
-    btn = el('button', { id: 'tgpBtn', type: 'button' }); btn.onclick = function () { T.openLogin(); };
+    btn = el('button', { id: 'tgpBtn', type: 'button' }); btn.onclick = function () { if (T.user && T.menu) T.menu(); else T.openLogin(); };
     panel = el('div', { id: 'tgpPanel', hidden: '' }); panel.onclick = function (e) { if (e.target === panel) panel.hidden = true; };
     panel.appendChild(el('div', { id: 'tgpBox' }));
     // Si la página tiene <span id="tgpSlot">, el botón va ahí; si no, flota arriba a la derecha.

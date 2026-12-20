@@ -9,6 +9,7 @@
   var AVATARS = ['🎮', '🐱', '🐸', '🦊', '🐙', '👾', '🍕', '🚀', '🌙', '⚡', '🍄', '🎲', '🎧', '🎤', '🎹', '🔥', '💀', '👑', '🐶', '🦁', '🐼', '🐲', '🌵', '⚽'];
   var COLS = 'id,username,avatar,bio,color,fav_game,created_at';
   var sb, me = null, games = [], rels = [], unread = {}, tab = 'amigos', chatWith = null, searchSeq = 0, viewSeq = 0;
+  var online = {}, presence = null, presenceOk = false, listBox = null, closed = {};
 
   function el(tag, props, kids) {
     var e = document.createElement(tag);
@@ -28,7 +29,12 @@
   var style = el('style', { text:
     '#tgpSocial{display:flex;gap:8px;align-items:center;position:relative}#tgpSocial input{width:150px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:400 13px Inter,system-ui,sans-serif}' +
     '.so-res{position:absolute;top:calc(100% + 6px);left:0;width:250px;max-height:320px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;z-index:20;padding:6px}.so-res[hidden]{display:none}' +
-    '.so-fb{position:relative;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.so-fb[hidden]{display:none}' +
+    '#tgpBtn[data-n]::before{content:attr(data-n);display:inline-block;min-width:18px;margin-right:6px;border-radius:9px;background:var(--pink);color:#fff;font-size:11px;line-height:18px;text-align:center}' +
+    '.so-ov.so-side{justify-content:flex-end;align-items:stretch;padding:0;background:#0008}.so-side .so-box{width:min(360px,100%);max-height:100%;border-radius:0;border-width:0 0 0 1px;display:flex;flex-direction:column;gap:10px}.so-side .so-box>*{flex:none}.so-side .so-chat{flex:1;height:auto;min-height:160px}.so-side .so-found{max-height:180px;overflow:auto}.so-foot{margin-top:auto}' +
+    '.so-me{display:flex;gap:12px;align-items:center;border-bottom:3px solid;padding-bottom:10px}.so-me .so-av{width:52px;height:52px;font-size:28px}' +
+    '.so-pic{position:relative;display:inline-block;flex:none}.so-dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#777;border:2px solid var(--panel)}.so-dot.on{background:#3ddc84}' +
+    '.so-who{display:flex;flex-direction:column;min-width:0;flex:1}.so-who small{font-weight:400;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.so-row.off .so-av{opacity:.5}' +
+    '.so-group summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--lime);padding:6px 0}.so-line .so-row{min-width:0}.so-box .so-line>button:not(.so-row){margin:0;padding:5px 9px;font-size:12px}' +
     '.so-n{display:inline-block;min-width:18px;margin-left:6px;border-radius:9px;background:var(--pink);color:#fff;font-size:11px;line-height:18px;text-align:center}' +
     '.so-ov{position:fixed;inset:0;z-index:99990;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}.so-ov[hidden]{display:none}' +
     '.so-box{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(440px,100%);max-height:88vh;overflow:auto;padding:18px}' +
@@ -46,11 +52,11 @@
     'header.top .wrap{max-width:1200px}.logo{white-space:nowrap}' +
     '@media (max-width:1100px){header.top .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:8px;gap:8px}header.top nav{order:6;width:100%;justify-content:center}#tgpSocial{order:5;width:100%}#tgpSocial input{width:auto;flex:1;min-width:0}}' });
 
-  var search, results, friendsBtn, overlay, box;
+  var search, results, overlay, box;
 
-  function open(nodes) { overlay.hidden = false; box.replaceChildren.apply(box, nodes.filter(Boolean)); }
+  function open(nodes, side) { listBox = null; overlay.hidden = false; overlay.classList.toggle('so-side', !!side); box.replaceChildren.apply(box, nodes.filter(Boolean)); }
   function close() {
-    viewSeq++; chatWith = null; overlay.hidden = true;
+    viewSeq++; chatWith = null; listBox = null; overlay.hidden = true;
     if (location.hash.indexOf('#u/') === 0) history.replaceState(null, '', location.pathname + location.search);
   }
   function closeBtn() { return el('button', { type: 'button', class: 'so-sec', text: 'Cerrar', onclick: close }); }
@@ -97,14 +103,15 @@
     var ms = q(await sb.from('messages').select('sender').eq('recipient', uid).is('read_at', null).limit(500));
     if (uid !== me) return;
     rels = fr; unread = {};
-    ms.forEach(function (m) { unread[m.sender] = (unread[m.sender] || 0) + 1; });
+    ms.forEach(function (m) { var r = relWith(m.sender); if (r && r.status === 'accepted') unread[m.sender] = (unread[m.sender] || 0) + 1; });
     paint();
   }
+  // El contador va en el botón del usuario (tgp-cuentas reescribe su texto, por eso es un atributo).
   function paint() {
-    friendsBtn.hidden = !me;
-    friendsBtn.replaceChildren(document.createTextNode('👥 Amigos'));
-    var n = incoming().length + totalUnread();
-    if (n) friendsBtn.appendChild(badge(n));
+    var b = document.getElementById('tgpBtn');
+    if (!b) return;
+    var n = me ? incoming().length + totalUnread() : 0;
+    if (n) b.setAttribute('data-n', n); else b.removeAttribute('data-n');
   }
   async function ask(id) {
     var r = await sb.from('friendships').insert({ requester: me, addressee: id });
@@ -187,45 +194,93 @@
       el('button', { type: 'button', class: 'so-sec', text: 'Cancelar', onclick: guard(function () { return visit(p.username); }) })]);
   }
 
-  /* ---------- menú de amigos y mensajes ---------- */
-  async function menu(which) {
-    var seq = ++viewSeq; chatWith = null; tab = which || tab;
-    await refresh();
-    if (seq !== viewSeq || !me) return;
-    var friends = rels.filter(function (r) { return r.status === 'accepted'; });
-    var sent = rels.filter(function (r) { return r.status === 'pending' && r.requester === me; });
-    var tabs = el('div', { class: 'so-tabs' }, [['amigos', 'Amigos', 0], ['solicitudes', 'Solicitudes', incoming().length], ['mensajes', 'Mensajes', totalUnread()], ['agregar', 'Agregar', 0]].map(function (t) {
-      return el('button', { type: 'button', 'aria-pressed': String(tab === t[0]), onclick: guard(function () { return menu(t[0]); }) }, [el('span', { text: t[1] }), badge(t[2])]);
-    }));
-    var body = el('div');
-    var empty = function (t) { body.appendChild(el('p', { class: 'so-mute', text: t })); };
+  /* ---------- menú del usuario: amigos y mensajes (estilo MSN / Steam) ---------- */
+  function dot(on) { return el('span', { class: 'so-dot' + (on ? ' on' : ''), title: on ? 'En línea' : 'Desconectado' }); }
+  function contact(p, sub, on) {
+    var pic = el('span', { class: 'so-pic' }, [av(p), presenceOk ? dot(on) : null]);
+    return el('button', { type: 'button', class: 'so-row' + (presenceOk && !on ? ' off' : ''), onclick: guard(function () { return chat(p); }) },
+      [pic, el('span', { class: 'so-who' }, [el('b', { text: p.username }), sub ? el('small', { text: sub }) : null]), badge(unread[p.id])]);
+  }
+  function line(p, sub) {
+    return el('div', { class: 'so-line' }, [contact(p, sub, !!online[p.id]),
+      el('button', { type: 'button', class: 'so-sec so-ico', text: 'Perfil', onclick: guard(function () { return visit(p.username); }) })]);
+  }
+  function group(id, title, nodes, emptyText) {
+    var d = el('details', { class: 'so-group' }, [el('summary', { text: title + ' (' + nodes.length + ')' })].concat(nodes));
+    if (!nodes.length && emptyText) d.appendChild(el('p', { class: 'so-mute', text: emptyText }));
+    d.open = !closed[id];
+    d.addEventListener('toggle', function () { closed[id] = !d.open; });
+    return d;
+  }
+  async function renderList() {
+    var target = listBox, seq = viewSeq;
+    if (!target) return;
+    var friends = rels.filter(function (r) { return r.status === 'accepted'; }).map(other)
+      .sort(function (a, b) { return a.username.localeCompare(b.username); });
+    var nodes = [];
     var again = function () { return menu(); };
     if (tab === 'amigos') {
-      friends.forEach(function (r) { var p = other(r); body.appendChild(el('div', { class: 'so-line' }, [row(p), el('button', { type: 'button', text: 'Mensaje', onclick: guard(function () { return chat(p); }) })])); });
-      if (!friends.length) empty('Todavía no tenés amigos. Buscá gente en «Agregar».');
-    } else if (tab === 'solicitudes') {
-      incoming().forEach(function (r) { body.appendChild(el('div', { class: 'so-line' }, [row(r.from)].concat(relButtons(r.from, again)))); });
-      if (!incoming().length) empty('No tenés solicitudes nuevas.');
-      if (sent.length) body.appendChild(el('h3', { text: 'Enviadas' }));
-      sent.forEach(function (r) { body.appendChild(el('div', { class: 'so-line' }, [row(r.to)].concat(relButtons(r.to, again)))); });
-    } else if (tab === 'mensajes') {
+      var inc = incoming(), sent = rels.filter(function (r) { return r.status === 'pending' && r.requester === me; });
+      var request = function (p) { var btns = relButtons(p, again); btns.forEach(function (b) { b.textContent = b.textContent.replace(/ solicitud$/, ''); }); return el('div', { class: 'so-line' }, [row(p)].concat(btns)); };
+      if (inc.length) nodes.push(group('solicitudes', 'Solicitudes', inc.map(function (r) { return request(r.from); })));
+      var person = function (p) { return line(p, p.bio); };
+      if (presenceOk) {
+        nodes.push(group('on', 'En línea', friends.filter(function (p) { return online[p.id]; }).map(person), 'Nadie conectado ahora.'));
+        nodes.push(group('off', 'Desconectados', friends.filter(function (p) { return !online[p.id]; }).map(person)));
+      } else nodes.push(group('todos', 'Amigos', friends.map(person)));
+      if (!friends.length) nodes.push(el('p', { class: 'so-mute', text: 'Todavía no tenés amigos. Buscalos arriba en «Agregar amigo».' }));
+      if (sent.length) nodes.push(group('enviadas', 'Enviadas', sent.map(function (r) { return request(r.to); })));
+    } else {
       var recent = q(await sb.from('messages').select('sender,recipient,body').order('id', { ascending: false }).limit(200));
-      if (seq !== viewSeq) return;
       var seen = {};
       recent.forEach(function (m) {
-        var id = m.sender === me ? m.recipient : m.sender, r = relWith(id);
-        if (seen[id] || !r || r.status !== 'accepted') return;
+        var id = m.sender === me ? m.recipient : m.sender, p = friends.find(function (x) { return x.id === id; });
+        if (seen[id] || !p) return;
         seen[id] = true;
-        var p = other(r), preview = (m.sender === me ? 'Vos: ' : '') + m.body.slice(0, 40);
-        body.appendChild(row(p, function () { return chat(p); }, el('span', { class: 'so-mute', text: preview }, [badge(0)])));
-        if (unread[id]) body.lastChild.appendChild(badge(unread[id]));
+        nodes.push(contact(p, (m.sender === me ? 'Vos: ' : '') + m.body.slice(0, 40), !!online[id]));
       });
-      if (!Object.keys(seen).length) empty('No hay conversaciones. Escribile a alguien desde «Amigos».');
-    } else {
-      var input = el('input', { type: 'search', placeholder: 'Nombre de usuario', 'aria-label': 'Buscar usuarios para agregar' }), out = el('div');
-      searchBox(input, out); body.appendChild(input); body.appendChild(out);
+      if (!nodes.length) nodes.push(el('p', { class: 'so-mute', text: 'No hay conversaciones. Tocá un amigo para escribirle.' }));
     }
-    open([el('h2', { text: 'Amigos' }), tabs, body, closeBtn()]);
+    if (seq !== viewSeq || target !== listBox) return;
+    target.replaceChildren.apply(target, nodes);
+  }
+  async function menu(which) {
+    var seq = ++viewSeq; chatWith = null; tab = which || tab;
+    if (!me || !T.profile) return T.openLogin();
+    await refresh();
+    if (seq !== viewSeq || !me) return;
+    var mine = q(await sb.from('profiles').select(COLS).eq('id', me).maybeSingle());
+    if (seq !== viewSeq) return;
+    var head = el('div', { class: 'so-me' }, [el('span', { class: 'so-pic' }, [av(mine), presenceOk ? dot(true) : null]),
+      el('span', { class: 'so-who' }, [el('b', { text: mine.username }), el('small', { text: mine.bio || 'Sin mensaje personal' })])]);
+    head.style.borderColor = color(mine);
+    var find = el('input', { type: 'search', placeholder: 'Agregar amigo: buscá su nombre', 'aria-label': 'Agregar amigo' }), found = el('div', { class: 'so-found', hidden: '' });
+    searchBox(find, found);
+    var tabs = el('div', { class: 'so-tabs' }, [['amigos', 'Amigos', incoming().length], ['mensajes', 'Mensajes', totalUnread()]].map(function (t) {
+      return el('button', { type: 'button', 'aria-pressed': String(tab === t[0]), onclick: guard(function () { return menu(t[0]); }) }, [el('span', { text: t[1] }), badge(t[2])]);
+    }));
+    var list = el('div', { class: 'so-list' });
+    open([head,
+      el('div', {}, [el('button', { type: 'button', text: 'Ver mi perfil', onclick: guard(function () { return visit(mine.username); }) }),
+        el('button', { type: 'button', text: 'Editar perfil', onclick: guard(function () { edit(mine); }) })]),
+      find, found, tabs, list,
+      el('div', { class: 'so-foot' }, [el('button', { type: 'button', class: 'so-sec', text: 'Cerrar sesión', onclick: guard(async function () { close(); await sb.auth.signOut(); }) }), closeBtn()])], true);
+    listBox = list;
+    await renderList();
+  }
+
+  /* ---------- quién está en línea ---------- */
+  function connect() {
+    if (presence) { sb.removeChannel(presence); presence = null; }
+    online = {}; presenceOk = false;
+    if (!me || !sb.channel) return;
+    var ch = presence = sb.channel('en-linea', { config: { presence: { key: me } } });
+    ch.on('presence', { event: 'sync' }, function () {
+      if (ch !== presence) return;
+      online = {}; Object.keys(ch.presenceState()).forEach(function (k) { online[k] = true; });
+      presenceOk = true;
+      renderList().catch(function (e) { console.error('TGP social', e); });
+    }).subscribe(function (status) { if (status === 'SUBSCRIBED') ch.track({}); });
   }
 
   var painted = 0;
@@ -261,7 +316,7 @@
       loadChat(p, list).catch(function (e) { console.error('TGP social', e); });
     } }, [input, el('button', { type: 'submit', text: 'Enviar' })]);
     open([el('h2', { text: p.avatar + ' ' + p.username }), list, msg, form,
-      el('button', { type: 'button', class: 'so-sec', text: 'Volver', onclick: guard(function () { return menu('mensajes'); }) }), closeBtn()]);
+      el('button', { type: 'button', class: 'so-sec', text: 'Volver', onclick: guard(function () { return menu(); }) }), closeBtn()], true);
     await loadChat(p, list);
     input.focus();
   }
@@ -282,8 +337,8 @@
     document.head.appendChild(style);
     search = el('input', { type: 'search', placeholder: 'Buscar usuarios', 'aria-label': 'Buscar usuarios' });
     results = el('div', { class: 'so-res', hidden: '' });
-    friendsBtn = el('button', { type: 'button', class: 'so-fb', hidden: '', onclick: guard(function () { return menu('amigos'); }) });
-    slot.append(search, friendsBtn, results);
+    slot.append(search, results);
+    T.menu = function () { menu().catch(fail); };
     searchBox(search, results);
     box = el('div', { class: 'so-box', role: 'dialog', 'aria-modal': 'true' });
     overlay = el('div', { class: 'so-ov', hidden: '' }, [box]);
@@ -296,7 +351,8 @@
       var id = user ? user.id : null;
       if (id === me) return;
       me = id; rels = []; unread = {}; paint();
-      if (chatWith) close();
+      if (chatWith || listBox) close();
+      connect();
       refresh().catch(function (e) { console.error('TGP social', e); });
     };
     T.onChange(onUser); onUser(T.user);
@@ -309,7 +365,7 @@
       if (!me || document.hidden) return;
       var log = function (e) { console.error('TGP social', e); };
       if (chatWith && currentPeer) loadChat(currentPeer, currentList).catch(log);
-      if (++ticks % 4 === 0) refresh().catch(log);
+      if (++ticks % 3 === 0) refresh().then(renderList).catch(log);
     }, 5000);
   }
   start().catch(function (e) { console.error('TGP social', e); });
