@@ -9,6 +9,7 @@
      TGP.submitScore(game, mode, score, extra) -> Promise<bool>
      TGP.topScores(game, mode, n=10)           -> Promise<[{username,avatar,score,extra}]>
      TGP.saveGame(game, data) / TGP.loadGame(game)
+   Si la página que contiene el juego (iframe) también carga este script, el botón de cuenta se muestra solo allí.
    Sin cuenta o sin configuración, todo es inofensivo (no hace nada). */
 (function () {
   'use strict';
@@ -104,6 +105,9 @@
   function msg(t) { var m = document.getElementById('tgpMsg'); if (m) m.textContent = t || ''; }
   function render() {
     build(); if (!btn) return;
+    // Dentro de un iframe del sitio, el login lo maneja la página principal (misma sesión compartida).
+    var hosted = false; try { hosted = window.parent !== window && !!window.parent.TGP; } catch (e) {}
+    btn.style.display = hosted ? 'none' : '';
     btn.textContent = T.user ? ((T.profile ? T.profile.avatar + ' ' + T.profile.username : 'Mi cuenta')) : 'Ingresar';
     if (!panel.hidden) T.openLogin();
   }
