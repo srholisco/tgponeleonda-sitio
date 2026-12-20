@@ -15,8 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Sube solo lo que cambió de public/. No borra nada de Neocities (cleanup: false).
-      - uses: neocities/deploy-to-neocities@v1
+      - uses: bcomnes/deploy-to-neocities@v3.0.7
         with:
-          api_token: ${{ secrets.NEOCITIES_API_KEY }}
+          api_key: ${{ secrets.NEOCITIES_API_KEY }}
           cleanup: false
           dist_dir: public
