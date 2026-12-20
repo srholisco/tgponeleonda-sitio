@@ -48,6 +48,8 @@
   T.ready = loadLib().then(async function () {
     // misma clave de sesión en todos los juegos: comparten origen y localStorage
     sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { storageKey: 'tgp.auth', persistSession: true, autoRefreshToken: true } });
+    T.sb = sb;
+    T.reloadProfile = async function () { await loadProfile(); emit(); };
     var s = (await sb.auth.getSession()).data.session;
     T.user = s ? s.user : null; await loadProfile();
     sb.auth.onAuthStateChange(function (ev, ses) {
@@ -213,12 +215,13 @@
     if (T.user) {
       b.innerHTML = '<h2>' + esc(T.profile ? T.profile.avatar + ' ' + T.profile.username : 'Mi cuenta') + '</h2><p style="opacity:.7;margin:0">' + esc(T.user.email || '') + '</p>' +
         '<label>Avatar</label><div class="av">' + AVATARS.map(function (a) { return '<button type="button" data-a="' + a + '"' + (T.profile && T.profile.avatar === a ? ' class="on"' : '') + '>' + a + '</button>'; }).join('') + '</div>' +
-        '<div id="tgpMsg"></div><button class="sec" id="tgpOut" type="button">Cerrar sesión</button> <button class="sec" id="tgpX" type="button">Cerrar</button>';
+        '<div id="tgpMsg"></div>' + (window.TGPSocial && T.profile ? '<button id="tgpMe" type="button">Ver mi perfil</button> ' : '') + '<button class="sec" id="tgpOut" type="button">Cerrar sesión</button> <button class="sec" id="tgpX" type="button">Cerrar</button>';
       b.querySelectorAll('[data-a]').forEach(function (x) { x.onclick = async function () {
         var r = await sb.from('profiles').update({ avatar: x.dataset.a }).eq('id', T.user.id);
         if (r.error) return msg(friendly(r.error)); await loadProfile(); emit(); }; });
       bind('tgpOut', async function () { await sb.auth.signOut(); panel.hidden = true; });
       bind('tgpX', function () { panel.hidden = true; });
+      bind('tgpMe', function () { panel.hidden = true; window.TGPSocial.visit(T.profile.username); });
       return;
     }
     var reg = mode === 'register';

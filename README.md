@@ -16,6 +16,9 @@ Fuente de https://tgponeleonda.neocities.org. Todo lo que está en `public/` se 
 - Conectados los 8 juegos: puntaje online (ranking desde el index; TGPETRIS además tiene pestaña "Online", y en coop usa la cuenta del jugador 1) y partida guardada en la cuenta con `TGP.sync(id, [claves])`.
 - Para sumar un juego: su HTML en `public/juegos/` y una entrada en `public/juegos.json`.
 
+### Perfiles, amigos y mensajes
+`public/tgp-social.js` (solo en el index). Necesita correr `supabase/social.sql` en el SQL Editor; hasta entonces no muestra nada. Cada perfil se puede enlazar como `/#u/nombre`.
+
 ### Login a nivel sitio
 La sesión se guarda en `localStorage` (`tgp.auth`) y los juegos (iframes del mismo origen) la leen y se actualizan solos cuando alguien ingresa en la página principal. Para que el botón "Ingresar" aparezca en el index, agregar antes de `</body>` en `public/index.html`:
 
