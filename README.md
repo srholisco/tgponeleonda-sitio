@@ -13,7 +13,8 @@ Fuente de https://tgponeleonda.neocities.org. Todo lo que está en `public/` se 
 - `public/tgp-config.js`: poner la **URL** y la clave **anon** del proyecto (nunca la `service_role`). Vacío = los juegos andan como siempre, sin cuentas.
 - `public/tgp-cuentas.js`: expone `window.TGP` (login, perfil, `submitScore`, `topScores`, `saveGame`, `loadGame`). Cada juego lo incluye con `<script src="../tgp-config.js"></script><script src="../tgp-cuentas.js"></script>`.
 - En Supabase → Authentication → URL Configuration, poner `https://tgponeleonda.neocities.org` como Site URL (para los mails de confirmación y recuperación).
-- Conectado hasta ahora: TGPETRIS (puntaje online al terminar la partida y pestaña "Online"; en coop se usa la cuenta del jugador 1).
+- Conectados los 8 juegos: puntaje online (ranking desde el index; TGPETRIS además tiene pestaña "Online", y en coop usa la cuenta del jugador 1) y partida guardada en la cuenta con `TGP.sync(id, [claves])`.
+- Para sumar un juego: su HTML en `public/juegos/` y una entrada en `public/juegos.json`.
 
 ### Login a nivel sitio
 La sesión se guarda en `localStorage` (`tgp.auth`) y los juegos (iframes del mismo origen) la leen y se actualizan solos cuando alguien ingresa en la página principal. Para que el botón "Ingresar" aparezca en el index, agregar antes de `</body>` en `public/index.html`:

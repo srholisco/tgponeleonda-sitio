@@ -22,7 +22,8 @@
     submitScore: function () { return Promise.resolve(false); },
     topScores: function () { return Promise.resolve([]); },
     saveGame: function () { return Promise.resolve(false); },
-    loadGame: function () { return Promise.resolve(null); }
+    loadGame: function () { return Promise.resolve(null); },
+    sync: function () { return function () { return Promise.resolve(); }; }
   };
   if (!T.enabled) { T.ready = Promise.resolve(); return; }
 
@@ -82,7 +83,71 @@
   T.loadGame = async function (game) {
     await T.ready; if (!sb || !T.user) return null;
     var r = await sb.from('saves').select('data').eq('user_id', T.user.id).eq('game', game).maybeSingle();
+    if (r.error) throw r.error; // que un fallo de red no se confunda con "no hay partida"
     return r.data ? r.data.data : null;
+  };
+
+  /* Partidas en la cuenta. Cada juego llama TGP.sync(id, [claves de localStorage]) ANTES de leerlas.
+     - Sin sesión no hace nada.
+     - Si la cuenta tiene una partida que este dispositivo no vio, gana la cuenta: lo local se copia en
+       tgp.copia.<juego>.<usuario> y se recarga el juego.
+     - Si no, sube los cambios locales cada 15 s y al salir de la pestaña. */
+  T.sync = function (game, keys) {
+    var META = 'tgp.sync.' + game, PEND = 'tgp.pendiente.' + game, busy = false;
+    function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+    function json(k) { try { return JSON.parse(get(k)); } catch (e) { return null; } }
+    function local() { var o = {}; keys.forEach(function (k) { var v = get(k); if (v != null) o[k] = v; }); return o; }
+
+    // Se aplica acá, con la página recién cargada, para que el juego no lo pise al cerrarse.
+    var p = json(PEND);
+    if (p) { keys.forEach(function (k) { set(k, p[k] == null ? null : p[k]); }); set(PEND, null); }
+
+    function restore(values) { set(PEND, JSON.stringify(values)); location.reload(); }
+
+    async function run() {
+      if (busy || !T.user) return;
+      busy = true;
+      try {
+        var uid = T.user.id, meta = json(META) || {}, now = local(), str = JSON.stringify(now);
+        var mine = meta.uid === uid;
+        if (mine && str === meta.str && meta.checked) return;
+        var cloud = await T.loadGame(game);
+        if (!T.user || T.user.id !== uid) return;
+        if (cloud && cloud.keys && (!mine || cloud.t !== meta.t)) {
+          var same = JSON.stringify(cloud.keys) === str;
+          if (!same && str !== '{}') set('tgp.copia.' + game + '.' + (meta.uid || 'anonimo'), str);
+          set(META, JSON.stringify({ uid: uid, t: cloud.t, str: JSON.stringify(cloud.keys), checked: true }));
+          if (!same) restore(cloud.keys);
+          return;
+        }
+        if (!cloud && meta.uid && !mine) {
+          // El progreso local es de otra cuenta: no se sube a esta.
+          set('tgp.copia.' + game + '.' + meta.uid, str);
+          set(META, JSON.stringify({ uid: uid, str: '{}', checked: true }));
+          if (str !== '{}') restore({});
+          return;
+        }
+        if (str === '{}' || (mine && str === meta.str)) { set(META, JSON.stringify({ uid: uid, t: meta.t, str: str, checked: true })); return; }
+        var t = Date.now();
+        if (await T.saveGame(game, { t: t, keys: now })) set(META, JSON.stringify({ uid: uid, t: t, str: str, checked: true }));
+      } catch (e) { console.error('TGP sync', e); }
+      finally { busy = false; }
+    }
+
+    // Al abrir el juego o cambiar de cuenta siempre se vuelve a mirar la nube.
+    var seen = null;
+    T.onChange(function (user) {
+      var id = user ? user.id : null;
+      if (id === seen) return;
+      seen = id;
+      if (!id) return;
+      var m = json(META); if (m) { m.checked = false; set(META, JSON.stringify(m)); }
+      run();
+    });
+    setInterval(run, 15000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') run(); });
+    return run;
   };
 
   /* ---------- interfaz: botón flotante + panel ---------- */
