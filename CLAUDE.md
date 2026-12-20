@@ -1,0 +1,34 @@
+# Contexto para Claude · sitio TGPONELE ONDA
+
+Memoria compartida del proyecto, para poder trabajar desde cualquier compu o desde el celular.
+Este repo es **público**: no anotar acá contraseñas, claves privadas, mails ni datos personales.
+
+## Cómo trabajar con quien administra el sitio
+- Responder en español rioplatense (voseo). Los textos del sitio y de los juegos también.
+- **Publicar sin preguntar:** después de probar, subir a `main` y comprobar que el deploy terminó bien. Si la sesión solo puede subir a otra rama, decirlo claro: no se publica hasta que llegue a `main`.
+- Las contraseñas, claves y el SQL en Supabase los carga esa persona, a mano.
+- Tocar solo lo que se pidió y verificar cada cambio. Contar qué se probó y qué no.
+
+## Qué es cada cosa
+- Sitio: https://tgponeleonda.neocities.org. Se publica solo con cada push a `main` (`.github/workflows/deploy.yml`, secreto `NEOCITIES_API_KEY` ya cargado). El deploy no borra archivos online.
+- `public/index.html`: portada. La grilla de juegos sale de `public/juegos.json`.
+- `public/juegos/`: un HTML por juego. Detalles de cuentas y cómo sumar o actualizar juegos: ver `README.md`.
+- Los juegos se abren en iframe desde el mismo origen (comparten la sesión). No cargarlos desde otro dominio.
+- Supabase: la URL y la clave publicable están en `public/tgp-config.js`. La clave `service_role` nunca va al repo. `supabase/schema.sql` y `supabase/social.sql` ya se corrieron.
+
+## Reglas que evitan romper cosas
+- No escribir código de cuentas dentro de los juegos: lo agrega el deploy (`.github/scripts/conectar.js` + `public/tgp-juego.js`). Así un juego se puede reemplazar por una versión nueva.
+- Si un juego cambia las claves de `localStorage` donde guarda récords, actualizar `tgp-juego.js` sin perder lo que la gente ya tiene guardado. El modo sin cuenta tiene que seguir andando.
+- Físicas por cuadro: limitar a 60 pasos por segundo (ver `palomaloca.html` y `cumbiastack.html`), o se aceleran en pantallas de 144 Hz.
+- El deploy agrega `<meta charset="utf-8">` a los juegos que no lo declaran (si faltaba, se rompían las tildes).
+
+## Antes de subir
+- `node .github/scripts/revisar.js public` revisa la sintaxis de los scripts.
+- Después del push: mirar la pestaña Actions del repo y, si hay red, la página publicada.
+
+## Estado (diciembre 2026)
+- Hecho: cuentas, partidas guardadas y ranking en los 8 juegos; perfiles, búsqueda, amigos y mensajes; botón "Transferir por Mercado Pago" (copia el alias y abre Mercado Pago) en Redes y en "Apoyá el proyecto".
+- Ideas sin pedir todavía: monedas compartidas entre juegos, subir foto de perfil, bloquear o denunciar usuarios. Si se crea un link de pago de monto abierto, va en el botón de Mercado Pago.
+- Pendiente de confirmar por quien administra: que el ranking y las físicas anden bien en su compu.
+
+Al terminar un cambio importante, actualizar "Estado" en este archivo.
