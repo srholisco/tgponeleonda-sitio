@@ -5,7 +5,14 @@ const dir = path.join(process.argv[2] || 'public', 'juegos');
 
 for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.html'))) {
   const full = path.join(dir, file);
-  const html = fs.readFileSync(full, 'utf8');
+  let html = fs.readFileSync(full, 'utf8');
+  // Sin <meta charset> al principio, el navegador rompe las tildes. Va después del doctype/head si los hay.
+  if (!/<meta[^>]+charset/i.test(html.slice(0, 1024))) {
+    const start = /^\uFEFF?(\s*<!doctype[^>]*>)?(\s*<html[^>]*>)?(\s*<head[^>]*>)?/i.exec(html)[0].length;
+    html = html.slice(0, start) + '<meta charset="utf-8">' + html.slice(start);
+    fs.writeFileSync(full, html);
+    console.log('charset agregado:', file);
+  }
   if (html.includes('tgp-juego.js')) continue;
 
   let add = '';
