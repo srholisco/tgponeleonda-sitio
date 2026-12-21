@@ -24,6 +24,7 @@
     ritmo: { claves: ['tg_b0', 'tg_b1', 'tg_b2'], modos: { '0': 'Tema 1', '1': 'Tema 2', '2': 'Tema 3' }, puntajes: function () { return { '0': num('tg_b0'), '1': num('tg_b1'), '2': num('tg_b2') }; } },
     kiosco: { claves: ['tg_kd', 'tg_kn'], modos: { dia: 'Turno normal', noche: 'Turno noche' }, puntajes: function () { return { dia: num('tg_kd'), noche: num('tg_kn') }; } },
     'pan-catacumba': { claves: ['pan-catacumba-v1'], modos: { '': 'Niveles superados' }, puntajes: function () { return { '': (json('pan-catacumba-v1').best || []).filter(function (x) { return x != null; }).length }; } },
+    'francis-y-los-chuchos': { claves: ['fyc_save'], modos: { '0': 'La esquina', '1': 'El depósito', '2': 'Boliche Hueso', '3': 'La fábrica', '4': 'La guarida del Rey' }, puntajes: function () { var b = json('fyc_save').best || {}, o = {}; for (var i = 0; i < 5; i++) o[i] = b[i] && b[i].score; return o; } },
     tgpetris: { claves: ['tgpetris.v1'], modos: { coop: 'Coop', solo: 'Solo' }, puntajes: function () { var s = json('tgpetris.v1'); return { coop: Math.max(+s.best || 0, top(s.hs)), solo: Math.max(+s.best1 || 0, top(s.hs1)) }; } }
   };
   var G = JUEGOS[id];
@@ -89,7 +90,7 @@
         if (!list.length) return box.appendChild(el('p', { text: 'Todavía no hay puntajes.' }));
         var ol = el('ol', {});
         list.forEach(function (f) {
-          var li = el('li', {}), a = el('a', { href: '../#u/' + encodeURIComponent(f.username), target: '_blank', rel: 'noopener', text: f.avatar + ' ' + f.username });
+          var li = el('li', {}), a = el('a', { href: new URL('./#u/' +encodeURIComponent(f.username), tag.src).href, target: '_blank', rel: 'noopener', text: f.avatar + ' ' + f.username });
           li.append(a, el('span', { text: Number(f.score).toLocaleString('es-AR') }));
           ol.appendChild(li);
         });

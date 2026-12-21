@@ -3,8 +3,14 @@
 const fs = require('fs'), path = require('path');
 const dir = path.join(process.argv[2] || 'public', 'juegos');
 
-for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.html'))) {
-  const full = path.join(dir, file);
+// Un juego es un HTML suelto (juegos/nombre.html) o una carpeta con su index.html (juegos/nombre/index.html).
+const games = [];
+for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+  if (f.isFile() && f.name.endsWith('.html')) games.push({ file: f.name, full: path.join(dir, f.name), id: path.basename(f.name, '.html'), up: '../' });
+  else if (f.isDirectory() && fs.existsSync(path.join(dir, f.name, 'index.html'))) games.push({ file: f.name + '/index.html', full: path.join(dir, f.name, 'index.html'), id: f.name, up: '../../' });
+}
+
+for (const { file, full, id, up } of games) {
   let html = fs.readFileSync(full, 'utf8');
   // Sin <meta charset> al principio, el navegador rompe las tildes. Va después del doctype/head si los hay.
   if (!/<meta[^>]+charset/i.test(html.slice(0, 1024))) {
@@ -16,11 +22,11 @@ for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.html'))) {
   if (html.includes('tgp-juego.js')) continue;
 
   let add = '';
-  if (!html.includes('tgp-config.js')) add += '<script charset="utf-8" src="../tgp-config.js"></script>';
-  if (!html.includes('tgp-cuentas.js')) add += '<script charset="utf-8" src="../tgp-cuentas.js"></script>';
+  if (!html.includes('tgp-config.js')) add += `<script charset="utf-8" src="${up}tgp-config.js"></script>`;
+  if (!html.includes('tgp-cuentas.js')) add += `<script charset="utf-8" src="${up}tgp-cuentas.js"></script>`;
   // Si el juego ya manda sus puntajes (como TGPETRIS), no se mandan de nuevo.
   const own = html.includes('TGP.submitScore') ? ' data-propio' : '';
-  add += `<script charset="utf-8" src="../tgp-juego.js" data-juego="${path.basename(file, '.html')}"${own}></script>\n`;
+  add += `<script charset="utf-8" src="${up}tgp-juego.js" data-juego="${id}"${own}></script>\n`;
 
   // Antes del primer script del juego; si ya incluía tgp-cuentas.js, justo después.
   const inc = /<script[^>]*tgp-cuentas\.js[^>]*><\/script>/.exec(html);
