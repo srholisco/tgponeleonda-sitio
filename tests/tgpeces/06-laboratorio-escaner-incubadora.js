@@ -1,0 +1,30 @@
+const GAME=process.env.GAME_HTML||require('path').resolve(__dirname,'../../public/juegos/tgpeces.html');
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:900,height:700}});const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('file://'+GAME);await p.waitForTimeout(700);
+const r=await p.evaluate(async()=>{const o={};
+ tgp=30000;buyFish();mpClose();
+ const A=mk({...TP[1]},'Scan'),B=mk({...TP[0]},'Otro');
+ o.RP7=RP[7];
+ RM.push({id:77,t:7,gx:3,gy:3});syncU();o.U9=U9;
+ room=7;ri=77;o.ctx=CTX;
+ o.bm=getComputedStyle(document.getElementById('bm')).opacity;
+ // move fish A to lab
+ A.ri=77;A.rm=7;A.x=labPos().sc.fx;A.y=labPos().sc.fy;
+ const t0=tgp;labMenu('sc');o.menu=MP.textContent.slice(0,80);mpClose();
+ labStart(A);o.paid=t0-tgp;o.sc=!!labOf(77).sc;
+ o.pre=[A.job,!!labOf(77).sc,tgp];for(let i=0;i<60;i++){up(.25);if(!labOf(77).sc){o.gone=i;break}}o.post=[A.job,A.rm,A.ri,CTX];
+ o.t=labOf(77).sc&&labOf(77).sc.t;
+ A.s.sh=4;A.s.pt=7;A.s.sz=4;A.s.b='#123456';
+ if(labOf(77).sc)labOf(77).sc.t=.1;for(let i=0;i<6;i++)up(.25);
+ o.afterScan=!labOf(77).sc;o.LAB=JSON.stringify(LAB);o.job=A.job;
+ // creator
+ openCreator(77);o.og=document.getElementById('mc').textContent.includes('???');
+ cur={...cur,n:'Nuevo'};document.getElementById('nm').value='Nuevo';
+ const t1=tgp;document.getElementById('ad').click();o.inc=!!labOf(77).eg;o.cost=t1-tgp;
+ for(let i=0;i<200;i++)up(.25);
+ o.hatched=!labOf(77).eg;o.names=fish.map(f=>f.name);
+ o.tgpEnd=tgp;o.save=JSON.stringify(labSave()).length;
+ save();return o});
+console.log(JSON.stringify(r),er);
+await p.screenshot({path:'lab.png'});await b.close()})();

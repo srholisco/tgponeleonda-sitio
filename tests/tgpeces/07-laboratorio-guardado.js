@@ -1,0 +1,10 @@
+const GAME=process.env.GAME_HTML||require('path').resolve(__dirname,'../../public/juegos/tgpeces.html');
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:900,height:700}});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('file://'+GAME);await p.waitForTimeout(700);
+await p.evaluate(()=>{tgp=30000;buyFish();mpClose();const A=mk({...TP[1]},'Scan');mk({...TP[0]},'B');RM.push({id:77,t:7,gx:3,gy:3});syncU();room=7;ri=77;A.ri=77;A.rm=7;A.x=labPos().sc.fx;A.y=labPos().sc.fy;labStart(A);labOf(77).sc.t=40;labOf(77).eg={spec:{...TP[0]},name:'Hue',t:30};LAB.co.push('#abcdef');save()});
+await p.waitForTimeout(500);
+await p.screenshot({path:'lab.png'});
+await p.reload();await p.waitForTimeout(900);
+const r=await p.evaluate(()=>({U9,co:LAB.co,sc:labOf(77).sc&&[labOf(77).sc.f.name,labOf(77).sc.t],eg:labOf(77).eg&&labOf(77).eg.t,job:fish.filter(f=>f.job=='scan').map(f=>f.name)}));
+console.log(JSON.stringify(r),er);await b.close()})();

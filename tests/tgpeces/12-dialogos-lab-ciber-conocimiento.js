@@ -1,0 +1,10 @@
+const GAME=process.env.GAME_HTML||require('path').resolve(__dirname,'../../public/juegos/tgpeces.html');
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('file://'+GAME);await p.waitForTimeout(600);
+console.log(await p.evaluate(()=>{tgp=5e4;buyFish();mpClose();const a=mk({...TP[0]},'A'),c=mk({...TP[1]},'B');RM.push({id:77,t:7,gx:3,gy:3},{id:88,t:8,gx:4,gy:3});syncU();
+ const cnt=(f)=>{const S=new Set();for(let i=0;i<400;i++){S.add(thk(f));S.add(deep(f).t||deep(f))}return [...S].filter(x=>typeof x=='string'&&/laborat|escan|ciber|red|post|like|vidrio/i.test(x))};
+ const o={};o.unknown=cnt(a);a.kn={laboratorio:1,ciber:1,escaneado:1};NET.p.push({id:NET.n++,a:a.id,an:'A',s:{...a.s},k:'mood',r:0,ik:'star',tx:'x',lk:['yo'],cm:[{a:0,an:'Tu',tx:'h'}],t:0,fl:0});o.known=cnt(a);
+ let dl=new Set();for(let i=0;i<500;i++){dl.add(pkD(DL,c,c)[0])}o.dlUnknown=[...dl].filter(x=>/laborat|escane|incubad|ciber|vidrio|like|post/i.test(x));
+ c.kn={laboratorio:1,ciber:1};a.kn={laboratorio:1,ciber:1};dl=new Set();for(let i=0;i<800;i++)dl.add(pkD(DL,a,c)[0]);o.dlKnown=[...dl].filter(x=>/laborat|escane|incubad|ciber|vidrio|like|post/i.test(x));
+ return JSON.stringify(o,null,1)}),er);await b.close()})();

@@ -31,6 +31,6 @@ Este repo es **público**: no anotar acá contraseñas, claves privadas, mails n
 - Ideas sin pedir todavía: monedas compartidas entre juegos, subir foto de perfil, bloquear o denunciar usuarios. Si se crea un link de pago de monto abierto, va en el botón de Mercado Pago.
 - Pendiente de confirmar por quien administra: que el ranking y las físicas anden bien en su compu.
 
-- TGPECES (`public/juegos/tgpeces.html`, un solo HTML): su fuente de trabajo es un artefacto de Claude. Cada vez que se actualiza el artefacto, se copia el HTML a ese archivo y se sube a `main` (el deploy lo publica en Neocities). No tiene ranking online ni partida en la cuenta todavía (guarda en `localStorage`, claves `acuario8*`).
+- TGPECES (`public/juegos/tgpeces.html`, un solo HTML, v42): **la fuente de verdad es el archivo del repo**. Antes de tocarlo leer `docs/tgpeces/00-LEEME.md` y `01-reglas-y-flujo-de-trabajo.md` (referencia detallada en `docs/tgpeces/referencia/`, pruebas en `tests/tgpeces/`). Cada cambio se actualiza en los 3 lugares: probar -> artefacto de Claude (https://claude.ai/artifact/RkqnMVmWTY3YMaPSfvCu9z: leerlo con Artifact read y publicar con ese `url`) -> push a `main` (el deploy lo publica en Neocities; verificar con `gh run list`). No tiene ranking online ni partida en la cuenta todavía (guarda en `localStorage`, claves `acuario8*`).
 
 Al terminar un cambio importante, actualizar "Estado" en este archivo.
