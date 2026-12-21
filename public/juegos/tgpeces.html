@@ -1417,7 +1417,7 @@ function pubOff(){pubH='';const T=TGs();if(T)Promise.resolve(T.sb.from('public_a
 function pubUi(){const b=$('#pubb');if(!b)return;b.textContent='COPIA PARA AMIGOS: '+(PUB.on?'SI':'NO');b.classList.toggle('on',!!PUB.on);const T=TGs();$('#pubn').textContent=(PUB.on?'Tus amigos aceptados pueden ver una copia de tu acuario (peces, salas, fondo, musica), sin tgpesos ni fotos. ':'Nadie ve tu acuario; la copia ya subida se borra. ')+(T?'Sesion iniciada.':'Solo se sube con sesion iniciada en tgponeleonda.neocities.org.')}
 $('#pubb').onclick=()=>{PUB.on=PUB.on?0:1;pubSv();if(PUB.on)pubUp(true);else pubOff();pubUi()};
 $('#bs').addEventListener('click',pubUi);
-(function(){const T=window.TGP;if(T&&T.onChange)T.onChange(u=>{pubH='';pubT=0;pubUi();frPos();if(u&&PUB.on)setTimeout(()=>pubUp(true),1500)})})();
+(function(){const T=window.TGP;if(T&&T.onChange)T.onChange(u=>{pubH='';pubT=0;pubUi();frPos();if(u&&PUB.on)setTimeout(()=>pubUp(true),1500);if(u)setTimeout(kidsPull,2500)})})();
 /* ---- boton y menu de amigos ---- */
 (function(){const c=$('#bamc'),k=c.getContext('2d'),P={s:'#f2c38a',b:'#3a8dff',r:'#ff5d4d',y:'#ffd35a',k:'#081530'},
  G=['................','....ss....ss....','...ssss..ssss...','...ssss..ssss...','....ss....ss....','...bbbb..rrrr...','..bbbbbbrrrrrr..','..byyyyyyyyyyr..','..bbbbbbrrrrrr..','..bbbbbbrrrrrr..','...bbbb..rrrr...','...bbbb..rrrr...','...bb.b..r.rr...','................','................','................'];
@@ -1710,19 +1710,34 @@ function visCardFix(f){
  ['#he','#kv','#kl','#kr','#kg','#kt3','#kh2'].forEach(i=>{$(i).style.display=''});$('#ks').closest('.g').style.display='';
  $('#kn').readOnly=true;$('#ks').disabled=true;hid('#he');hid('#kv');
  let kj=$('#khj');if(!kj){kj=mkEl('button',{className:'b',id:'khj',style:'width:100%;margin-top:6px;display:none',onclick:()=>{if(cf&&cf!==VF)visKid(cf)}});$('#kv').parentNode.insertBefore(kj,$('#kv'))}
- kj.textContent='TENER UN HIJITO CON '+VF.name.toUpperCase();kj.style.display=(!me&&!f.mate&&!(VIS.kids||[]).length)?'block':'none';
+ kj.textContent='TENER UN HIJITO CON '+VF.name.toUpperCase();kj.style.display=(!me&&!f.mate&&!(VIS.kids||[]).length&&!VIS.kidDone)?'block':'none';
  if(me){['#kl','#kr','#kg','#kt3'].forEach(hid);$('#ks').closest('.g').style.display='none';$('#kf').textContent='Recien llegado a este acuario'}
  else hid('#kh2')}
 /* hijo entre acuarios: vive en el acuario del visitante (no hace falta escribir en el del amigo) */
 function visKid(h){
- const V=VF;if(h.mate){visNote(h.name+' ya tiene pareja.');return}if((VIS.kids||[]).length){visNote('Ya tuvieron un hijito en esta visita.');return}
- dlg({h:'Hijito',lines:['Tener un hijito entre '+V.name+' y '+h.name+'? Va a vivir en tu acuario.'],btns:[{t:'CANCELAR',fn:d=>d.cl()},{t:'SI',fn:d=>{d.cl();
-  const c=mk(mix(V.s,h.s),'Bebe',{v:(V.spd+h.spd)/2*(.85+Math.random()*.3),p:V.name+' y '+h.name+' ('+VIS.who.username+')'});fish.splice(fish.indexOf(c),1);
-  const o=ser(c);o.pi=null;o.m=0;(VIS.kids=VIS.kids||[]).push(o);hearts.push({x:h.x,y:h.y-h.h/2,t:1.5,r:h.rm,ri:h.ri},{x:V.x,y:V.y-V.h/2,t:1.5,r:V.rm,ri:V.ri});sfx('party');
-  h.say={t:'Un hijito!',l:3};V.say={t:'Un hijito!',l:3};visMerge();$('#kd').style.display='none';visNote('Nacio un bebe! Lo vas a encontrar en tu acuario cuando vuelvas (hijo de '+V.name+' y '+h.name+').')}}]})}
+ const V=VF;if(h.mate){visNote(h.name+' ya tiene pareja.');return}if((VIS.kids||[]).length||VIS.kidDone){visNote('Ya tuvieron un hijito en esta visita.');return}
+ const T=TGs(),can=!!(T&&!VIS.who.bot),mk2=where=>{
+  const mine=T&&((T.profile&&T.profile.username)||(T.user.user_metadata&&T.user.user_metadata.username))||'un amigo';
+  const c=mk(mix(V.s,h.s),'Bebe',{v:(V.spd+h.spd)/2*(.85+Math.random()*.3),p:V.name+' y '+h.name+' ('+(where=='amigo'?'visita de '+mine:VIS.who.username)+')'});fish.splice(fish.indexOf(c),1);
+  const o=ser(c);o.pi=null;o.m=0;
+  const ok=()=>{VIS.kidDone=1;hearts.push({x:h.x,y:h.y-h.h/2,t:1.5,r:h.rm,ri:h.ri},{x:V.x,y:V.y-V.h/2,t:1.5,r:V.rm,ri:V.ri});sfx('party');h.say={t:'Un hijito!',l:3};V.say={t:'Un hijito!',l:3};visMerge();$('#kd').style.display='none'};
+  if(where=='amigo'){Promise.resolve(T.sb.rpc('send_aquarium_kid',{p_to:VIS.who.id,p_data:o})).then(r=>{if(r&&r.error)throw r.error;ok();visNote('Nacio un bebe! Va a vivir en el acuario de '+VIS.who.username+' (lo recibe la proxima vez que abra el juego). Hijo de '+V.name+' y '+h.name+'.')}).catch(e=>visNote('No se pudo dejar al bebe en el acuario de '+VIS.who.username+(e&&e.message?' ('+e.message+')':'')+'. Probá de nuevo o elegi tu acuario.'))}
+  else{(VIS.kids=VIS.kids||[]).push(o);ok();visNote('Nacio un bebe! Lo vas a encontrar en tu acuario cuando vuelvas (hijo de '+V.name+' y '+h.name+').')}};
+ dlg({h:'Hijito',lines:['Tener un hijito entre '+V.name+' y '+h.name+'?'],btns:[{t:'CANCELAR',fn:d=>d.cl()},{t:'SI',fn:d=>{d.cl();
+  if(!can){mk2('propio');return}
+  dlg({h:'Donde vive?',lines:['Donde va a vivir el bebe?'],btns:[{t:'MI ACUARIO',fn:e=>{e.cl();mk2('propio')}},{t:'ACUARIO DE '+VIS.who.username.toUpperCase().slice(0,12),fn:e=>{e.cl();mk2('amigo')}}]})}}]})}
+/* el dueño recibe los hijitos que le dejaron sus amigos visitantes */
+function kidsPull(){
+ if(VIS||SAVEOFF||WRM)return;const T=TGs();if(!T)return;
+ Promise.resolve(T.sb.from('aquarium_kids').select('id,data,from_user').order('id').limit(3)).then(r=>{
+  if(!r||r.error||!r.data||!r.data.length)return;const done=[];
+  r.data.forEach(k=>{try{const o=k.data;if(!o||typeof o!='object'||!o.s||typeof o.s!='object')return;
+   const c=mk(o.s,String(o.n||'Bebe').slice(0,12),Object.assign({},o,{i:0,m:0,pi:null}));c.x=W*.5;c.y=H*.3;done.push(k.id);ann={t:'Llego un hijito de una visita: '+c.name+'!',l:6};logm('Sistema','Un amigo dejo un hijito en tu acuario: '+c.name);sfx('party')}catch(e){}});
+  if(done.length){save();Promise.resolve(T.sb.from('aquarium_kids').delete().in('id',done)).catch(()=>{})}}).catch(()=>{})}
 if(VIS)visInit();
 
 tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
+setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v48 -->
+<!-- tgpeces-version: v49 -->
