@@ -27,3 +27,39 @@ revoke all on public.public_aquariums from anon, authenticated;
 grant select, insert, update, delete on public.public_aquariums to authenticated;
 
 notify pgrst, 'reload schema';
+
+-- ---- Hijitos entre acuarios (TGPECES): un visitante deja un pez en el acuario de un amigo ----
+-- Nadie escribe directo en datos ajenos: el visitante llama a send_aquarium_kid (valida la amistad) y el dueño
+-- lo recibe al abrir el juego (y lo borra de la bandeja).
+create table if not exists public.aquarium_kids (
+  id bigint generated always as identity primary key,
+  to_user uuid not null references public.profiles(id) on delete cascade,
+  from_user uuid not null references public.profiles(id) on delete cascade,
+  data jsonb not null check (octet_length(data::text) <= 20000),
+  created_at timestamptz not null default now()
+);
+alter table public.aquarium_kids enable row level security;
+drop policy if exists "ver mis hijitos" on public.aquarium_kids;
+create policy "ver mis hijitos" on public.aquarium_kids for select using (auth.uid() = to_user);
+drop policy if exists "borrar mis hijitos" on public.aquarium_kids;
+create policy "borrar mis hijitos" on public.aquarium_kids for delete using (auth.uid() = to_user);
+revoke all on public.aquarium_kids from anon, authenticated;
+grant select, delete on public.aquarium_kids to authenticated;
+
+create or replace function public.send_aquarium_kid(p_to uuid, p_data jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'sin sesion'; end if;
+  if not exists (select 1 from public.friendships f where f.status = 'accepted'
+      and ((f.requester = auth.uid() and f.addressee = p_to) or (f.addressee = auth.uid() and f.requester = p_to))) then
+    raise exception 'no son amigos';
+  end if;
+  if (select count(*) from public.aquarium_kids where to_user = p_to and from_user = auth.uid()) >= 3 then
+    raise exception 'demasiados hijitos pendientes';
+  end if;
+  insert into public.aquarium_kids (to_user, from_user, data) values (p_to, auth.uid(), p_data);
+end $$;
+revoke all on function public.send_aquarium_kid(uuid, jsonb) from public, anon;
+grant execute on function public.send_aquarium_kid(uuid, jsonb) to authenticated;
+
+notify pgrst, 'reload schema';
