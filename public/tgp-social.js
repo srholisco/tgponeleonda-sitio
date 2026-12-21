@@ -51,6 +51,18 @@
     if (r.error) return;
     r.data.forEach(function (x) { activity[x.id] = x; });
   }
+  // La línea de estado del perfil abierto se actualiza sola cuando cambia la presencia o llegan los datos.
+  var profileView = null;
+  function showStatus() {
+    if (!profileView) return;
+    var t = statusText(profileView.p);
+    profileView.el.textContent = t; profileView.el.hidden = !t;
+  }
+  async function updateProfileStatus() {
+    if (!profileView || !profileView.el.isConnected) return;
+    await loadActivity([profileView.p]);
+    showStatus();
+  }
   function noteGame(id) {
     curGame = id || '';
     if (presence && presenceOk) presence.track({ game: curGame });
@@ -185,9 +197,10 @@
     var head = el('div', { class: 'so-big' }, [av(p), el('div', {}, [el('h2', { text: p.username }),
       el('div', { class: 'so-mute', text: 'En el sitio desde ' + new Date(p.created_at).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }) })])]);
     head.style.borderColor = color(p);
-    var st = statusText(p);
+    var stEl = el('p', { class: 'so-mute' });
+    profileView = { p: p, el: stEl }; showStatus();
     open([head,
-      st ? el('p', { class: 'so-mute', text: st }) : null,
+      stEl,
       p.bio ? el('p', { text: p.bio }) : null,
       p.fav_game ? el('p', { class: 'so-mute', text: 'Juego favorito: ' + gameName(p.fav_game) }) : null,
       el('h3', { text: 'Mejores puntajes' }),
@@ -320,6 +333,7 @@
         (st[k] || []).forEach(function (m) { if (m && m.game) playing[k] = m.game; });
       });
       presenceOk = true;
+      showStatus();
       renderList().catch(function (e) { console.error('TGP social', e); });
     }).subscribe(function (status) { if (status === 'SUBSCRIBED') ch.track({ game: curGame }); });
   }
@@ -406,7 +420,7 @@
       if (!me || document.hidden) return;
       var log = function (e) { console.error('TGP social', e); };
       if (chatWith && currentPeer) loadChat(currentPeer, currentList).catch(log);
-      if (++ticks % 3 === 0) refresh().then(renderList).catch(log);
+      if (++ticks % 3 === 0) { refresh().then(renderList).catch(log); updateProfileStatus().catch(log); }
     }, 5000);
   }
   start().catch(function (e) { console.error('TGP social', e); });
