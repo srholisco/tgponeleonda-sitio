@@ -31,6 +31,6 @@ Este repo es **público**: no anotar acá contraseñas, claves privadas, mails n
 - Ideas sin pedir todavía: monedas compartidas entre juegos, subir foto de perfil, bloquear o denunciar usuarios. Si se crea un link de pago de monto abierto, va en el botón de Mercado Pago.
 - Pendiente de confirmar por quien administra: que el ranking y las físicas anden bien en su compu.
 
-- TGPECES (`public/juegos/tgpeces.html`, un solo HTML): **no se edita acá**. Su fuente de verdad es el repo privado `srholisco/tgpeces` (docs y pruebas también); un push a `main` de ese repo copia el HTML a este archivo (workflow "Sincronizar con el sitio", secreto `SITIO_TOKEN` cargado a mano en tgpeces) y el deploy de este repo lo publica. Guarda en `localStorage` (claves `acuario8*`); sin ranking online ni partida en la cuenta todavía.
+- TGPECES (`public/juegos/tgpeces.html`, un solo HTML): **no se edita acá**. Su fuente de verdad es el repo privado `srholisco/tgpeces` (docs y pruebas también); un push a `main` de ese repo copia el HTML a este archivo (workflow "Sincronizar con el sitio", secreto `SITIO_TOKEN` cargado a mano en tgpeces) y el deploy de este repo lo publica. Guarda en `localStorage` (claves `acuario8*`); sin ranking online ni partida en la cuenta todavía. Desde v43 (fase 1 de amigos) sube una copia pública del acuario a la tabla `public_aquariums` (`supabase/acuario.sql`, ya corrido; la leen solo amigos aceptados; interruptor en Ajustes) y tiene menú de amigos con vista previa.
 
 Al terminar un cambio importante, actualizar "Estado" en este archivo.
