@@ -1395,7 +1395,7 @@ try{Object.assign(PUB,JSON.parse(localStorage.getItem('acuario8p')||'{}'))}catch
 function pubSv(){try{localStorage.setItem('acuario8p',JSON.stringify(PUB))}catch(e){}}
 function TGs(){const t=window.TGP;return t&&t.enabled&&t.user&&t.sb?t:null}
 /* la copia: partida sin tgpesos, taller, red social, fotos ni laboratorio; musica sin volumenes */
-function pubBuild(){let s=null,a={};try{s=JSON.parse(localStorage.getItem('acuario8')||'null')}catch(e){}if(!s||!Array.isArray(s.f))return null;try{a=JSON.parse(localStorage.getItem('acuario8v')||'{}')||{}}catch(e){}delete s.ph;delete s.lab;delete a.m;delete a.s;return{v:1,juego:'tgpeces',s,a}}
+function pubBuild(){let s=null,a={};try{s=JSON.parse(localStorage.getItem('acuario8')||'null')}catch(e){}if(!s||!Array.isArray(s.f))return null;try{a=JSON.parse(localStorage.getItem('acuario8v')||'{}')||{}}catch(e){}delete s.ph;delete s.lab;delete a.m;delete a.s;let w={};try{const q=JSON.parse(localStorage.getItem('acuario8w')||'{}')||{};w={own:q.own||[],oh:q.oh||[]}}catch(e){}let xx={toys:[],cans:[]};try{xx={toys:toys.map(o=>({k:o.k,cr:!!o.cr,x:o.x/W,y:o.y/H,rm:o.rm||0,ri:o.ri||1})),cans:cans.map(c=>({x:c.x/W,y:c.y/H}))}}catch(e){}return{v:1,juego:'tgpeces',s,a,w,x:xx}}
 function pubUp(force){
  if(SAVEOFF||WRM||!PUB.on)return;const T=TGs();if(!T)return;
  const wait=60000-(Date.now()-pubT);
@@ -1414,6 +1414,19 @@ $('#bs').addEventListener('click',pubUi);
  G=['................','....ss....ss....','...ssss..ssss...','...ssss..ssss...','....ss....ss....','...bbbb..rrrr...','..bbbbbbrrrrrr..','..byyyyyyyyyyr..','..bbbbbbrrrrrr..','..bbbbbbrrrrrr..','...bbbb..rrrr...','...bbbb..rrrr...','...bb.b..r.rr...','................','................','................'];
  G.forEach((r,j)=>[...r].forEach((ch,i)=>{if(P[ch]){k.fillStyle=P[ch];k.fillRect(i,j,1,1)}}))})();
 function frPos(){const t=$('#tgpBtn');$('#bam').style.top=(t&&t.offsetParent?'50px':'6px')}
+/* ---- bot de prueba: amigo local (no usa servidor) con un acuario al azar, para probar visitas ---- */
+const BOTP={id:'bot',username:'TGPBOT',avatar:'🤖',bot:1};
+function botAq(){const R=n=>Math.random()*n|0,pk=a=>a[R(a.length)],rc=()=>'#'+[0,0,0].map(()=>(40+R(200)).toString(16).padStart(2,'0')).join(''),
+ NM=['Burbu','Chispa','Nemo','Coral','Mora','Luna','Pipo','Tito','Gota','Kiwi','Fresa','Lola','Rufo','Mango','Perla','Zafiro','Neon','Bruno','Sol','Mica'],used=new Set(),n=8+R(5),kk=TPN.map(q=>q[1]),au=Object.keys(QT),st=()=>{const p=R(30);return[p,R(p+1)]},F=[];
+ for(let i=0;i<n;i++){let nm;do{nm=pk(NM)+pk(['','','ita','o'])}while(used.has(nm));used.add(nm);
+  const kn={};kk.forEach(k=>{if(Math.random()<.4)kn[k]=1});if(Math.random()<.3)kn.escaneado=1;
+  const hs=[];HN.forEach((h,j)=>{if(Math.random()<.2)hs.push(j)}),ac={};for(let j=0;j<1+R(3);j++)ac[pk(au)]=1+R(30);
+  F.push({s:{n:nm,b:rc(),f:rc(),p:rc(),pt:R(10),sh:R(SH.length),sz:2+R(3)},n:nm,i:100+i,v:.65+Math.random()*.85,t:{},p:'',pi:null,g:st(),g2:st(),g3:st(),g4:st(),g5:st(),g6:st(),g7:st(),g8:st(),h:[40+R(60),40+R(60),40+R(60)],a:[R(20000),20+R(600),ac,pk(['c4','ttt','hk','pr','bn','bj','pg','an']),null,R(300),hs,hs.length&&Math.random()<.6?pk(hs):null],m:0,kn})}
+ for(let i=0;i+1<n-2;i+=2)if(Math.random()<.6){F[i].m=F[i+1].i;F[i+1].m=F[i].i}
+ const pr=F.filter(o=>o.m).slice(0,2);if(pr.length==2&&F.length>4){const c=F[F.length-1];c.p=pr[0].n+' y '+pr[1].n;c.pi=[pr[0].i,pr[1].i]}
+ const ord=[[-1,0,-1],[0,-1,2],[1,-1,3],[-1,-1,4],[2,-1,5],[2,0,6],[3,0,7],[3,-1,8]],k=2+R(7),RMs=[{id:1,t:0,gx:0,gy:0},{id:2,t:1,gx:1,gy:0}];ord.slice(0,k-1).forEach(([gx,gy,t],i)=>RMs.push({id:3+i,t,gx,gy}));
+ const h=t=>RMs.some(r=>r.t==t)?1:0,NTs=NT.slice().sort(()=>Math.random()-.5).slice(0,R(4)),w={own:NTs.map(k=>({k,h:0})),oh:[]};
+ return{v:1,juego:'tgpeces',bot:1,s:{f:F,c:[],nm:true,fm:false,bgi:R(BG.length),dci:R(3),me:{c4:st(),ttt:st()},ph:[],ul:[h(2),h(3),h(-1),h(4),0,0,h(5),h(6),h(7),h(8)],lab:null,af:{},rms:RMs,rid:RMs.length},a:{g:R(5)},w,x:{toys:NTs.map(k=>({k,cr:true,x:.15+Math.random()*.7,y:.5,rm:0,ri:1})),cans:[]}}}
 const MN=$('#mn'),FR={rels:[],msg:'',err:''},frNm=p=>p?((p.avatar||'')+' '+p.username).trim():'?';
 function frMsg(t){FR.msg=t;const p=$('#frm');if(p)p.textContent=t}
 function frOpen(){MN.style.display='block';MN.scrollTop=0;frPos();frLoad()}
@@ -1423,17 +1436,18 @@ async function frLoad(){const T=TGs();FR.err='';if(T){try{const r=await T.sb.fro
 function frBtn(t,fn){return mkEl('button',{className:'b',textContent:t,onclick:fn,style:'flex:none;padding:8px 6px;font-size:8px'})}
 function frRow(name,btns){return mkEl('div',{style:'display:flex;align-items:center;gap:6px;border:3px solid var(--paper);padding:8px;margin:8px 0;background:#0c2147;font-size:9px;line-height:1.6;flex-wrap:wrap'},[mkEl('span',{textContent:name,style:'flex:1;min-width:80px;overflow-wrap:anywhere'}),...btns])}
 function frSec(t){return mkEl('h2',{textContent:t,style:'font-size:10px;color:#9fc3ff;margin:16px 0 4px'})}
+const botRow=()=>frRow('🤖 TGPBOT (de prueba, acuario al azar)',[frBtn('VISITAR',()=>frPrev(BOTP,{data:botAq(),updated_at:new Date().toISOString()}))]);
 function frRender(){MN.innerHTML='';const T=TGs(),add=(...n)=>n.forEach(e=>MN.appendChild(e));
  add(mkEl('h2',{textContent:'Amigos'}));
  if(!T){const t=window.TGP&&window.TGP.enabled;add(mkEl('p',{textContent:t?'Inicia sesion para tener amigos y visitar sus acuarios.':'Los amigos funcionan en tgponeleonda.neocities.org con una cuenta del sitio. Aca no hay sesion.',style:'font-size:9px;line-height:1.7;color:#cfe0ff'}));if(t&&window.TGP.openLogin)add(mkEl('button',{className:'b',textContent:'INICIAR SESION',style:'width:100%;margin-top:8px',onclick:()=>{frClose();window.TGP.openLogin()}}));
-  add(mkEl('button',{className:'b',textContent:'CERRAR',style:'width:100%;margin-top:12px',onclick:frClose}));return}
+  add(frSec('Amigos de prueba'),botRow());add(mkEl('button',{className:'b',textContent:'CERRAR',style:'width:100%;margin-top:12px',onclick:frClose}));return}
  const me=T.user.id,oth=r=>r.requester==me?r.to:r.from,ok=FR.rels.filter(r=>r.status=='accepted'),inc=FR.rels.filter(r=>r.status=='pending'&&r.addressee==me),out=FR.rels.filter(r=>r.status=='pending'&&r.requester==me);
  add(mkEl('p',{textContent:'Eres '+frNm(T.profile),style:'font-size:8px;color:#9fc3ff;margin:0 0 8px'}));
  add(mkEl('input',{id:'fra',maxLength:20,placeholder:'Nombre de usuario...',autocomplete:'off',style:'width:100%;font:inherit;font-size:11px;padding:10px;background:#0c2147;color:var(--paper);border:3px solid var(--paper);margin:0 0 6px'}),mkEl('button',{className:'b',textContent:'AGREGAR AMIGO',style:'width:100%',onclick:frAdd}),mkEl('p',{id:'frm',textContent:FR.err||FR.msg,style:'font-size:8px;line-height:1.7;color:#ffd35a;min-height:1em'}));
  if(inc.length){add(frSec('Solicitudes'));inc.forEach(r=>add(frRow(frNm(oth(r)),[frBtn('ACEPTAR',()=>frAcc(r)),frBtn('RECHAZAR',()=>frDel(r,true))])))}
  add(frSec('Amigos ('+ok.length+')'));
  if(!ok.length)add(mkEl('p',{textContent:'Todavia no tenes amigos aceptados.',style:'font-size:8px;color:#cfe0ff'}));
- ok.forEach(r=>{const p=oth(r);add(frRow(frNm(p),[frBtn('VISITAR',()=>frVisit(p)),frBtn('QUITAR',()=>frDel(r))]))});
+ ok.forEach(r=>{const p=oth(r);add(frRow(frNm(p),[frBtn('VISITAR',()=>frVisit(p)),frBtn('QUITAR',()=>frDel(r))]))});add(botRow());
  if(out.length){add(frSec('Enviadas'));out.forEach(r=>add(frRow(frNm(oth(r)),[frBtn('CANCELAR',()=>frDel(r,true))])))}
  add(mkEl('button',{className:'b',textContent:'CERRAR',style:'width:100%;margin-top:16px',onclick:frClose}))}
 async function frAdd(){const T=TGs();if(!T)return;const n=$('#fra').value.trim();
