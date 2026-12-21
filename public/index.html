@@ -38,7 +38,7 @@ h2{font:400 clamp(26px,4vw,38px)/1.1 Bungee,sans-serif;margin:0 0 6px}
 .gcard .go{margin-top:auto;font-weight:800;font-size:14px;color:var(--pink)}
 .stage{margin-top:18px;background:#000;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:none}
 .stage.on{display:block}
-.stage .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--panel);font-weight:600;font-size:14px;gap:12px}
+.stage .bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 14px;background:var(--panel);font-weight:600;font-size:14px;gap:8px 12px}.stage .bar .acts{display:flex;flex-wrap:wrap;gap:6px 16px}.stage:not(.play) iframe{display:none}
 .stage .bar a,.stage .bar button{all:unset;cursor:pointer;color:var(--lime);font-weight:800}
 .stage iframe{display:block;width:100%;height:min(86vh,820px);border:0;background:#000}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
@@ -87,7 +87,7 @@ body,header.top,.item,.gcard,.box,.card{transition:background-color .25s,color .
 <section id="juegos"><div class="wrap">
  <h2>Juegos</h2><p class="sub">Tocá uno y se abre abajo. Funcionan en el celu y en la compu.</p>
  <div class="games" id="games"></div>
- <div class="stage" id="stage"><div class="bar"><span id="gname"></span><span><button id="grank" type="button" aria-expanded="false" hidden>Ranking</button> &nbsp; <a id="gopen" href="#" target="_blank" rel="noopener">Abrir sola</a> &nbsp; <button id="gclose">Cerrar</button></span></div><div class="rank" id="rank" hidden></div><iframe id="gframe" title="Juego" allow="autoplay; fullscreen"></iframe></div>
+ <div class="stage" id="stage"><div class="bar"><span id="gname"></span><span class="acts"><button id="gplay" type="button">Abrir acá</button><a id="gopen" href="#" target="_blank" rel="noopener">Abrir aparte</a><button id="grank" type="button" aria-expanded="false" hidden>Rankings</button><button id="gclose">Cerrar</button></span></div><div class="rank" id="rank" hidden></div><iframe id="gframe" title="Juego" allow="autoplay; fullscreen"></iframe></div>
 </div></section>
 <section id="tienda"><div class="wrap">
  <h2>Tienda</h2><p class="sub">Lo que se compra en nuestra tienda de Sucuchito. El pago y la entrega se hacen ahí.</p>
@@ -135,9 +135,12 @@ let games=[],actual=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const marcar=id=>grid.querySelectorAll('.gcard').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===id));
 function cerrarRanking(){rankBox.hidden=true;rankBox.textContent='';rankBtn.setAttribute('aria-expanded','false')}
-fetch('juegos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(lista=>{games=lista;grid.innerHTML=lista.map(g=>'<button type="button" class="gcard" data-id="'+esc(g.id)+'" aria-pressed="false"><span class="cov">'+g.portada+'</span><span class="tag">'+g.tag+'</span><h3>'+g.titulo+'</h3><p>'+g.descripcion+'</p><span class="go">Jugar</span></button>').join('')}).catch(e=>{console.error(e);grid.innerHTML='<p class="sub">No se pudieron cargar los juegos. Recargá la página.</p>'});
-grid.addEventListener('click',e=>{const c=e.target.closest('.gcard');if(!c)return;actual=games.find(g=>g.id===c.dataset.id);marcar(actual.id);cerrarRanking();fr.src=actual.src;document.dispatchEvent(new CustomEvent('tgp:juego',{detail:actual.id}));document.getElementById('gname').textContent=actual.nombre;document.getElementById('gopen').href=actual.src;rankBtn.hidden=!(window.TGP&&TGP.enabled&&actual.ranking);stage.classList.add('on');stage.scrollIntoView({behavior:'smooth',block:'start'})});
-document.getElementById('gclose').addEventListener('click',()=>{actual=null;cerrarRanking();fr.src='about:blank';document.dispatchEvent(new CustomEvent('tgp:juego',{detail:''}));stage.classList.remove('on');marcar(null)});
+fetch('juegos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(lista=>{lista=lista.filter(g=>!g.oculto);games=lista;grid.innerHTML=lista.map(g=>'<button type="button" class="gcard" data-id="'+esc(g.id)+'" aria-pressed="false"><span class="cov">'+g.portada+'</span><span class="tag">'+g.tag+'</span><h3>'+g.titulo+'</h3><p>'+g.descripcion+'</p><span class="go">Jugar</span></button>').join('')}).catch(e=>{console.error(e);grid.innerHTML='<p class="sub">No se pudieron cargar los juegos. Recargá la página.</p>'});
+grid.addEventListener('click',e=>{const c=e.target.closest('.gcard');if(!c)return;actual=games.find(g=>g.id===c.dataset.id);marcar(actual.id);cerrarRanking();detener();document.getElementById('gname').textContent=actual.nombre;document.getElementById('gopen').href=actual.src;rankBtn.hidden=!(window.TGP&&TGP.enabled&&actual.ranking);stage.classList.add('on');stage.scrollIntoView({behavior:'smooth',block:'start'})});
+function detener(){fr.src='about:blank';stage.classList.remove('play');document.dispatchEvent(new CustomEvent('tgp:juego',{detail:''}))}
+document.getElementById('gplay').addEventListener('click',()=>{if(!actual)return;fr.src=actual.src;stage.classList.add('play');document.dispatchEvent(new CustomEvent('tgp:juego',{detail:actual.id}))});
+document.getElementById('gopen').addEventListener('click',()=>{if(actual)document.dispatchEvent(new CustomEvent('tgp:juego',{detail:actual.id}))});
+document.getElementById('gclose').addEventListener('click',()=>{actual=null;cerrarRanking();detener();stage.classList.remove('on');marcar(null)});
 rankBtn.addEventListener('click',async()=>{if(!rankBox.hidden)return cerrarRanking();const g=actual;rankBox.hidden=false;rankBtn.setAttribute('aria-expanded','true');rankBox.innerHTML='<p>Cargando…</p>';
 const tablas=await Promise.all(g.ranking.map(async m=>{const vistos=new Set(),top=(await TGP.topScores(g.id,m.modo,100)).filter(f=>!vistos.has(f.username)&&vistos.add(f.username)).slice(0,10);return '<h4>'+esc(m.nombre)+'</h4>'+(top.length?'<ol>'+top.map(f=>'<li><a href="#u/'+encodeURIComponent(f.username)+'">'+esc(f.avatar+' '+f.username)+'</a><span>'+Number(f.score).toLocaleString('es-AR')+'</span></li>').join('')+'</ol>':'<p>Todavía no hay puntajes.</p>')}));
 if(actual===g&&!rankBox.hidden)rankBox.innerHTML=(TGP.user?'':'<p>Para aparecer acá, tocá «Ingresar» arriba.</p>')+tablas.join('')});
