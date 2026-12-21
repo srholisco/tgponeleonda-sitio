@@ -9,7 +9,7 @@
   var AVATARS = ['🎮', '🐱', '🐸', '🦊', '🐙', '👾', '🍕', '🚀', '🌙', '⚡', '🍄', '🎲', '🎧', '🎤', '🎹', '🔥', '💀', '👑', '🐶', '🦁', '🐼', '🐲', '🌵', '⚽'];
   var COLS = 'id,username,avatar,bio,color,fav_game,created_at';
   var sb, me = null, games = [], rels = [], unread = {}, tab = 'amigos', chatWith = null, searchSeq = 0, viewSeq = 0;
-  var online = {}, presence = null, presenceOk = false, listBox = null, closed = {};
+  var online = {}, playing = {}, activity = {}, curGame = '', presence = null, presenceOk = false, listBox = null, closed = {};
 
   function el(tag, props, kids) {
     var e = document.createElement(tag);
@@ -25,6 +25,38 @@
   function av(p) { var a = el('span', { class: 'so-av', text: p.avatar || '🎮' }); a.style.borderColor = color(p); return a; }
   function gameName(id) { var g = games.find(function (x) { return x.id === id; }); return g ? g.nombre : id; }
   function q(r) { if (r.error) throw r.error; return r.data; }
+
+  /* Estado y último juego. Lo de "último juego" necesita supabase/actividad.sql; si no se corrió, solo se muestra lo que viene de la presencia. */
+  function ago(iso) {
+    var m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (m < 2) return 'recién';
+    if (m < 60) return 'hace ' + m + ' min';
+    if (m < 1440) return 'hace ' + Math.round(m / 60) + ' h';
+    return 'hace ' + Math.round(m / 1440) + ' d';
+  }
+  function statusParts(p) {
+    var a = activity[p.id], last = a && a.last_game ? a.last_game : '', parts = [];
+    if (presenceOk) {
+      if (online[p.id]) { parts.push('En línea'); if (playing[p.id]) parts.push('Jugando ' + gameName(playing[p.id])); return parts; }
+      parts.push('Desconectado');
+    }
+    if (last) parts.push('Último juego: ' + gameName(last) + (a.last_seen ? ' (' + ago(a.last_seen) + ')' : ''));
+    return parts;
+  }
+  function statusText(p) { return statusParts(p).join(' · '); }
+  async function loadActivity(list) {
+    var ids = list.map(function (p) { return p.id; });
+    if (!ids.length) return;
+    var r = await sb.from('profiles').select('id,last_game,last_seen').in('id', ids);
+    if (r.error) return;
+    r.data.forEach(function (x) { activity[x.id] = x; });
+  }
+  function noteGame(id) {
+    curGame = id || '';
+    if (presence && presenceOk) presence.track({ game: curGame });
+    if (id && me && sb) sb.from('profiles').update({ last_game: id, last_seen: new Date().toISOString() }).eq('id', me).then(function () {}, function () {});
+  }
+  document.addEventListener('tgp:juego', function (e) { noteGame(e.detail); });
 
   var style = el('style', { text:
     '#tgpSocial{display:flex;gap:8px;align-items:center;position:relative}#tgpSocial input{width:150px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:400 13px Inter,system-ui,sans-serif}' +
@@ -146,13 +178,16 @@
     history.replaceState(null, '', '#u/' + encodeURIComponent(p.username));
     var sc = q(await sb.from('scores').select('game,mode,score').eq('user_id', p.id).order('score', { ascending: false }).limit(1000));
     if (me) await refresh();
+    await loadActivity([p]);
     if (seq !== viewSeq) return;
     var best = {};
     sc.forEach(function (s) { if (!(s.game in best)) best[s.game] = s.score; });
     var head = el('div', { class: 'so-big' }, [av(p), el('div', {}, [el('h2', { text: p.username }),
       el('div', { class: 'so-mute', text: 'En el sitio desde ' + new Date(p.created_at).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }) })])]);
     head.style.borderColor = color(p);
+    var st = statusText(p);
     open([head,
+      st ? el('p', { class: 'so-mute', text: st }) : null,
       p.bio ? el('p', { text: p.bio }) : null,
       p.fav_game ? el('p', { class: 'so-mute', text: 'Juego favorito: ' + gameName(p.fav_game) }) : null,
       el('h3', { text: 'Mejores puntajes' }),
@@ -199,7 +234,7 @@
   function contact(p, sub, on) {
     var pic = el('span', { class: 'so-pic' }, [av(p), presenceOk ? dot(on) : null]);
     return el('button', { type: 'button', class: 'so-row' + (presenceOk && !on ? ' off' : ''), onclick: guard(function () { return chat(p); }) },
-      [pic, el('span', { class: 'so-who' }, [el('b', { text: p.username }), sub ? el('small', { text: sub }) : null]), badge(unread[p.id])]);
+      [pic, el('span', { class: 'so-who' }, [el('b', { text: p.username })].concat([].concat(sub).filter(Boolean).map(function (t) { return el('small', { text: t }); }))), badge(unread[p.id])]);
   }
   function line(p, sub) {
     return el('div', { class: 'so-line' }, [contact(p, sub, !!online[p.id]),
@@ -223,7 +258,8 @@
       var inc = incoming(), sent = rels.filter(function (r) { return r.status === 'pending' && r.requester === me; });
       var request = function (p) { var btns = relButtons(p, again); btns.forEach(function (b) { b.textContent = b.textContent.replace(/ solicitud$/, ''); }); return el('div', { class: 'so-line' }, [row(p)].concat(btns)); };
       if (inc.length) nodes.push(group('solicitudes', 'Solicitudes', inc.map(function (r) { return request(r.from); })));
-      var person = function (p) { return line(p, p.bio); };
+      await loadActivity(friends);
+      var person = function (p) { return line(p, statusParts(p).concat(p.bio)); };
       if (presenceOk) {
         nodes.push(group('on', 'En línea', friends.filter(function (p) { return online[p.id]; }).map(person), 'Nadie conectado ahora.'));
         nodes.push(group('off', 'Desconectados', friends.filter(function (p) { return !online[p.id]; }).map(person)));
@@ -272,15 +308,20 @@
   /* ---------- quién está en línea ---------- */
   function connect() {
     if (presence) { sb.removeChannel(presence); presence = null; }
-    online = {}; presenceOk = false;
+    online = {}; playing = {}; presenceOk = false;
     if (!me || !sb.channel) return;
     var ch = presence = sb.channel('en-linea', { config: { presence: { key: me } } });
     ch.on('presence', { event: 'sync' }, function () {
       if (ch !== presence) return;
-      online = {}; Object.keys(ch.presenceState()).forEach(function (k) { online[k] = true; });
+      online = {}; playing = {};
+      var st = ch.presenceState();
+      Object.keys(st).forEach(function (k) {
+        online[k] = true;
+        (st[k] || []).forEach(function (m) { if (m && m.game) playing[k] = m.game; });
+      });
       presenceOk = true;
       renderList().catch(function (e) { console.error('TGP social', e); });
-    }).subscribe(function (status) { if (status === 'SUBSCRIBED') ch.track({}); });
+    }).subscribe(function (status) { if (status === 'SUBSCRIBED') ch.track({ game: curGame }); });
   }
 
   var painted = 0;
