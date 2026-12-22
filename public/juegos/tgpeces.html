@@ -1884,7 +1884,7 @@ async function clBrowse(){
  sec('EN ESTE DISPOSITIVO');
  if(clReal()){const c={src:'l',dev:clDev(),sum:clSum()};if(T&&!bad){if(!inAcc(c.sum.lin))c.add='AGREGAR A LA CUENTA',c.addFn=clAddCur;if(!isM(c))c.use=1,c.useFn=clUseCur}card(c,'EN USO'+mt(c))}
  else box.appendChild(mkEl('p',{textContent:'No hay una partida guardada todavia.',style:'font-size:8px'}));
- try{const bk=JSON.parse(clGet('tgpeces.bk')||'null'),sm=bk&&bk.claves&&clSumOf(bk);if(sm){const c={src:'b',dev:'',sum:sm,pk:bk,btn:'CARGAR ESTA'};if(T&&!bad){if(!inAcc(sm.lin))c.add='AGREGAR A LA CUENTA',c.addFn=clAddBk;if(!isM(c))c.use=1}card(c,'COPIA DE LA ULTIMA PARTIDA REEMPLAZADA'+mt(c))}}catch(e){}
+ try{const bk=JSON.parse(clGet('tgpeces.bk')||'null'),sm=bk&&bk.claves&&clSumOf(bk);if(sm){const c={src:'b',dev:'',sum:sm,pk:bk,btn:'CARGAR ESTA'};if(T&&!bad){if(!inAcc(sm.lin))c.add='AGREGAR A LA CUENTA',c.addFn=clAddBk;if(!isM(c))c.use=1}card(c,'COPIA DE LA ULTIMA PARTIDA REEMPLAZADA'+(isM(c)?'  - VERSION ANTERIOR DE LA PRINCIPAL':sm.lin&&clReal()&&sm.lin==clLin()?'  - VERSION ANTERIOR DE LA EN USO':''))}}catch(e){}
  sec('EN LA CUENTA');
  if(!T){box.appendChild(mkEl('p',{textContent:'Inicia sesion en tgponeleonda.neocities.org para ver las partidas de tu cuenta.',style:'font-size:8px'}));return}
  if(bad){box.appendChild(mkEl('p',{textContent:'No se pudo leer la cuenta. Proba de nuevo mas tarde.',style:'font-size:8px'}));return}
@@ -1893,7 +1893,7 @@ async function clBrowse(){
  if(!L.length){box.appendChild(mkEl('p',{textContent:'La cuenta todavia no tiene partidas de TGPECES.',style:'font-size:8px'}));return}
  const tp=Math.max(...L.map(c=>c.sum.prog||0)),cur=clReal()?clLin():'';
  L.forEach(c=>{const here=c.sum.lin==cur;c.btn=here?null:'CARGAR ESTA';c.all=rows.filter(x=>x.sum.lin==c.sum.lin).map(x=>x.dev);c.nodel=here;if(!isM(c)){c.use=1;if(here)c.useFn=clUseCur}
-  card(c,(here?'ESTA PARTIDA (en uso)':'OTRO DISPOSITIVO')+mt(c),(c.sum.prog||0)==tp&&L.length>1)})}
+  card(c,(here?'ESTA MISMA PARTIDA (ultima subida)':'OTRO DISPOSITIVO')+mt(c),(c.sum.prog||0)==tp&&L.length>1)})}
 $('#pgb').onclick=()=>{clBrowse()};
 setInterval(()=>{try{clUp()}catch(e){}},60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{clUp()}catch(e){}}});
@@ -1905,4 +1905,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v56 -->
+<!-- tgpeces-version: v57 -->
