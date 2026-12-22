@@ -469,6 +469,7 @@ function staff(){const old=[CF.ck,CF.sv0].filter(Boolean),mn=f=>Math.min(f.hu,f.
  if(nw==0){CF.ok=true;CF.sh=3600;return}
  const base=f=>!old.includes(f)&&f.job!='deal'&&!f.job&&!f.gm&&f.ct!='eat'&&!(f.sl>0),good=f=>base(f)&&!f.cn&&f.hu>=60&&f.sq>=60&&f.fu>=60,okay=f=>base(f)&&mn(f)>=30;
  let c=fish.filter(good);if(c.length<nw)c=fish.filter(okay);
+ if(VIS&&c.length<nw)c=fish.filter(f=>base(f)&&mn(f)>11);if(VIS&&c.length<nw)c=fish.filter(base);if(VIS&&c.length<nw)c=fish.filter(f=>!old.includes(f)&&f.job!='deal'&&!f.job&&!f.gm&&f.ct!='eat');
  if(c.length<nw){if(old.length==2&&fish.includes(old[0])&&fish.includes(old[1])){CF.sh=8;return}old.forEach(f=>f.job=null);CF.ck=CF.sv0=null;CF.sv=null;CF.ok=false;CF.sh=3;return}
  c.sort((a,b)=>a.wk-b.wk+(Math.random()-.5)*30-(a.rcw>0?1e6:0)+(b.rcw>0?1e6:0));const fresh=!keep.length;
  const pick=c.slice(0,nw),roles=['cook','serve'].filter(r=>!keep.some(k=>k.job==r));old.forEach(f=>{if(!keep.includes(f))f.job=null});
@@ -1103,8 +1104,8 @@ function syncToys(){const base=toys.find(o=>o.k=='whisky');if(!base)return;for(c
 function recruit(dt){const al=fish,mn=f=>Math.min(f.hu,f.sq,f.fu);for(const r of RM){if(r.gx==null||(r.t!=-1&&r.t!=5))continue;const b=r.id===CTX?{CF,BJ}:BAG[r.id];if(!b)continue;if((r.rt=(r.rt||0)-dt)>0)continue;r.rt=6;
   const ws=(r.t==-1?[b.CF.ck,b.CF.sv0]:[b.BJ.dl]).filter(f=>f&&al.includes(f)&&f.job&&mn(f)>11),need=(r.t==-1?2:1)-ws.length;if(need<=0)continue;
   if(r.t==-1&&al.length<4)continue;
-  const free=f=>!f.gm&&!(f.sl>0)&&!f.job&&!f.pd&&!f.cn&&f.ct!='eat'&&mn(f)>=30,head=al.filter(f=>f.dri===r.id&&free(f)).length+al.filter(f=>f.ri===r.id&&f.dri==null&&free(f)).length;if(head>=need)continue;
-  al.filter(f=>f.ri!==r.id&&free(f)&&f.dest==null&&f.trip==null).sort((a,b)=>(mn(b)>=60)-(mn(a)>=60)||Math.random()-.5).slice(0,need-head).forEach(f=>{f.dest=r.t;f.dri=r.id})}}
+  const free=f=>!f.gm&&!(f.sl>0)&&!f.job&&!f.pd&&(VIS||!f.cn)&&f.ct!='eat'&&(VIS||mn(f)>=30),head=al.filter(f=>f.dri===r.id&&free(f)).length+al.filter(f=>f.ri===r.id&&f.dri==null&&free(f)).length;if(head>=need)continue;
+  al.filter(f=>f.ri!==r.id&&(free(f)||(VIS&&!f.gm&&!f.job&&!f.pd&&f.ct!='eat'))&&f.dest==null&&f.trip==null).sort((a,b)=>(free(b)-free(a))||(mn(b)>=60)-(mn(a)>=60)||Math.random()-.5).slice(0,need-head).forEach(f=>{f.sl=0;f.dest=r.t;f.dri=r.id})}}
 function worlds(dt){syncToys();const all=fish,ids=RM.filter(r=>r.gx!=null).map(r=>r.id),grp={};ids.forEach(i=>grp[i]=[]);for(const f of all)(grp[f.ri]||grp[1]).push(f);WA=all;WF=true;const keep=new Set();let ok=false;
  try{pdsStep(dt);recruit(dt);recruitW(dt);cinFilm(dt);for(const id of ids){ctxSet(id);fish=grp[id];tick(dt);WF=false;for(const f of fish)keep.add(f)}ok=true}
  finally{if(ok){const aset=new Set(all),nf=[];keep.forEach(f=>{if(!aset.has(f))nf.push(f)});fish=all.filter(f=>keep.has(f)).concat(nf)}else fish=all;WA=null;WF=false;ctxSet(RI(ri)&&RI(ri).gx!=null?ri:1)}}
@@ -1767,4 +1768,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v52 -->
+<!-- tgpeces-version: v53 -->
