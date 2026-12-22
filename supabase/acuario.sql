@@ -80,4 +80,25 @@ end $$;
 revoke all on function public.send_aquarium_gift(uuid, integer) from public, anon;
 grant execute on function public.send_aquarium_gift(uuid, integer) to authenticated;
 
+-- ---- Partidas de un visitante contra peces del anfitrion: los peces del dueño las incorporan al abrir el juego ----
+create or replace function public.send_aquarium_games(p_to uuid, p_data jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'sin sesion'; end if;
+  if jsonb_typeof(p_data->'games') is distinct from 'array' or jsonb_array_length(p_data->'games') > 50 then
+    raise exception 'datos invalidos';
+  end if;
+  if not exists (select 1 from public.friendships f where f.status = 'accepted'
+      and ((f.requester = auth.uid() and f.addressee = p_to) or (f.addressee = auth.uid() and f.requester = p_to))) then
+    raise exception 'no son amigos';
+  end if;
+  if (select count(*) from public.aquarium_kids where to_user = p_to and from_user = auth.uid() and (data ? 'games')) >= 10 then
+    raise exception 'demasiados resultados pendientes';
+  end if;
+  insert into public.aquarium_kids (to_user, from_user, data)
+    values (p_to, auth.uid(), jsonb_build_object('games', p_data->'games', 'de', (select username from public.profiles where id = auth.uid())));
+end $$;
+revoke all on function public.send_aquarium_games(uuid, jsonb) from public, anon;
+grant execute on function public.send_aquarium_games(uuid, jsonb) to authenticated;
+
 notify pgrst, 'reload schema';
