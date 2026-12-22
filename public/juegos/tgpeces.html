@@ -129,6 +129,8 @@ body{display:flex;flex-direction:column}
 <button class="b" id="kv">MANDAR AL COFRE</button>
 <div class="r"><button class="b" id="kl">&lt;</button><button class="b" id="kx">CERRAR</button><button class="b" id="kr">&gt;</button></div></div></div>
 <script>
+/* partida elegida de la cuenta: se aplica con la pagina recien cargada, antes de leer nada */
+(function(){try{const p=localStorage.getItem('tgpeces.pend');if(!p)return;localStorage.removeItem('tgpeces.pend');const d=JSON.parse(p);if(!d||!d.claves||typeof d.claves.acuario8!='string')return;const rm=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('acuario8')==0&&k!='acuario8t'&&k!='acuario8c'&&k!='acuario8p')rm.push(k)}rm.forEach(k=>localStorage.removeItem(k));for(const k in d.claves)if(k.indexOf('acuario8')==0&&typeof d.claves[k]=='string')localStorage.setItem(k,d.claves[k]);if(d.extra)localStorage.setItem('acuario8x',JSON.stringify(d.extra))}catch(e){}})();
 var VIS=null;(function(){try{const raw=sessionStorage.getItem('tgpv');if(!raw)return;if(sessionStorage.getItem('tgpvb')){sessionStorage.removeItem('tgpv');sessionStorage.removeItem('tgpvb');return}
  const v=JSON.parse(raw);if(!v||!v.ls||!v.vf||Date.now()-(v.t||0)>864e5){sessionStorage.removeItem('tgpv');return}
  const R=window.localStorage,m=Object.assign({},v.ls),re=k=>String(k).indexOf('acuario8')==0,
@@ -1418,7 +1420,7 @@ function pubOff(){pubH='';const T=TGs();if(T)Promise.resolve(T.sb.from('public_a
 function pubUi(){const b=$('#pubb');if(!b)return;b.textContent='COPIA PARA AMIGOS: '+(PUB.on?'SI':'NO');b.classList.toggle('on',!!PUB.on);const T=TGs();$('#pubn').textContent=(PUB.on?'Tus amigos aceptados pueden ver una copia de tu acuario (peces, salas, fondo, musica), sin tgpesos ni fotos. ':'Nadie ve tu acuario; la copia ya subida se borra. ')+(T?'Sesion iniciada.':'Solo se sube con sesion iniciada en tgponeleonda.neocities.org.')}
 $('#pubb').onclick=()=>{PUB.on=PUB.on?0:1;pubSv();if(PUB.on)pubUp(true);else pubOff();pubUi()};
 $('#bs').addEventListener('click',pubUi);
-(function(){const T=window.TGP;if(T&&T.onChange)T.onChange(u=>{pubH='';pubT=0;pubUi();frPos();if(u&&PUB.on)setTimeout(()=>pubUp(true),1500);if(u)setTimeout(kidsPull,2500)})})();
+(function(){const T=window.TGP;if(T&&T.onChange)T.onChange(u=>{pubH='';pubT=0;pubUi();frPos();if(u&&PUB.on)setTimeout(()=>pubUp(true),1500);if(u)setTimeout(()=>{try{cloudRun()}catch(e){}},1200)})})();
 /* ---- boton y menu de amigos ---- */
 (function(){const c=$('#bamc'),k=c.getContext('2d'),P={s:'#f2c38a',b:'#3a8dff',r:'#ff5d4d',y:'#ffd35a',k:'#081530'},
  G=['................','....ss....ss....','...ssss..ssss...','...ssss..ssss...','....ss....ss....','...bbbb..rrrr...','..bbbbbbrrrrrr..','..byyyyyyyyyyr..','..bbbbbbrrrrrr..','..bbbbbbrrrrrr..','...bbbb..rrrr...','...bbbb..rrrr...','...bb.b..r.rr...','................','................','................'];
@@ -1752,7 +1754,7 @@ function visKid(h){
   dlg({h:'Donde vive?',lines:['Donde va a vivir el bebe?'],btns:[{t:'MI ACUARIO',fn:e=>{e.cl();mk2('propio')}},{t:'ACUARIO DE '+VIS.who.username.toUpperCase().slice(0,12),fn:e=>{e.cl();mk2('amigo')}}]})}}]})}
 /* el dueño recibe los hijitos que le dejaron sus amigos visitantes */
 function kidsPull(){
- if(VIS||SAVEOFF||WRM)return;const T=TGs();if(!T)return;
+ if(VIS||SAVEOFF||WRM||!CLR)return;const T=TGs();if(!T)return;
  Promise.resolve(T.sb.from('aquarium_kids').select('id,data,from_user').order('id').limit(30)).then(r=>{
   if(!r||r.error||!r.data||!r.data.length)return;const done=[],gifts=[];
   r.data.forEach(k=>{try{const o=k.data;if(!o||typeof o!='object')return;
@@ -1762,10 +1764,63 @@ function kidsPull(){
    const c=mk(o.s,String(o.n||'Bebe').slice(0,12),Object.assign({},o,{i:0,m:0,pi:null}));c.x=W*.5;c.y=H*.3;done.push(k.id);ann={t:'Llego un hijito de una visita: '+c.name+'!',l:6};logm('Sistema','Un amigo dejo un hijito en tu acuario: '+c.name);sfx('party')}catch(e){}});
   if(done.length){save();Promise.resolve(T.sb.from('aquarium_kids').delete().in('id',done)).catch(()=>{})}
   if(gifts.length)dlg({h:'Felicidades!',star:1,img:coinC(16),lines:gifts.map(g=>g[0]+' te regalo '+g[1]+' TGPESOS!'),btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})}).catch(()=>{})}
+
+/* ===== v54: partida en la cuenta (varios dispositivos) ===== */
+/* Cada dispositivo sube su partida a la tabla saves (game 'tgpeces:<id>' = resumen, 'tgpeces-d:<id>' = partida). Al abrir con sesion se
+   compara: misma partida (lin) en varios dispositivos -> se carga la mas avanzada; partidas distintas -> se elige con vista previa. */
+let CLR=false;const CL={busy:0,run:0,uid:null,sig:''};
+function clGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function clSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function clDev(){let d=clGet('tgpeces.dev');if(!d){d=Math.random().toString(36).slice(2,10);clSet('tgpeces.dev',d)}return d}
+function clLab(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)?'Celular':'Computadora'}
+function clReal(){try{const d=JSON.parse(clGet('acuario8')||'null');return !!(d&&Array.isArray(d.f)&&d.f.length+(d.c||[]).length>0)}catch(e){return false}}
+function clLin(){let l=clGet('acuario8l');if(!l){l=Math.random().toString(36).slice(2,12);clSet('acuario8l',l)}return l}
+function clPack(){const claves={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('acuario8')==0&&k!='acuario8x'&&k!='acuario8t'&&k!='acuario8c'&&k!='acuario8p')claves[k]=localStorage.getItem(k)}}catch(e){}
+ return{juego:'tgpeces',tipo:'partida',v:1,fecha:new Date().toISOString(),claves,extra:{toys:toys.map(o=>({k:o.k,cr:!!o.cr,x:o.x/W,y:o.y/H,rm:o.rm||0,ri:o.ri||1})),cans:cans.map(c=>({x:c.x/W,y:c.y/H}))}}}
+function clSum(){const A=FAL(),B=A.concat(cof);return{lin:clLin(),t:Date.now(),dev:clLab(),prog:Math.round(B.reduce((a,f)=>a+(f.ag||0),0)),fish:A.length,cof:cof.length,rooms:RM.filter(r=>r.gx!=null).length,tgp:Math.round(tgp),names:A.slice(0,8).map(f=>f.name),sp:A.slice(0,4).map(f=>f.s)}}
+async function clUp(force,suf){
+ if(VIS||SAVEOFF||(!CLR&&!suf)||CL.busy)return;const T=TGs();if(!T||!clReal())return;
+ CL.busy=1;try{save();const sg=(clGet('acuario8')||'')+'|'+(clGet('acuario8w')||'');if(!force&&sg===CL.sig)return;
+  const dev=clDev()+(suf||''),sm=clSum(),pk=clPack(),now=new Date().toISOString(),uid=T.user.id;
+  let r=await T.sb.from('saves').upsert({user_id:uid,game:'tgpeces-d:'+dev,data:{pack:pk},updated_at:now});if(r&&r.error)throw r.error;
+  r=await T.sb.from('saves').upsert({user_id:uid,game:'tgpeces:'+dev,data:{sum:sm},updated_at:now});if(r&&r.error)throw r.error;
+  if(!suf){CL.sig=sg;clSet('tgpeces.uid',uid)}return true}catch(e){}finally{CL.busy=0}}
+function clFmt(c){const m=c.sum,d=new Date(m.t||0),p=n=>String(n).padStart(2,'0');return[(c.src=='l'?'ESTE DISPOSITIVO ('+m.dev+')':String(m.dev||'?').toUpperCase()),'Guardada: '+p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())+'   Jugada: '+agt(m.prog||0),(m.fish|0)+' peces'+(m.cof?' (+'+m.cof+' en cofre)':'')+', '+(m.rooms|0)+' salas, '+(m.tgp|0)+' TGPESOS','Peces: '+((m.names||[]).join(', ')||'-')]}
+function clChoose(list){return new Promise(res=>{const top=Math.max(...list.map(c=>c.sum.prog||0)),lines=['Tu cuenta tiene partidas distintas. Elegi con cual seguir (las otras quedan guardadas en la cuenta).'];
+ list.forEach((c,i)=>{const t=clFmt(c);lines.push((i+1)+'. '+t[0]+((c.sum.prog||0)==top&&list.length>1?'  - LA MAS AVANZADA':''),t[1],t[2],t[3])});
+ const d=dlg({h:'Elegi tu partida',lines,btns:list.map((c,i)=>({t:'ELEGIR '+(i+1),fn:q=>{q.cl();res(c)}}))});
+ try{const ps=[...document.querySelectorAll('#cf .bx p')];list.forEach((c,i)=>{const row=mkEl('div',{style:'display:flex;gap:6px;justify-content:center;margin:2px 0'});(c.sum.sp||[]).forEach(s=>{try{const k=spr(s);k.style.cssText='width:'+k.width*3+'px;height:'+k.height*3+'px;image-rendering:pixelated';row.appendChild(k)}catch(e){}});const a=ps[1+i*4+1];if(a)a.parentNode.insertBefore(row,a)})}catch(e){}})}
+async function clLoad(T,c,loc,seen){
+ const r=await T.sb.from('saves').select('data').eq('user_id',T.user.id).eq('game','tgpeces-d:'+c.dev).maybeSingle();
+ const pk=r&&r.data&&r.data.data&&r.data.data.pack;if(!pk||!pk.claves||typeof pk.claves.acuario8!='string')throw new Error('partida vacia');
+ if(clReal()){try{clSet('tgpeces.bk',JSON.stringify(clPack()))}catch(e){}if(loc&&loc.sum.lin!=c.sum.lin)await clUp(true,'a')}
+ const ns=seen.concat([c.sum.lin]);if(loc&&ns.indexOf(loc.sum.lin)<0)ns.push(loc.sum.lin);clSet('tgpeces.seen',JSON.stringify(ns));
+ clSet('tgpeces.msg','Se cargo tu partida de la cuenta ('+c.sum.dev+', '+(c.sum.fish|0)+' peces, '+agt(c.sum.prog||0)+')');clSet('tgpeces.uid',T.user.id);
+ clSet('tgpeces.pend',JSON.stringify(pk));SAVEOFF=true;location.reload();return new Promise(()=>{})}
+async function cloudRun(){
+ if(VIS||CL.run)return;const T=TGs();if(!T)return;if(CL.uid===T.user.id&&CLR)return;CL.run=1;CL.uid=T.user.id;
+ try{
+  const uid=T.user.id,r=await T.sb.from('saves').select('game,data,updated_at').like('game','tgpeces:%');if(r.error)throw r.error;
+  const cands=(r.data||[]).filter(x=>x.data&&x.data.sum&&x.data.sum.lin).map(x=>({src:'c',dev:x.game.slice(8),sum:x.data.sum}));
+  const mineOk=clReal()&&(!clGet('tgpeces.uid')||clGet('tgpeces.uid')==uid);let loc=null;
+  if(mineOk)loc={src:'l',dev:clDev(),sum:clSum()};
+  const all=(loc?[loc]:[]).concat(cands),G={};
+  all.forEach(c=>{const b=G[c.sum.lin];if(!b||(c.sum.prog||0)>(b.sum.prog||0)||((c.sum.prog||0)==(b.sum.prog||0)&&c.src=='l'))G[c.sum.lin]=c});
+  const groups=Object.values(G);let seen=[];try{seen=JSON.parse(clGet('tgpeces.seen')||'[]')||[]}catch(e){}
+  let pick=null,cho=null;
+  if(loc){const mine=G[loc.sum.lin],un=groups.filter(g=>g.sum.lin!=loc.sum.lin&&seen.indexOf(g.sum.lin)<0);if(!un.length){if(mine.src=='c')pick=mine}else cho=[mine].concat(un)}
+  else if(groups.length==1)pick=groups[0];else if(groups.length>1)cho=groups;
+  if(cho){const c=await clChoose(cho);const ns=seen.concat(groups.map(g=>g.sum.lin));clSet('tgpeces.seen',JSON.stringify(ns));if(c.src=='c')pick=c;seen=ns}
+  if(pick)await clLoad(T,pick,loc,seen);
+ }catch(e){}finally{CL.run=0;CLR=true;setTimeout(()=>{try{kidsPull()}catch(e){}},300)}}
+setInterval(()=>{try{clUp()}catch(e){}},60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{clUp()}catch(e){}}});
+setTimeout(()=>{try{const m=clGet('tgpeces.msg');if(m){clSet('tgpeces.msg',null);ann={t:m,l:7}}}catch(e){}},2500);
+setTimeout(()=>{try{cloudRun()}catch(e){}},1800);
 if(VIS)visInit();
 
 tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v53 -->
+<!-- tgpeces-version: v54 -->
