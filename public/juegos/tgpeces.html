@@ -1410,6 +1410,7 @@ function TGs(){const t=window.TGP;return t&&t.enabled&&t.user&&t.sb?t:null}
 function pubBuild(){let s=null,a={};try{s=JSON.parse(localStorage.getItem('acuario8')||'null')}catch(e){}if(!s||!Array.isArray(s.f))return null;try{a=JSON.parse(localStorage.getItem('acuario8v')||'{}')||{}}catch(e){}delete s.ph;delete s.lab;delete a.m;delete a.s;let w={};try{const q=JSON.parse(localStorage.getItem('acuario8w')||'{}')||{};w={own:q.own||[],oh:q.oh||[]}}catch(e){}let xx={toys:[],cans:[]};try{xx={toys:toys.map(o=>({k:o.k,cr:!!o.cr,x:o.x/W,y:o.y/H,rm:o.rm||0,ri:o.ri||1})),cans:cans.map(c=>({x:c.x/W,y:c.y/H}))}}catch(e){}return{v:1,juego:'tgpeces',s,a,w,x:xx}}
 function pubUp(force){
  if(VIS||SAVEOFF||WRM||!PUB.on)return;const T=TGs();if(!T)return;
+ try{if(CL.run||(CL.main&&CL.main!=clLin()))return}catch(e){}
  const wait=60000-(Date.now()-pubT);
  if(wait>0&&!force){if(!pubW)pubW=setTimeout(()=>{pubW=0;try{pubUp()}catch(e){}},wait+50);return}
  if(pubBusy)return;const d=pubBuild();if(!d)return;
@@ -1768,7 +1769,7 @@ function kidsPull(){
 /* ===== v54: partida en la cuenta (varios dispositivos) ===== */
 /* Cada dispositivo sube su partida a la tabla saves (game 'tgpeces:<id>' = resumen, 'tgpeces-d:<id>' = partida). Al abrir con sesion se
    compara: misma partida (lin) en varios dispositivos -> se carga la mas avanzada; partidas distintas -> se elige con vista previa. */
-let CLR=false;const CL={busy:0,run:0,uid:null,sig:''};
+let CLR=false;const CL={busy:0,run:0,uid:null,sig:'',main:''};
 function clGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function clSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function clDev(){let d=clGet('tgpeces.dev');if(!d){d=Math.random().toString(36).slice(2,10);clSet('tgpeces.dev',d)}return d}
@@ -1791,13 +1792,15 @@ function clChoose(list){return new Promise(res=>{const top=Math.max(...list.map(
  list.forEach((c,i)=>{const t=clFmt(c);lines.push((i+1)+'. '+t[0]+((c.sum.prog||0)==top&&list.length>1?'  - LA MAS AVANZADA':''),t[1],t[2],t[3])});
  const d=dlg({h:'Elegi tu partida',lines,btns:list.map((c,i)=>({t:'ELEGIR '+(i+1),fn:q=>{q.cl();res(c)}}))});
  try{const ps=[...document.querySelectorAll('#cf .bx p')];list.forEach((c,i)=>{const row=mkEl('div',{style:'display:flex;gap:6px;justify-content:center;margin:2px 0'});(c.sum.sp||[]).forEach(s=>{try{const k=spr(s);k.style.cssText='width:'+k.width*3+'px;height:'+k.height*3+'px;image-rendering:pixelated';row.appendChild(k)}catch(e){}});const a=ps[1+i*4+1];if(a)a.parentNode.insertBefore(row,a)})}catch(e){}})}
+async function clMain(T){try{const r=await T.sb.from('saves').select('data').eq('user_id',T.user.id).eq('game','tgpeces-m').maybeSingle();const m=r&&r.data&&r.data.data&&r.data.data.main;return m&&m.lin?m:null}catch(e){return null}}
+async function clSetMain(T,lin){try{const r=await T.sb.from('saves').upsert({user_id:T.user.id,game:'tgpeces-m',data:{main:{lin,dev:clLab(),t:Date.now()}},updated_at:new Date().toISOString()});if(r&&r.error)return false;CL.main=lin;return true}catch(e){return false}}
 async function clLoad(T,c,loc,seen){
  const r=await T.sb.from('saves').select('data').eq('user_id',T.user.id).eq('game','tgpeces-d:'+c.dev).maybeSingle();
  const pk=r&&r.data&&r.data.data&&r.data.data.pack;if(!pk||!pk.claves||typeof pk.claves.acuario8!='string')throw new Error('partida vacia');
  return clApply(T,pk,c.sum,loc,seen)}
 async function clApply(T,pk,sum,loc,seen){
  if(!seen){try{seen=JSON.parse(clGet('tgpeces.seen')||'[]')||[]}catch(e){seen=[]}}
- if(clReal()){try{clSet('tgpeces.bk',JSON.stringify(clPack()))}catch(e){}if(T&&loc&&loc.sum.lin!=sum.lin)await clUp(true,'a')}
+ if(clReal()){try{clSet('tgpeces.bk',JSON.stringify(clPack()))}catch(e){}if(T&&loc&&loc.sum.lin!=sum.lin)await clUp(true,'a'+(loc.sum.lin||''))}
  const ns=seen.concat([sum.lin]);if(loc&&ns.indexOf(loc.sum.lin)<0)ns.push(loc.sum.lin);clSet('tgpeces.seen',JSON.stringify(ns));
  clSet('tgpeces.msg','Se cargo tu partida ('+(sum.dev||'?')+', '+(sum.fish|0)+' peces, '+agt(sum.prog||0)+')');if(T)clSet('tgpeces.uid',T.user.id);
  const js=JSON.stringify(pk);clSet('tgpeces.pend',js);if(clGet('tgpeces.pend')!==js){clSet('tgpeces.pend',null);dlg({h:'No se pudo cargar',lines:['No hay espacio para cargar esta partida en este dispositivo. No se cambio nada.'],btns:[{t:'ACEPTAR',fn:q=>q.cl()}]});return}
@@ -1807,28 +1810,59 @@ async function cloudRun(){
  try{
   const uid=T.user.id,r=await T.sb.from('saves').select('game,data,updated_at').like('game','tgpeces:%');if(r.error)throw r.error;
   const cands=(r.data||[]).filter(x=>x.data&&x.data.sum&&x.data.sum.lin&&(x.data.sum.gv|0)<=GV).map(x=>({src:'c',dev:x.game.slice(8),sum:x.data.sum}));
+  const MAIN=await clMain(T);CL.main=MAIN?MAIN.lin:'';
   const mineOk=clReal()&&(!clGet('tgpeces.uid')||clGet('tgpeces.uid')==uid);let loc=null;
   if(mineOk)loc={src:'l',dev:clDev(),sum:clSum()};
   const all=(loc?[loc]:[]).concat(cands),G={};
   all.forEach(c=>{const b=G[c.sum.lin];if(!b||(c.sum.prog||0)>(b.sum.prog||0)||((c.sum.prog||0)==(b.sum.prog||0)&&c.src=='l'))G[c.sum.lin]=c});
   const groups=Object.values(G);let seen=[];try{seen=JSON.parse(clGet('tgpeces.seen')||'[]')||[]}catch(e){}
   let pick=null,cho=null;
-  if(loc){const mine=G[loc.sum.lin],un=groups.filter(g=>g.sum.lin!=loc.sum.lin&&seen.indexOf(g.sum.lin)<0);if(!un.length){if(mine.src=='c')pick=mine}else cho=[mine].concat(un)}
-  else if(groups.length==1)pick=groups[0];else if(groups.length>1)cho=groups;
+  const pm=MAIN&&G[MAIN.lin]&&G[MAIN.lin].src=='c'?G[MAIN.lin]:null;
+  if(loc){const mine=G[loc.sum.lin],inAcc=cands.some(x=>x.sum.lin==loc.sum.lin);
+   if(pm&&MAIN.lin!=loc.sum.lin&&inAcc)pick=pm;
+   else{const un=MAIN&&MAIN.lin==loc.sum.lin?[]:groups.filter(g=>g.sum.lin!=loc.sum.lin&&seen.indexOf(g.sum.lin)<0);if(!un.length){if(mine.src=='c')pick=mine}else cho=[mine].concat(un)}}
+  else if(pm)pick=pm;else if(groups.length==1)pick=groups[0];else if(groups.length>1)cho=groups;
   if(cho){const c=await clChoose(cho);const ns=seen.concat(groups.map(g=>g.sum.lin));clSet('tgpeces.seen',JSON.stringify(ns));if(c.src=='c')pick=c;seen=ns}
   if(pick)await clLoad(T,pick,loc,seen);
- }catch(e){}finally{CL.run=0;CLR=true;setTimeout(()=>{try{kidsPull()}catch(e){}},300)}}
+ }catch(e){}finally{CL.run=0;CLR=true;setTimeout(()=>{try{kidsPull()}catch(e){}},300);setTimeout(()=>{try{if(PUB.on)pubUp(true)}catch(e){}},900);if(clGet('tgpeces.up')){clSet('tgpeces.up',null);setTimeout(()=>{try{clUp(true)}catch(e){}},800)}}}
 
 /* ---- Ajustes > PARTIDAS GUARDADAS: las de este dispositivo y las de la cuenta ---- */
 function clSumOf(pk){try{const d=JSON.parse(pk.claves.acuario8),A=Array.isArray(d.f)?d.f:[],B=A.concat(Array.isArray(d.c)?d.c:[]);let w={};try{w=JSON.parse(pk.claves.acuario8w||'{}')||{}}catch(e){}
  const g={};for(const k in CLG){const p=B.reduce((n,o)=>n+((o[CLG[k]]||[])[0]|0),0),v=B.reduce((n,o)=>n+((o[CLG[k]]||[])[1]|0),0);if(p)g[k]=[p,v]}
  return{gv:pk.gv||0,g,lin:pk.claves.acuario8l||'',t:Date.parse(pk.fecha||'')||0,dev:'Copia anterior',prog:Math.round(B.reduce((n,o)=>n+((o.a||[])[0]|0),0)),fish:A.length,cof:B.length-A.length,rooms:Array.isArray(d.rms)?d.rms.filter(r=>r.gx!=null).length:2,tgp:Math.round(+w.t||0),names:A.slice(0,8).map(o=>String(o.n||'?')),sp:A.slice(0,4).map(o=>o.s).filter(Boolean)}}catch(e){return null}}
 function clGL(m){const o=Object.keys(m.g||{}).filter(k=>CLN[k]).map(k=>CLN[k]+' '+(m.g[k][0]|0)+'/'+(m.g[k][1]|0));return o.length?'Juegos jugados/ganados: '+o.join(', '):'Juegos: todavia ninguno'}
-function clAskLoad(c){
+function clAskLoad(c,use){
  const m=c.sum;if((m.gv|0)>GV){dlg({h:'Version mas nueva',lines:['Esta partida es de una version mas nueva del juego (v'+m.gv+', esta es la v'+GV+').','Recarga la pagina para actualizar y volve a intentarlo.'],btns:[{t:'ACEPTAR',fn:q=>q.cl()}]});return}
- dlg({h:'Cargar partida',lines:['Cargar esta partida reemplaza la de este dispositivo ('+(m.fish|0)+' peces, '+(m.tgp|0)+' TGPESOS).','La actual queda de copia en este dispositivo y archivada en tu cuenta.','Seguro que quieres continuar?'],btns:[{t:'CANCELAR',fn:q=>q.cl()},{t:'SI, CARGAR',fn:async q=>{q.cl();try{const T=TGs();let pk=c.pk;if(!pk){const r=await T.sb.from('saves').select('data').eq('user_id',T.user.id).eq('game','tgpeces-d:'+c.dev).maybeSingle();pk=r&&r.data&&r.data.data&&r.data.data.pack}
+ dlg({h:'Cargar partida',lines:['Cargar esta partida reemplaza la de este dispositivo ('+(m.fish|0)+' peces, '+(m.tgp|0)+' TGPESOS).','La actual queda de copia en este dispositivo y archivada en tu cuenta.'].concat(use?['Ademas pasa a ser la PRINCIPAL de tu cuenta: la que se abre al iniciar sesion y la que ven tus amigos.']:[],['Seguro que quieres continuar?']),btns:[{t:'CANCELAR',fn:q=>q.cl()},{t:'SI, CARGAR',fn:async q=>{q.cl();try{const T=TGs();let pk=c.pk;if(!pk){const r=await T.sb.from('saves').select('data').eq('user_id',T.user.id).eq('game','tgpeces-d:'+c.dev).maybeSingle();pk=r&&r.data&&r.data.data&&r.data.data.pack}
   if(!pk||!pk.claves||typeof pk.claves.acuario8!='string'||!(JSON.parse(pk.claves.acuario8).f))throw new Error('x');
+  if(use){if(!pk.claves.acuario8l){pk.claves.acuario8l=m.lin||Math.random().toString(36).slice(2,12)}const ln=pk.claves.acuario8l;if(!m.lin)m.lin=ln;if(!await clSetMain(T,ln))throw new Error('x');clSet('tgpeces.up','1')}
   await clApply(T,pk,m,clReal()?{sum:clSum()}:null)}catch(e){dlg({h:'No se pudo cargar',lines:['La partida no esta disponible o esta danada. No se cambio nada.'],btns:[{t:'ACEPTAR',fn:z=>z.cl()}]})}}}]})}
+function clUseCur(){
+ const T=TGs();if(!T||!clReal())return;
+ dlg({h:'Partida principal',lines:['Esta partida ('+FAL().length+' peces, '+Math.round(tgp)+' TGPESOS) pasa a ser la PRINCIPAL de tu cuenta: es la que se abre al iniciar sesion y la que ven tus amigos como tu acuario.','Las demas partidas quedan guardadas y sincronizadas en la cuenta.','Seguro que quieres continuar?'],btns:[{t:'CANCELAR',fn:q=>q.cl()},{t:'SI, HACER PRINCIPAL',fn:async q=>{q.cl();let ok=false;try{ok=!!(CLR&&await clUp(true)&&await clSetMain(T,clLin()));if(ok&&PUB.on)pubUp(true)}catch(e){}
+  dlg({h:ok?'Listo':'No se pudo',lines:[ok?'Esta partida ahora es la principal de tu cuenta: se abre al iniciar sesion y es la que ven tus amigos.':'No se pudo guardar en la cuenta. No se cambio nada. Proba de nuevo mas tarde.'],btns:[{t:'ACEPTAR',fn:z=>{z.cl();clBrowse()}}]})}}]})}
+function clDel(c,all){
+ const T=TGs(),m=c.sum,k=c.src,nm=(m.names||[]).slice(0,3).join(', ')||'-';
+ const lines=['Vas a eliminar esta partida ('+(m.fish|0)+' peces: '+nm+', '+(m.tgp|0)+' TGPESOS).'];
+ if(k=='l')lines.push('Se borra de este dispositivo y se empieza de cero (o se carga la principal de tu cuenta). Lo que ya esta guardado en tu cuenta no se borra.');
+ else if(k=='b')lines.push('Se borra la copia guardada en este dispositivo. Lo que esta en tu cuenta no se borra.');
+ else lines.push('Se borra de tu cuenta, en todos tus dispositivos'+(CL.main&&CL.main==m.lin?' (era la principal)':'')+'. Si otro dispositivo todavia la tiene en uso, la puede volver a subir.');
+ lines.push('Esto no se puede deshacer. Seguro que quieres eliminarla?');
+ dlg({h:'Eliminar partida',lines,btns:[{t:'CANCELAR',fn:q=>q.cl()},{t:'SI, ELIMINAR',fn:async q=>{q.cl();
+  if(k=='l'){try{const rm=[];for(let i=0;i<localStorage.length;i++){const x=localStorage.key(i);if(x&&x.indexOf('acuario8')==0&&x!='acuario8x'&&x!='acuario8t'&&x!='acuario8c'&&x!='acuario8p')rm.push(x)}rm.forEach(x=>localStorage.removeItem(x));clSet('tgpeces.pend',null);SAVEOFF=true;location.reload()}catch(e){}return}
+  if(k=='b'){clSet('tgpeces.bk',null);clBrowse();return}
+  let ok=false;try{ok=!!T;for(const d of all||[]){for(const g of ['tgpeces:'+d,'tgpeces-d:'+d]){const r=await T.sb.from('saves').delete().eq('user_id',T.user.id).eq('game',g);if(r&&r.error)ok=false}}
+   if(ok&&CL.main&&CL.main==m.lin){const r=await T.sb.from('saves').delete().eq('user_id',T.user.id).eq('game','tgpeces-m');if(r&&r.error)ok=false;else CL.main=''}}catch(e){ok=false}
+  dlg({h:ok?'Listo':'No se pudo',lines:[ok?'La partida se elimino de tu cuenta.':'No se pudo eliminar. Proba de nuevo mas tarde.'],btns:[{t:'ACEPTAR',fn:z=>{z.cl();clBrowse()}}]})}}]})}
+async function clAddCur(){
+ const T=TGs();let ok=false;try{ok=!!(T&&CLR&&await clUp(true))}catch(e){}
+ dlg({h:ok?'Listo':'No se pudo',lines:[ok?'La partida se agrego a tu cuenta y se mantiene sincronizada.':'No se pudo guardar en la cuenta. Proba de nuevo mas tarde.'],btns:[{t:'ACEPTAR',fn:z=>{z.cl();clBrowse()}}]})}
+async function clAddBk(c){
+ const T=TGs();let ok=false;try{const pk=c.pk;if(T&&pk&&pk.claves&&typeof pk.claves.acuario8=='string'){if(!pk.claves.acuario8l){pk.claves.acuario8l=Math.random().toString(36).slice(2,12);clSet('tgpeces.bk',JSON.stringify(pk))}
+  const sm=clSumOf(pk);if(sm){sm.dev=clLab();const d=clDev()+'a'+pk.claves.acuario8l,now=new Date().toISOString();
+   let r=await T.sb.from('saves').upsert({user_id:T.user.id,game:'tgpeces-d:'+d,data:{pack:pk},updated_at:now});if(r&&r.error)throw r.error;
+   r=await T.sb.from('saves').upsert({user_id:T.user.id,game:'tgpeces:'+d,data:{sum:sm},updated_at:now});if(r&&r.error)throw r.error;ok=true}}}catch(e){}
+ dlg({h:ok?'Listo':'No se pudo',lines:[ok?'La copia se agrego a tu cuenta y se mantiene sincronizada.':'No se pudo guardar en la cuenta. Proba de nuevo mas tarde.'],btns:[{t:'ACEPTAR',fn:z=>{z.cl();clBrowse()}}]})}
 async function clBrowse(){
  if(VIS)return;$('#m').style.display='none';MN.innerHTML='';MN.style.display='block';MN.scrollTop=0;
  const T=TGs(),box=mkEl('div');
@@ -1839,18 +1873,27 @@ async function clBrowse(){
   const row=mkEl('div',{style:'display:flex;gap:6px;margin:4px 0'});(m.sp||[]).forEach(s=>{try{const k=spr(s);k.style.cssText='width:'+k.width*3+'px;height:'+k.height*3+'px;image-rendering:pixelated';row.appendChild(k)}catch(e){}});if(row.children.length)d.appendChild(row);
   [t[1],t[2],t[3],clGL(m)].forEach(x=>d.appendChild(mkEl('div',{textContent:x})));
   if((m.gv|0)>GV)d.appendChild(mkEl('div',{textContent:'Version mas nueva del juego (v'+m.gv+')',style:'color:var(--coral)'}));
-  if(c.btn)d.appendChild(mkEl('div',{style:'margin-top:6px'},[mkEl('button',{className:'b',textContent:c.btn,style:'padding:8px 10px;font-size:8px',onclick:()=>clAskLoad(c)})]));box.appendChild(d)};
+  const bs=mkEl('div',{style:'margin-top:6px;display:flex;gap:6px;flex-wrap:wrap'});
+  [['btn',c.btn,()=>clAskLoad(c)],['add',c.add,()=>c.addFn(c)],['use',c.use,()=>c.useFn?c.useFn(c):clAskLoad(c,1)],['del',1,()=>clDel(c,c.all)]].forEach(x=>{if(x[0]=='del'?!c.nodel:c[x[0]])bs.appendChild(mkEl('button',{className:'b',textContent:x[0]=='use'?'HACER PRINCIPAL':x[0]=='del'?'ELIMINAR':x[1],style:'padding:8px 10px;font-size:8px',onclick:x[2]}))});
+  if(bs.children.length)d.appendChild(bs);box.appendChild(d)};
+ let rows=[],MAIN=null,bad=0;
+ if(T){try{const r=await T.sb.from('saves').select('game,data,updated_at').like('game','tgpeces:%');if(r.error)throw r.error;rows=(r.data||[]).filter(x=>x.data&&x.data.sum&&x.data.sum.lin).map(x=>({src:'c',dev:x.game.slice(8),sum:x.data.sum}));MAIN=await clMain(T);CL.main=MAIN?MAIN.lin:CL.main}catch(e){bad=1}}
+ if(MN.style.display!='block')return;
+ const ML=MAIN&&MAIN.lin,isM=c=>!!ML&&c.sum.lin==ML,mt=c=>isM(c)?'  - PRINCIPAL':'',inAcc=l=>!!l&&rows.some(x=>x.sum.lin==l);
+ if(T&&ML)box.appendChild(mkEl('p',{textContent:'Al abrir el juego con tu cuenta se abre la partida PRINCIPAL, que es la que ven tus amigos.',style:'font-size:8px;color:var(--gold)'}));
  sec('EN ESTE DISPOSITIVO');
- if(clReal())card({src:'l',dev:clDev(),sum:clSum()},'EN USO');else box.appendChild(mkEl('p',{textContent:'No hay una partida guardada todavia.',style:'font-size:8px'}));
- try{const bk=JSON.parse(clGet('tgpeces.bk')||'null'),sm=bk&&bk.claves&&clSumOf(bk);if(sm)card({src:'b',dev:'',sum:sm,pk:bk,btn:'CARGAR ESTA'},'COPIA DE LA ULTIMA PARTIDA REEMPLAZADA')}catch(e){}
- sec('EN LA CUENTA');const w=mkEl('p',{textContent:T?'Cargando...':'Inicia sesion en tgponeleonda.neocities.org para ver las partidas de tu cuenta.',style:'font-size:8px'});box.appendChild(w);
- if(!T)return;
- try{const r=await T.sb.from('saves').select('game,data,updated_at').like('game','tgpeces:%');if(r.error)throw r.error;if(MN.style.display!='block')return;
-  const L=(r.data||[]).filter(x=>x.data&&x.data.sum&&x.data.sum.lin).map(x=>({src:'c',dev:x.game.slice(8),sum:x.data.sum,btn:'CARGAR ESTA'})).sort((a,b)=>(b.sum.t||0)-(a.sum.t||0));
-  w.remove();if(!L.length){box.appendChild(mkEl('p',{textContent:'La cuenta todavia no tiene partidas de TGPECES.',style:'font-size:8px'}));return}
-  const tp=Math.max(...L.map(c=>c.sum.prog||0));
-  L.forEach(c=>card(c,(c.dev==clDev()?'ESTE DISPOSITIVO':/a$/.test(c.dev)&&c.dev.length>8?'ARCHIVADA':'OTRO DISPOSITIVO'),(c.sum.prog||0)==tp&&L.length>1))
- }catch(e){w.textContent='No se pudo leer la cuenta. Proba de nuevo mas tarde.'}}
+ if(clReal()){const c={src:'l',dev:clDev(),sum:clSum()};if(T&&!bad){if(!inAcc(c.sum.lin))c.add='AGREGAR A LA CUENTA',c.addFn=clAddCur;if(!isM(c))c.use=1,c.useFn=clUseCur}card(c,'EN USO'+mt(c))}
+ else box.appendChild(mkEl('p',{textContent:'No hay una partida guardada todavia.',style:'font-size:8px'}));
+ try{const bk=JSON.parse(clGet('tgpeces.bk')||'null'),sm=bk&&bk.claves&&clSumOf(bk);if(sm){const c={src:'b',dev:'',sum:sm,pk:bk,btn:'CARGAR ESTA'};if(T&&!bad){if(!inAcc(sm.lin))c.add='AGREGAR A LA CUENTA',c.addFn=clAddBk;if(!isM(c))c.use=1}card(c,'COPIA DE LA ULTIMA PARTIDA REEMPLAZADA'+mt(c))}}catch(e){}
+ sec('EN LA CUENTA');
+ if(!T){box.appendChild(mkEl('p',{textContent:'Inicia sesion en tgponeleonda.neocities.org para ver las partidas de tu cuenta.',style:'font-size:8px'}));return}
+ if(bad){box.appendChild(mkEl('p',{textContent:'No se pudo leer la cuenta. Proba de nuevo mas tarde.',style:'font-size:8px'}));return}
+ const G={};rows.forEach(c=>{const b=G[c.sum.lin];if(!b||(c.sum.prog||0)>(b.sum.prog||0)||((c.sum.prog||0)==(b.sum.prog||0)&&(c.sum.t||0)>(b.sum.t||0)))G[c.sum.lin]=c});
+ const L=Object.values(G).sort((a,b)=>(isM(b)-isM(a))||((b.sum.t||0)-(a.sum.t||0)));
+ if(!L.length){box.appendChild(mkEl('p',{textContent:'La cuenta todavia no tiene partidas de TGPECES.',style:'font-size:8px'}));return}
+ const tp=Math.max(...L.map(c=>c.sum.prog||0)),cur=clReal()?clLin():'';
+ L.forEach(c=>{const here=c.sum.lin==cur;c.btn=here?null:'CARGAR ESTA';c.all=rows.filter(x=>x.sum.lin==c.sum.lin).map(x=>x.dev);c.nodel=here;if(!isM(c)){c.use=1;if(here)c.useFn=clUseCur}
+  card(c,(here?'ESTA PARTIDA (en uso)':'OTRO DISPOSITIVO')+mt(c),(c.sum.prog||0)==tp&&L.length>1)})}
 $('#pgb').onclick=()=>{clBrowse()};
 setInterval(()=>{try{clUp()}catch(e){}},60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{clUp()}catch(e){}}});
@@ -1862,4 +1905,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v55 -->
+<!-- tgpeces-version: v56 -->
