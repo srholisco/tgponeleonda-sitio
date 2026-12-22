@@ -26,7 +26,6 @@ create policy "borrar mi acuario" on public.public_aquariums for delete using (a
 revoke all on public.public_aquariums from anon, authenticated;
 grant select, insert, update, delete on public.public_aquariums to authenticated;
 
-notify pgrst, 'reload schema';
 
 -- ---- Hijitos entre acuarios (TGPECES): un visitante deja un pez en el acuario de un amigo ----
 -- Nadie escribe directo en datos ajenos: el visitante llama a send_aquarium_kid (valida la amistad) y el dueño
@@ -54,12 +53,31 @@ begin
       and ((f.requester = auth.uid() and f.addressee = p_to) or (f.addressee = auth.uid() and f.requester = p_to))) then
     raise exception 'no son amigos';
   end if;
-  if (select count(*) from public.aquarium_kids where to_user = p_to and from_user = auth.uid()) >= 3 then
+  if (select count(*) from public.aquarium_kids where to_user = p_to and from_user = auth.uid() and not (data ? 'gift')) >= 3 then
     raise exception 'demasiados hijitos pendientes';
   end if;
   insert into public.aquarium_kids (to_user, from_user, data) values (p_to, auth.uid(), p_data);
 end $$;
 revoke all on function public.send_aquarium_kid(uuid, jsonb) from public, anon;
 grant execute on function public.send_aquarium_kid(uuid, jsonb) to authenticated;
+
+-- ---- Regalo de tgpesos de un visitante a un amigo (la misma bandeja; el dueño lo recibe al abrir el juego) ----
+create or replace function public.send_aquarium_gift(p_to uuid, p_amount integer) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'sin sesion'; end if;
+  if p_amount is null or p_amount < 1 or p_amount > 1000000 then raise exception 'cantidad invalida'; end if;
+  if not exists (select 1 from public.friendships f where f.status = 'accepted'
+      and ((f.requester = auth.uid() and f.addressee = p_to) or (f.addressee = auth.uid() and f.requester = p_to))) then
+    raise exception 'no son amigos';
+  end if;
+  if (select count(*) from public.aquarium_kids where to_user = p_to and from_user = auth.uid() and (data ? 'gift')) >= 20 then
+    raise exception 'demasiados regalos pendientes';
+  end if;
+  insert into public.aquarium_kids (to_user, from_user, data)
+    values (p_to, auth.uid(), jsonb_build_object('gift', p_amount, 'de', (select username from public.profiles where id = auth.uid())));
+end $$;
+revoke all on function public.send_aquarium_gift(uuid, integer) from public, anon;
+grant execute on function public.send_aquarium_gift(uuid, integer) to authenticated;
 
 notify pgrst, 'reload schema';
