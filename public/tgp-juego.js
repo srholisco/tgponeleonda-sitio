@@ -15,6 +15,16 @@
   function num(k) { return +get(k) || 0; }
   function top(list) { return list && list[0] ? +list[0].s || 0 : 0; }
 
+  /* Francis y los Chuchos: un ranking por nivel (15 del juego base y 9 de mods). La clave es la del nivel en fyc_save.best. */
+  var FYC_MODOS = {
+    0: 'La esquina', 1: 'El depósito', 2: 'Boliche Hueso', 3: 'La fábrica', 4: 'La guarida del Rey',
+    5: 'El edificio', 6: 'El almacén', 7: 'La terminal', 8: 'El rascacielos', 9: 'El ático',
+    10: 'El puerto', 11: 'Casino Dóberman', 12: 'El laboratorio', 13: 'La perrera', 14: 'La mansión',
+    'magia:0': 'Magia · El bosque encantado', 'magia:1': 'Magia · La torre de brujos', 'magia:2': 'Magia · El cónclave arcano',
+    'peces:0': 'Peces · El acuario ilegal', 'peces:1': 'Peces · La pescadería del puerto', 'peces:2': 'Peces · El atunero',
+    'piratas:0': 'Piratas · El navío fantasma', 'piratas:1': 'Piratas · La isla calavera', 'piratas:2': 'Piratas · El infierno'
+  };
+
   /* claves: lo que se guarda en la cuenta. puntajes(): {modo: récord}. paso: subir recién cada tantos puntos. */
   var JUEGOS = {
     moonbloom: { claves: ['moonbloom1'], modos: { '': 'Pedidos entregados' }, paso: 5, puntajes: function () { return { '': json('moonbloom1').orders_done }; } },
@@ -24,7 +34,7 @@
     ritmo: { claves: ['tg_b0', 'tg_b1', 'tg_b2'], modos: { '0': 'Tema 1', '1': 'Tema 2', '2': 'Tema 3' }, puntajes: function () { return { '0': num('tg_b0'), '1': num('tg_b1'), '2': num('tg_b2') }; } },
     kiosco: { claves: ['tg_kd', 'tg_kn'], modos: { dia: 'Turno normal', noche: 'Turno noche' }, puntajes: function () { return { dia: num('tg_kd'), noche: num('tg_kn') }; } },
     'pan-catacumba': { claves: ['pan-catacumba-v1'], modos: { '': 'Niveles superados' }, puntajes: function () { return { '': (json('pan-catacumba-v1').best || []).filter(function (x) { return x != null; }).length }; } },
-    'francis-y-los-chuchos': { claves: ['fyc_save'], modos: { '0': 'La esquina', '1': 'El depósito', '2': 'Boliche Hueso', '3': 'La fábrica', '4': 'La guarida del Rey' }, puntajes: function () { var b = json('fyc_save').best || {}, o = {}; for (var i = 0; i < 5; i++) o[i] = b[i] && b[i].score; return o; } },
+    'francis-y-los-chuchos': { claves: ['fyc_save'], modos: FYC_MODOS, puntajes: function () { var b = json('fyc_save').best || {}, o = {}; for (var k in FYC_MODOS) o[k] = b[k] && b[k].score; return o; } },
     tgpetris: { claves: ['tgpetris.v1'], modos: { coop: 'Coop', solo: 'Solo' }, puntajes: function () { var s = json('tgpetris.v1'); return { coop: Math.max(+s.best || 0, top(s.hs)), solo: Math.max(+s.best1 || 0, top(s.hs1)) }; } }
   };
   var G = JUEGOS[id];
