@@ -79,7 +79,7 @@ body{display:flex;flex-direction:column}
 <div class="g"><span>Fondo</span><div id="bg"></div></div>
 <div class="g"><span>Decoración</span><div id="dc"></div></div>
 <div class="g"><span>Peces</span><button class="b" id="ex">DESCARGAR</button><button class="b" id="ld">CARGAR</button><input type="file" id="fi" accept=".txt,.json,text/plain" class="cx"></div>
-<div class="g"><span>Partida completa</span><button class="b" id="ea">GUARDAR PARTIDA</button><button class="b" id="la">CARGAR PARTIDA</button><input type="file" id="fa" accept=".txt,.json,text/plain" class="cx"></div>
+<div class="g"><span>Partida completa</span><button class="b" id="ea">GUARDAR PARTIDA</button><button class="b" id="la">CARGAR PARTIDA</button><button class="b" id="pgb">PARTIDAS GUARDADAS</button><input type="file" id="fa" accept=".txt,.json,text/plain" class="cx"></div>
 <div class="g"><span>Amigos</span><button class="b" id="pubb">COPIA PARA AMIGOS</button><p id="pubn"></p></div>
 <div class="g"><span>Colores de interfaz</span><div id="th"></div><button class="b" id="thr">RESTABLECER</button></div>
 <div class="r"><button class="b" id="cs">CERRAR</button></div>
@@ -1527,7 +1527,7 @@ function visInit(){
  const dr=mkEl('button',{className:'b',id:'bdr','aria-label':'Volver a mi acuario',onclick:visDoor},[mkEl('canvas',{width:16,height:16})]),k=dr.firstChild.getContext('2d'),P={w:'#c98a4a',d:'#7a4d24',y:'#ffd35a',k:'#081530'},
  G=['................','...wwwwwwwwww....','...wddddddddw....','...wdwwwwwwdw....','...wdwddddwdw....','...wdwdwwdwdw....','...wdwddddwdw....','...wdwwwwwwdw....','...wddddddddw....','...wdwwwwwwdw....','...wddddddddw..y.','...wddddddddw.yy.','...wddddddddw....','...wwwwwwwwww....','................','................'];
  G.forEach((r,j)=>[...r].forEach((c,i)=>{if(P[c]){k.fillStyle=P[c];k.fillRect(i,j,1,1)}}));$('#w').appendChild(dr);
- ['#gn','#mcf','#bg','#dc'].forEach(i=>{const g=$(i).closest('.g');if(g)g.style.display='none'});
+ ['#gn','#mcf','#bg','#dc'].forEach(i=>{const g=$(i).closest('.g');if(g)g.style.display='none'});$('#pgb').style.display='none';
  const b=$('#bm');b.textContent='ACCIONES';b.style.opacity=1;b.style.filter='none';b.onclick=visMenu;
 }
 /* tgpesos propios que se pueden gastar en la visita (lo que se gane en el acuario ajeno no cuenta) */
@@ -1775,9 +1775,10 @@ function clDev(){let d=clGet('tgpeces.dev');if(!d){d=Math.random().toString(36).
 function clLab(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)?'Celular':'Computadora'}
 function clReal(){try{const d=JSON.parse(clGet('acuario8')||'null');return !!(d&&Array.isArray(d.f)&&d.f.length+(d.c||[]).length>0)}catch(e){return false}}
 function clLin(){let l=clGet('acuario8l');if(!l){l=Math.random().toString(36).slice(2,12);clSet('acuario8l',l)}return l}
+const GV=54,CLG={c4:'g',ttt:'g2',hk:'g3',pr:'g4',bn:'g5',bj:'g6',pg:'g7',an:'g8'},CLN={c4:'4 en linea',ttt:'Ta te ti',hk:'Hooked Up',pr:'Pez-Race',bn:'Naval',bj:'Blackjack',pg:'Pong',an:'Anguila'};
 function clPack(){const claves={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('acuario8')==0&&k!='acuario8x'&&k!='acuario8t'&&k!='acuario8c'&&k!='acuario8p')claves[k]=localStorage.getItem(k)}}catch(e){}
- return{juego:'tgpeces',tipo:'partida',v:1,fecha:new Date().toISOString(),claves,extra:{toys:toys.map(o=>({k:o.k,cr:!!o.cr,x:o.x/W,y:o.y/H,rm:o.rm||0,ri:o.ri||1})),cans:cans.map(c=>({x:c.x/W,y:c.y/H}))}}}
-function clSum(){const A=FAL(),B=A.concat(cof);return{lin:clLin(),t:Date.now(),dev:clLab(),prog:Math.round(B.reduce((a,f)=>a+(f.ag||0),0)),fish:A.length,cof:cof.length,rooms:RM.filter(r=>r.gx!=null).length,tgp:Math.round(tgp),names:A.slice(0,8).map(f=>f.name),sp:A.slice(0,4).map(f=>f.s)}}
+ return{juego:'tgpeces',tipo:'partida',v:1,gv:GV,fecha:new Date().toISOString(),claves,extra:{toys:toys.map(o=>({k:o.k,cr:!!o.cr,x:o.x/W,y:o.y/H,rm:o.rm||0,ri:o.ri||1})),cans:cans.map(c=>({x:c.x/W,y:c.y/H}))}}}
+function clSum(){const A=FAL(),B=A.concat(cof),g={};for(const k in VST){const a=VST[k],p=B.reduce((n,f)=>n+(f[a[0]]|0),0),w=B.reduce((n,f)=>n+(f[a[1]]|0),0);if(p)g[k]=[p,w]}return{gv:GV,g,lin:clLin(),t:Date.now(),dev:clLab(),prog:Math.round(B.reduce((a,f)=>a+(f.ag||0),0)),fish:A.length,cof:cof.length,rooms:RM.filter(r=>r.gx!=null).length,tgp:Math.round(tgp),names:A.slice(0,8).map(f=>f.name),sp:A.slice(0,4).map(f=>f.s)}}
 async function clUp(force,suf){
  if(VIS||SAVEOFF||(!CLR&&!suf)||CL.busy)return;const T=TGs();if(!T||!clReal())return;
  CL.busy=1;try{save();const sg=(clGet('acuario8')||'')+'|'+(clGet('acuario8w')||'');if(!force&&sg===CL.sig)return;
@@ -1785,7 +1786,7 @@ async function clUp(force,suf){
   let r=await T.sb.from('saves').upsert({user_id:uid,game:'tgpeces-d:'+dev,data:{pack:pk},updated_at:now});if(r&&r.error)throw r.error;
   r=await T.sb.from('saves').upsert({user_id:uid,game:'tgpeces:'+dev,data:{sum:sm},updated_at:now});if(r&&r.error)throw r.error;
   if(!suf){CL.sig=sg;clSet('tgpeces.uid',uid)}return true}catch(e){}finally{CL.busy=0}}
-function clFmt(c){const m=c.sum,d=new Date(m.t||0),p=n=>String(n).padStart(2,'0');return[(c.src=='l'?'ESTE DISPOSITIVO ('+m.dev+')':String(m.dev||'?').toUpperCase()),'Guardada: '+p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())+'   Jugada: '+agt(m.prog||0),(m.fish|0)+' peces'+(m.cof?' (+'+m.cof+' en cofre)':'')+', '+(m.rooms|0)+' salas, '+(m.tgp|0)+' TGPESOS','Peces: '+((m.names||[]).join(', ')||'-')]}
+function clFmt(c){const m=c.sum,d=new Date(m.t||0),p=n=>String(n).padStart(2,'0');return[(c.src=='l'?'ESTE DISPOSITIVO ('+m.dev+')':String(m.dev||'?').toUpperCase()),'Guardada: '+p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())+'   Jugada: '+agt(m.prog||0),(m.fish|0)+' peces'+(m.cof?' (+'+m.cof+' en cofre)':'')+', '+(m.rooms|0)+((m.rooms|0)==1?' sala, ':' salas, ')+(m.tgp|0)+' TGPESOS','Peces: '+((m.names||[]).join(', ')||'-')]}
 function clChoose(list){return new Promise(res=>{const top=Math.max(...list.map(c=>c.sum.prog||0)),lines=['Tu cuenta tiene partidas distintas. Elegi con cual seguir (las otras quedan guardadas en la cuenta).'];
  list.forEach((c,i)=>{const t=clFmt(c);lines.push((i+1)+'. '+t[0]+((c.sum.prog||0)==top&&list.length>1?'  - LA MAS AVANZADA':''),t[1],t[2],t[3])});
  const d=dlg({h:'Elegi tu partida',lines,btns:list.map((c,i)=>({t:'ELEGIR '+(i+1),fn:q=>{q.cl();res(c)}}))});
@@ -1793,15 +1794,19 @@ function clChoose(list){return new Promise(res=>{const top=Math.max(...list.map(
 async function clLoad(T,c,loc,seen){
  const r=await T.sb.from('saves').select('data').eq('user_id',T.user.id).eq('game','tgpeces-d:'+c.dev).maybeSingle();
  const pk=r&&r.data&&r.data.data&&r.data.data.pack;if(!pk||!pk.claves||typeof pk.claves.acuario8!='string')throw new Error('partida vacia');
- if(clReal()){try{clSet('tgpeces.bk',JSON.stringify(clPack()))}catch(e){}if(loc&&loc.sum.lin!=c.sum.lin)await clUp(true,'a')}
- const ns=seen.concat([c.sum.lin]);if(loc&&ns.indexOf(loc.sum.lin)<0)ns.push(loc.sum.lin);clSet('tgpeces.seen',JSON.stringify(ns));
- clSet('tgpeces.msg','Se cargo tu partida de la cuenta ('+c.sum.dev+', '+(c.sum.fish|0)+' peces, '+agt(c.sum.prog||0)+')');clSet('tgpeces.uid',T.user.id);
- clSet('tgpeces.pend',JSON.stringify(pk));SAVEOFF=true;location.reload();return new Promise(()=>{})}
+ return clApply(T,pk,c.sum,loc,seen)}
+async function clApply(T,pk,sum,loc,seen){
+ if(!seen){try{seen=JSON.parse(clGet('tgpeces.seen')||'[]')||[]}catch(e){seen=[]}}
+ if(clReal()){try{clSet('tgpeces.bk',JSON.stringify(clPack()))}catch(e){}if(T&&loc&&loc.sum.lin!=sum.lin)await clUp(true,'a')}
+ const ns=seen.concat([sum.lin]);if(loc&&ns.indexOf(loc.sum.lin)<0)ns.push(loc.sum.lin);clSet('tgpeces.seen',JSON.stringify(ns));
+ clSet('tgpeces.msg','Se cargo tu partida ('+(sum.dev||'?')+', '+(sum.fish|0)+' peces, '+agt(sum.prog||0)+')');if(T)clSet('tgpeces.uid',T.user.id);
+ const js=JSON.stringify(pk);clSet('tgpeces.pend',js);if(clGet('tgpeces.pend')!==js){clSet('tgpeces.pend',null);dlg({h:'No se pudo cargar',lines:['No hay espacio para cargar esta partida en este dispositivo. No se cambio nada.'],btns:[{t:'ACEPTAR',fn:q=>q.cl()}]});return}
+ SAVEOFF=true;location.reload();return new Promise(()=>{})}
 async function cloudRun(){
  if(VIS||CL.run)return;const T=TGs();if(!T)return;if(CL.uid===T.user.id&&CLR)return;CL.run=1;CL.uid=T.user.id;
  try{
   const uid=T.user.id,r=await T.sb.from('saves').select('game,data,updated_at').like('game','tgpeces:%');if(r.error)throw r.error;
-  const cands=(r.data||[]).filter(x=>x.data&&x.data.sum&&x.data.sum.lin).map(x=>({src:'c',dev:x.game.slice(8),sum:x.data.sum}));
+  const cands=(r.data||[]).filter(x=>x.data&&x.data.sum&&x.data.sum.lin&&(x.data.sum.gv|0)<=GV).map(x=>({src:'c',dev:x.game.slice(8),sum:x.data.sum}));
   const mineOk=clReal()&&(!clGet('tgpeces.uid')||clGet('tgpeces.uid')==uid);let loc=null;
   if(mineOk)loc={src:'l',dev:clDev(),sum:clSum()};
   const all=(loc?[loc]:[]).concat(cands),G={};
@@ -1813,6 +1818,40 @@ async function cloudRun(){
   if(cho){const c=await clChoose(cho);const ns=seen.concat(groups.map(g=>g.sum.lin));clSet('tgpeces.seen',JSON.stringify(ns));if(c.src=='c')pick=c;seen=ns}
   if(pick)await clLoad(T,pick,loc,seen);
  }catch(e){}finally{CL.run=0;CLR=true;setTimeout(()=>{try{kidsPull()}catch(e){}},300)}}
+
+/* ---- Ajustes > PARTIDAS GUARDADAS: las de este dispositivo y las de la cuenta ---- */
+function clSumOf(pk){try{const d=JSON.parse(pk.claves.acuario8),A=Array.isArray(d.f)?d.f:[],B=A.concat(Array.isArray(d.c)?d.c:[]);let w={};try{w=JSON.parse(pk.claves.acuario8w||'{}')||{}}catch(e){}
+ const g={};for(const k in CLG){const p=B.reduce((n,o)=>n+((o[CLG[k]]||[])[0]|0),0),v=B.reduce((n,o)=>n+((o[CLG[k]]||[])[1]|0),0);if(p)g[k]=[p,v]}
+ return{gv:pk.gv||0,g,lin:pk.claves.acuario8l||'',t:Date.parse(pk.fecha||'')||0,dev:'Copia anterior',prog:Math.round(B.reduce((n,o)=>n+((o.a||[])[0]|0),0)),fish:A.length,cof:B.length-A.length,rooms:Array.isArray(d.rms)?d.rms.filter(r=>r.gx!=null).length:2,tgp:Math.round(+w.t||0),names:A.slice(0,8).map(o=>String(o.n||'?')),sp:A.slice(0,4).map(o=>o.s).filter(Boolean)}}catch(e){return null}}
+function clGL(m){const o=Object.keys(m.g||{}).filter(k=>CLN[k]).map(k=>CLN[k]+' '+(m.g[k][0]|0)+'/'+(m.g[k][1]|0));return o.length?'Juegos jugados/ganados: '+o.join(', '):'Juegos: todavia ninguno'}
+function clAskLoad(c){
+ const m=c.sum;if((m.gv|0)>GV){dlg({h:'Version mas nueva',lines:['Esta partida es de una version mas nueva del juego (v'+m.gv+', esta es la v'+GV+').','Recarga la pagina para actualizar y volve a intentarlo.'],btns:[{t:'ACEPTAR',fn:q=>q.cl()}]});return}
+ dlg({h:'Cargar partida',lines:['Cargar esta partida reemplaza la de este dispositivo ('+(m.fish|0)+' peces, '+(m.tgp|0)+' TGPESOS).','La actual queda de copia en este dispositivo y archivada en tu cuenta.','Seguro que quieres continuar?'],btns:[{t:'CANCELAR',fn:q=>q.cl()},{t:'SI, CARGAR',fn:async q=>{q.cl();try{const T=TGs();let pk=c.pk;if(!pk){const r=await T.sb.from('saves').select('data').eq('user_id',T.user.id).eq('game','tgpeces-d:'+c.dev).maybeSingle();pk=r&&r.data&&r.data.data&&r.data.data.pack}
+  if(!pk||!pk.claves||typeof pk.claves.acuario8!='string'||!(JSON.parse(pk.claves.acuario8).f))throw new Error('x');
+  await clApply(T,pk,m,clReal()?{sum:clSum()}:null)}catch(e){dlg({h:'No se pudo cargar',lines:['La partida no esta disponible o esta danada. No se cambio nada.'],btns:[{t:'ACEPTAR',fn:z=>z.cl()}]})}}}]})}
+async function clBrowse(){
+ if(VIS)return;$('#m').style.display='none';MN.innerHTML='';MN.style.display='block';MN.scrollTop=0;
+ const T=TGs(),box=mkEl('div');
+ MN.append(mkEl('h2',{textContent:'Partidas guardadas'}),box,mkEl('button',{className:'b',textContent:'VOLVER',style:'width:100%;margin:12px 0',onclick:()=>{MN.style.display='none';$('#m').style.display='block'}}));
+ const sec=t=>box.appendChild(mkEl('h2',{textContent:t,style:'font-size:10px;margin:14px 0 4px;color:var(--gold)'}));
+ const card=(c,tag,adv)=>{const t=clFmt(c),m=c.sum,d=mkEl('div',{style:'border:3px solid var(--paper);padding:8px;margin:8px 0;background:#0c2147;font-size:8px;line-height:1.7'});
+  d.appendChild(mkEl('div',{textContent:t[0]+(tag?'  - '+tag:'')+(adv?'  - LA MAS AVANZADA':''),style:'color:var(--gold)'}));
+  const row=mkEl('div',{style:'display:flex;gap:6px;margin:4px 0'});(m.sp||[]).forEach(s=>{try{const k=spr(s);k.style.cssText='width:'+k.width*3+'px;height:'+k.height*3+'px;image-rendering:pixelated';row.appendChild(k)}catch(e){}});if(row.children.length)d.appendChild(row);
+  [t[1],t[2],t[3],clGL(m)].forEach(x=>d.appendChild(mkEl('div',{textContent:x})));
+  if((m.gv|0)>GV)d.appendChild(mkEl('div',{textContent:'Version mas nueva del juego (v'+m.gv+')',style:'color:var(--coral)'}));
+  if(c.btn)d.appendChild(mkEl('div',{style:'margin-top:6px'},[mkEl('button',{className:'b',textContent:c.btn,style:'padding:8px 10px;font-size:8px',onclick:()=>clAskLoad(c)})]));box.appendChild(d)};
+ sec('EN ESTE DISPOSITIVO');
+ if(clReal())card({src:'l',dev:clDev(),sum:clSum()},'EN USO');else box.appendChild(mkEl('p',{textContent:'No hay una partida guardada todavia.',style:'font-size:8px'}));
+ try{const bk=JSON.parse(clGet('tgpeces.bk')||'null'),sm=bk&&bk.claves&&clSumOf(bk);if(sm)card({src:'b',dev:'',sum:sm,pk:bk,btn:'CARGAR ESTA'},'COPIA DE LA ULTIMA PARTIDA REEMPLAZADA')}catch(e){}
+ sec('EN LA CUENTA');const w=mkEl('p',{textContent:T?'Cargando...':'Inicia sesion en tgponeleonda.neocities.org para ver las partidas de tu cuenta.',style:'font-size:8px'});box.appendChild(w);
+ if(!T)return;
+ try{const r=await T.sb.from('saves').select('game,data,updated_at').like('game','tgpeces:%');if(r.error)throw r.error;if(MN.style.display!='block')return;
+  const L=(r.data||[]).filter(x=>x.data&&x.data.sum&&x.data.sum.lin).map(x=>({src:'c',dev:x.game.slice(8),sum:x.data.sum,btn:'CARGAR ESTA'})).sort((a,b)=>(b.sum.t||0)-(a.sum.t||0));
+  w.remove();if(!L.length){box.appendChild(mkEl('p',{textContent:'La cuenta todavia no tiene partidas de TGPECES.',style:'font-size:8px'}));return}
+  const tp=Math.max(...L.map(c=>c.sum.prog||0));
+  L.forEach(c=>card(c,(c.dev==clDev()?'ESTE DISPOSITIVO':/a$/.test(c.dev)&&c.dev.length>8?'ARCHIVADA':'OTRO DISPOSITIVO'),(c.sum.prog||0)==tp&&L.length>1))
+ }catch(e){w.textContent='No se pudo leer la cuenta. Proba de nuevo mas tarde.'}}
+$('#pgb').onclick=()=>{clBrowse()};
 setInterval(()=>{try{clUp()}catch(e){}},60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{clUp()}catch(e){}}});
 setTimeout(()=>{try{const m=clGet('tgpeces.msg');if(m){clSet('tgpeces.msg',null);ann={t:m,l:7}}}catch(e){}},2500);
@@ -1823,4 +1862,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v54 -->
+<!-- tgpeces-version: v55 -->
