@@ -1674,7 +1674,7 @@ function visGift(){
   mkEl('button',{className:'b',textContent:'ACEPTAR',style:'width:100%;margin:6px 0',onclick:()=>{
    const n=Math.floor(Number(inp.value));if(!(n>=1)){ann={t:'Escribi una cantidad',l:3};return}if(n>visFund()){ann={t:'No te alcanzan los TGPESOS (tenes '+visFund()+')',l:3};return}if(n>1000000){ann={t:'Maximo 1000000',l:3};return}
    if(!visPay(n))return;
-   Promise.resolve(T.sb.rpc('send_aquarium_gift',{p_to:VIS.who.id,p_amount:n})).then(r=>{if(r&&r.error)throw r.error;MN.style.display='none';sfx('party');dlg({h:'Felicidades!',lines:['Le regalaste '+n+' TGPESOS a '+VIS.who.username+'!','Lo va a ver cuando abra el juego.'],btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})})
+   Promise.resolve(T.sb.rpc('send_aquarium_gift',{p_to:VIS.who.id,p_amount:n})).then(r=>{if(r&&r.error)throw r.error;MN.style.display='none';sfx('party');dlg({h:'Felicidades!',star:1,img:coinC(16),lines:['Le regalaste '+n+' TGPESOS a '+VIS.who.username+'!','Lo va a ver cuando abra el juego.'],btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})})
    .catch(e=>{VIS.spent=Math.max(0,(VIS.spent|0)-n);addT(n);visMerge();visNote('No se pudo enviar el regalo'+(e&&e.message?' ('+e.message+')':'')+'. No se gasto nada.')})}}),
   mkEl('button',{className:'b',textContent:'VOLVER',style:'width:100%;margin:6px 0',onclick:()=>visMenu()}))}
 function YN(){return VIS&&VF?VF.name:'Tu'}
@@ -1760,11 +1760,11 @@ function kidsPull(){
    if(!o.s||typeof o.s!='object')return;
    const c=mk(o.s,String(o.n||'Bebe').slice(0,12),Object.assign({},o,{i:0,m:0,pi:null}));c.x=W*.5;c.y=H*.3;done.push(k.id);ann={t:'Llego un hijito de una visita: '+c.name+'!',l:6};logm('Sistema','Un amigo dejo un hijito en tu acuario: '+c.name);sfx('party')}catch(e){}});
   if(done.length){save();Promise.resolve(T.sb.from('aquarium_kids').delete().in('id',done)).catch(()=>{})}
-  if(gifts.length)dlg({h:'Felicidades!',lines:gifts.map(g=>g[0]+' te regalo '+g[1]+' TGPESOS!'),btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})}).catch(()=>{})}
+  if(gifts.length)dlg({h:'Felicidades!',star:1,img:coinC(16),lines:gifts.map(g=>g[0]+' te regalo '+g[1]+' TGPESOS!'),btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})}).catch(()=>{})}
 if(VIS)visInit();
 
 tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v51 -->
+<!-- tgpeces-version: v52 -->
