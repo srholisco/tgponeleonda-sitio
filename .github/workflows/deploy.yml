@@ -24,8 +24,8 @@ jobs:
           G=public/juegos/francis-y-los-chuchos
           mkdir -p $G
           S=$(git -C fyc rev-parse --short=8 HEAD)
-          cp fyc/index.html fyc/style.css fyc/game.js fyc/levels.js fyc/modlevels.js fyc/mods.js fyc/dog_logo.png $G/
-          sed -i "s#src=\"levels.js\"#src=\"levels.js?v=$S\"#; s#src=\"modlevels.js\"#src=\"modlevels.js?v=$S\"#; s#src=\"mods.js\"#src=\"mods.js?v=$S\"#; s#src=\"game.js\"#src=\"game.js?v=$S\"#; s#href=\"style.css\"#href=\"style.css?v=$S\"#" $G/index.html
+          cp fyc/index.html fyc/style.css fyc/game.js fyc/levels.js fyc/modlevels.js fyc/mods.js fyc/pads.js fyc/dog_logo.png $G/
+          sed -i "s#src=\"levels.js\"#src=\"levels.js?v=$S\"#; s#src=\"modlevels.js\"#src=\"modlevels.js?v=$S\"#; s#src=\"mods.js\"#src=\"mods.js?v=$S\"#; s#src=\"pads.js\"#src=\"pads.js?v=$S\"#; s#src=\"game.js\"#src=\"game.js?v=$S\"#; s#href=\"style.css\"#href=\"style.css?v=$S\"#" $G/index.html
       # Conecta los juegos a las cuentas (modifica solo la copia que se sube).
       - run: node .github/scripts/conectar.js public
       # Sube solo lo que cambió de public/. No borra nada de Neocities (cleanup: false).
