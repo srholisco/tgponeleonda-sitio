@@ -61,9 +61,11 @@ end $$;
 revoke all on function public.send_aquarium_kid(uuid, jsonb) from public, anon;
 grant execute on function public.send_aquarium_kid(uuid, jsonb) to authenticated;
 
--- ---- Regalo de tgpesos de un visitante a un amigo (la misma bandeja; el dueño lo recibe al abrir el juego) ----
-create or replace function public.send_aquarium_gift(p_to uuid, p_amount integer) returns void
+-- ---- Regalo de tgpesos de un visitante a un amigo, con mensaje opcional (la misma bandeja; el dueño lo recibe al abrir el juego) ----
+drop function if exists public.send_aquarium_gift(uuid, integer);
+create or replace function public.send_aquarium_gift(p_to uuid, p_amount integer, p_msg text default null) returns void
 language plpgsql security definer set search_path = public as $$
+declare v_msg text := left(btrim(regexp_replace(coalesce(p_msg, ''), '[[:cntrl:]]+', ' ', 'g')), 200);
 begin
   if auth.uid() is null then raise exception 'sin sesion'; end if;
   if p_amount is null or p_amount < 1 or p_amount > 1000000 then raise exception 'cantidad invalida'; end if;
@@ -75,10 +77,11 @@ begin
     raise exception 'demasiados regalos pendientes';
   end if;
   insert into public.aquarium_kids (to_user, from_user, data)
-    values (p_to, auth.uid(), jsonb_build_object('gift', p_amount, 'de', (select username from public.profiles where id = auth.uid())));
+    values (p_to, auth.uid(), jsonb_build_object('gift', p_amount, 'de', (select username from public.profiles where id = auth.uid()))
+      || case when v_msg <> '' then jsonb_build_object('msg', v_msg) else '{}'::jsonb end);
 end $$;
-revoke all on function public.send_aquarium_gift(uuid, integer) from public, anon;
-grant execute on function public.send_aquarium_gift(uuid, integer) to authenticated;
+revoke all on function public.send_aquarium_gift(uuid, integer, text) from public, anon;
+grant execute on function public.send_aquarium_gift(uuid, integer, text) to authenticated;
 
 -- ---- Partidas de un visitante contra peces del anfitrion: los peces del dueño las incorporan al abrir el juego ----
 create or replace function public.send_aquarium_games(p_to uuid, p_data jsonb) returns void
