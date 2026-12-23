@@ -1070,9 +1070,20 @@ function netCard(p){const d=mkEl('div'),ago='hace '+agt(Math.max(0,NET.c-p.t));d
  const ac=mkEl('div');ac.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:6px';const me2=p.lk.includes('yo'),lb=mkEl('button',{className:'b'+(me2?' on':''),textContent:'♥ '+p.lk.length});lb.style.cssText='padding:5px 9px;font-size:8px;width:auto;flex:none';lb.onclick=()=>{const i=p.lk.indexOf('yo');if(i<0)p.lk.push('yo');else p.lk.splice(i,1);netSave();d.replaceWith(netCard(p))};ac.appendChild(lb);ac.appendChild(mkEl('span',{textContent:p.cm.length+' comentarios',style:'font-size:7px;color:#9fc3ff'}));d.appendChild(ac);
  p.cm.forEach(c=>{const r=mkEl('p',{style:'font-size:8px;line-height:1.5;margin:3px 0'});r.appendChild(mkEl('b',{textContent:c.an+': ',style:'color:#ffd35a;font-weight:normal'}));r.appendChild(document.createTextNode(c.tx));d.appendChild(r)});
  const row=mkEl('div');row.style.cssText='display:flex;gap:6px;margin-top:6px';const inp=document.createElement('input');inp.type='text';inp.maxLength=80;inp.placeholder='Comentar...';inp.style.cssText='flex:1;min-width:0;font:inherit;font-size:9px;padding:5px;background:#081530;color:#fff;border:2px solid #2a4a8a';const sb=mkEl('button',{className:'b',textContent:'ENVIAR'});sb.style.cssText='padding:5px 8px;font-size:8px;width:auto;flex:none';sb.onclick=()=>{const t=inp.value.trim();if(!t)return;p.cm.push({a:0,an:'Tu',tx:t.slice(0,80)});if(NET.rp.length<10&&Math.random()<.7)NET.rp.push({p:p.id,t:NET.c+8+Math.random()*25});netSave();d.replaceWith(netCard(p))};row.appendChild(inp);row.appendChild(sb);d.appendChild(row);return d}
+/* publicidad cada 4 posts: 0 = EP, 1 = cancion */
+const NAD=[{t:'MAL DE LA CABEZA: EL EP (ADELANTO)',s:'EP',tx:'Nuevo EP: el adelanto ya suena. Subile el volumen y dejate la cabeza en el agua.',u:'https://open.spotify.com/album/2M2EGC7Z2P4DWwTCMiup0z',c:['#2a0f3a','#5a1450','#a3205f','#ff4f7a','#ffd35a']},{t:'Lejos de orbita',s:'CANCION',tx:'Una cancion para flotar lejos de todo. Producida por un pez de la casa.',u:'https://open.spotify.com/track/7D3V6L0R9mlcQ5aHWjCEUD',c:['#06122e','#0d2a63','#1b56a8','#3df5c8','#f4f0dc']}];
+function netAd(k){const a=NAD[k%2],d=mkEl('div');d.style.cssText='border:2px dashed '+a.c[3]+';background:#0c1f46;padding:8px;margin:0 0 12px;text-align:left';
+ const hd=mkEl('div');hd.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:6px';hd.appendChild(mkEl('span',{textContent:'PUBLICIDAD',style:'font-size:8px;color:'+a.c[3]}));hd.appendChild(mkEl('span',{textContent:'Spotify',style:'font-size:7px;color:#9fc3ff;margin-left:auto'}));d.appendChild(hd);
+ const cv=document.createElement('canvas');cv.width=96;cv.height=40;cv.style.cssText='width:100%;image-rendering:pixelated;display:block;border:2px solid #081530';const g=cv.getContext('2d'),C=a.c;
+ for(let i=0;i<5;i++){g.fillStyle=C[i<4?i:3];g.fillRect(0,i*8,96,8)}
+ if(k%2==0){g.fillStyle=C[0];g.fillRect(0,0,96,40);for(let i=0;i<12;i++){g.fillStyle=C[1+i%3];g.fillRect(i*8,0,4,40)}g.fillStyle=C[4];for(let i=0;i<96;i+=2){const y=20+Math.round(Math.sin(i/4)*9);g.fillRect(i,y,2,2)}g.fillStyle=C[0];g.fillRect(36,10,24,20);g.fillStyle=C[3];g.fillRect(38,12,20,16);g.fillStyle=C[0];g.fillRect(43,17,3,3);g.fillRect(50,17,3,3);g.fillRect(44,23,8,2)}
+ else{g.fillStyle=C[0];g.fillRect(0,0,96,40);for(let i=0;i<40;i++){g.fillStyle='#fff';g.globalAlpha=.5;g.fillRect((i*37)%96,(i*23)%40,1,1)}g.globalAlpha=1;g.fillStyle=C[2];g.fillRect(40,12,16,16);g.fillRect(38,14,20,12);g.fillRect(42,10,12,20);g.fillStyle=C[4];g.fillRect(44,15,3,3);for(let i=0;i<28;i++){const an=i/28*Math.PI*2;g.fillStyle=C[3];g.fillRect(Math.round(48+Math.cos(an)*30),Math.round(20+Math.sin(an)*10),1,1)}g.fillStyle=C[4];g.fillRect(76,15,3,3)}
+ d.appendChild(cv);
+ d.appendChild(mkEl('p',{textContent:a.t,style:'font-size:10px;line-height:1.5;margin:8px 0 0;color:'+a.c[4]}));d.appendChild(mkEl('p',{textContent:a.s+' | '+a.tx,style:'font-size:8px;line-height:1.6;margin:4px 0 8px'}));
+ const b=mkEl('button',{className:'b',textContent:'ESCUCHAR EN SPOTIFY',style:'width:100%'});b.onclick=()=>{try{window.open(a.u,'_blank','noopener')}catch(e){}};d.appendChild(b);return d}
 function netOpen(){const w=mkEl('div');w.appendChild(mkEl('h2',{textContent:'MÁS ALLÁ DEL VIDRIO',style:'color:#7fe3ff;margin:0 0 4px'}));w.appendChild(mkEl('p',{textContent:'La red social de los peces. Publican desde las computadoras del ciber.',style:'font-size:8px;line-height:1.6;margin:0 0 10px'}));
  if(!NET.p.length)w.appendChild(mkEl('p',{textContent:'Todavia no hay publicaciones. Cuando los peces usen las PCs, apareceran aca.',style:'font-size:8px;line-height:1.6'}));
- const L=NET.p.slice().reverse();L.slice(0,NETV).forEach(p=>w.appendChild(netCard(p)));
+ const L=NET.p.slice().reverse();L.slice(0,NETV).forEach((p,i)=>{w.appendChild(netCard(p));if((i+1)%4==0)w.appendChild(netAd(((i+1)/4-1)%2))});
  if(L.length>NETV){const m=mkEl('button',{className:'b',textContent:'VER MAS',style:'width:100%;margin-bottom:8px'});m.onclick=()=>{NETV+=20;netOpen()};w.appendChild(m)}
  const cl=mkEl('button',{className:'b',textContent:'CERRAR',style:'width:100%;margin-top:6px'});cl.onclick=mpClose;w.appendChild(cl);w.appendChild(tgLine());mpOpen(w)}
 
@@ -1987,4 +1998,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v60 -->
+<!-- tgpeces-version: v61 -->
