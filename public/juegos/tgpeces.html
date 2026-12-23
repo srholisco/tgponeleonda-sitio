@@ -1152,7 +1152,7 @@ function newToy(k,hid){const g=TG[k][0],o={k,rm:0,x:W*(.2+Math.random()*.5),y:H*
 function toyHide(o,h){if(h){o.sx=o.x;o.sy=o.y;o.hid=true;o.vx=o.vy=0;o.held=false;fish.forEach(f=>{if(f.pl===o)f.pl=null})}else{o.hid=false;o.x=o.sx!=null?o.sx:W*(.2+Math.random()*.5);o.y=o.sy!=null?o.sy:H*.25;o.vx=o.vy=0}if(td&&td.o===o)td=null;boxUpd()}
 /* dialogos */
 function dlg(v0){const o=mkEl('div',{id:'cf'}),bx=mkEl('div',{className:'bx'});o.appendChild(bx);document.body.appendChild(o);const cl=()=>{if(o.raf)cancelAnimationFrame(o.raf);o.raf=0;o.remove()},d={cl};
- d.show=v=>{if(o.raf)cancelAnimationFrame(o.raf);o.raf=0;bx.innerHTML='';if(v.h)bx.appendChild(mkEl('h2',{textContent:v.h}));
+ d.show=v=>{if(o.raf)cancelAnimationFrame(o.raf);o.raf=0;bx.innerHTML='';if(v.h)bx.appendChild(mkEl('h2',{textContent:v.h}));if(v.pic){v.pic.style.cssText='width:96px;image-rendering:pixelated;display:block;margin:6px auto';bx.appendChild(v.pic)}
   if(v.star){const st=mkEl('canvas',{width:140,height:140,style:'width:140px;height:140px;display:block;margin:6px auto;image-rendering:pixelated'}),k=st.getContext('2d'),src=v.img&&v.img.width?v.img:null,t0=performance.now();bx.appendChild(st);
    const star=(a,ro,ri2,col)=>{k.fillStyle=col;k.beginPath();for(let i=0;i<10;i++){const rr=i%2?ri2:ro,an=a+i*Math.PI/5-Math.PI/2;k.lineTo(70+Math.cos(an)*rr,70+Math.sin(an)*rr)}k.closePath();k.fill()};
    const fr=()=>{const a=(performance.now()-t0)/1000*1.6;k.clearRect(0,0,140,140);k.imageSmoothingEnabled=false;star(a,68,30,'#d89b00');star(a,60,27,'#ffd21f');star(a+.3,36,16,'#fff2a0');if(src){const w=Math.min(96,src.width*(src.width<60?3:1)),h=w*src.height/src.width,sc=Math.min(1,62/Math.max(w,h));k.drawImage(src,70-w*sc/2,70-h*sc/2,w*sc,h*sc)}o.raf=requestAnimationFrame(fr)};fr()}
@@ -1513,7 +1513,7 @@ function visGo(p,row,f){
  if(VIS||!f)return;save();const D=row.data,own=visOn();let v={};try{v=JSON.parse(localStorage.getItem('acuario8v')||'{}')||{}}catch(e){}
  const ls={acuario8:JSON.stringify(D.s),acuario8v:JSON.stringify(Object.assign({},D.a||{},{m:vol.m,s:vol.s})),acuario8w:JSON.stringify({t:tgp,own:(D.w&&D.w.own)||[],oh:(D.w&&D.w.oh)||[]}),acuario8o:JSON.stringify(own)};
  if(D.x)ls.acuario8x=JSON.stringify(D.x);
- try{sessionStorage.setItem('tgpv',JSON.stringify({t:Date.now(),who:{id:p.id,username:p.username,avatar:p.avatar||'',bot:!!p.bot},ls,vf:ser(f),oid:f.id,tgp0:tgp,spent:0,sub:0}));location.reload()}catch(e){ann={t:'No se pudo iniciar la visita',l:3}}}
+ try{sessionStorage.setItem('tgpv',JSON.stringify({t:Date.now(),who:{id:p.id,username:p.username,avatar:p.avatar||'',bot:!!p.bot},ls,vf:ser(f),mn:f.mate?f.mate.name:null,oid:f.id,tgp0:tgp,spent:0,sub:0}));location.reload()}catch(e){ann={t:'No se pudo iniciar la visita',l:3}}}
 function visPick(p,row){
  const b=mkEl('div',{style:'font-size:9px'});MN.innerHTML='';MN.appendChild(mkEl('h2',{textContent:'Quien visita a '+p.username+'?'}));
  MN.appendChild(mkEl('p',{textContent:'Elige uno de tus peces. Lo controlas vos: habla, juega, compra sombreros y vuelve con lo que gane.',style:'font-size:8px;line-height:1.7;color:#cfe0ff'}));
@@ -1524,7 +1524,7 @@ function visPick(p,row){
 /* ---- dentro de la visita ---- */
 function visInit(){
  document.body.classList.add('vis');try{WS.paused=true}catch(e){}$('#tt').textContent='VISITANDO A '+VIS.who.username.toUpperCase();
- const o=VIS.vf;VF=mk(o.s,o.n,Object.assign({},o,{i:900000+(o.i|0),m:0,pi:null}));fish.pop();VF.vis=1;VF.rm=room;VF.ri=ri;VF.x=W*.5;VF.y=H*.4;VF.vt=null;
+ const o=VIS.vf;VF=mk(o.s,o.n,Object.assign({},o,{i:900000+(o.i|0),m:0,pi:null}));fish.pop();VF.vis=1;VF.mn=VIS.mn||null;VF.rm=room;VF.ri=ri;VF.x=W*.5;VF.y=H*.4;VF.vt=null;
  const dr=mkEl('button',{className:'b',id:'bdr','aria-label':'Volver a mi acuario',onclick:visDoor},[mkEl('canvas',{width:16,height:16})]),k=dr.firstChild.getContext('2d'),P={w:'#c98a4a',d:'#7a4d24',y:'#ffd35a',k:'#081530'},
  G=['................','...wwwwwwwwww....','...wddddddddw....','...wdwwwwwwdw....','...wdwddddwdw....','...wdwdwwdwdw....','...wdwddddwdw....','...wdwwwwwwdw....','...wddddddddw....','...wdwwwwwwdw....','...wddddddddw..y.','...wddddddddw.yy.','...wddddddddw....','...wwwwwwwwww....','................','................'];
  G.forEach((r,j)=>[...r].forEach((c,i)=>{if(P[c]){k.fillStyle=P[c];k.fillRect(i,j,1,1)}}));$('#w').appendChild(dr);
@@ -1575,7 +1575,7 @@ function visTick(dt){
  if(V.fh>0)V.fh-=dt;if(V.fv>0)V.fv-=dt;
  V.ag+=dt;try{learnTick(V)}catch(e){}
  if(V.rd>0&&V.rm==1){V.rd-=dt;V.fu=Math.min(100,V.fu+dt*1.2);V.sq=Math.max(0,V.sq-dt*.35/1.4);V.rt+=dt;V.ac[V.au]=(V.ac[V.au]||0)+dt;if(V.rd<=0){V.rd=0;V.say={t:pk2(QT[V.au]||['Buen libro']),l:5};visMerge()}}else if(V.rd>0&&V.rm!=1)V.rd=0;
- visAuto(dt);visToys(dt);visTalkTick(dt);
+ visAuto(dt);visToys(dt);visTalkTick(dt);visChalTick(dt);
  let tx=V.x,ty=V.y;if(V.vt){tx=V.vt.x;ty=V.vt.y}
  const dx=tx-V.x,dy=ty-V.y,d=Math.hypot(dx,dy)||1,sp=d<8?0:90*V.spd*(V.fh>0?1.9:1)*(V.fv>0?.45:1);if(!d||d<8)V.vt=null;
  V.vx=dx/d*sp;V.vy=dy/d*sp;if(V.fv>0){V.vx+=Math.sin(T*2.7+V.ph)*dt*70;V.vy+=Math.cos(T*2.1+V.ph)*dt*70}V.x+=V.vx*dt;V.y+=V.vy*dt+Math.sin(T*3+V.ph)*.12;
@@ -1630,9 +1630,63 @@ function visTalkTick(dt){
  const V=VF;if(V.rq&&V.rq.length){V.rq.forEach(r=>r.d-=dt);const r=V.rq.find(z=>z.d<=0);if(r){V.say={t:r.t,l:4.5};V.rq=V.rq.filter(z=>z!==r)}}
  V.dtk=(V.dtk==null?8:V.dtk)-dt;if(V.dtk>0)return;V.dtk=14+Math.random()*10;
  if(V.sl>0||(V.say&&V.say.l>0))return;
+ if(V.mn&&Math.random()<.22){V.say={t:pk2(['Extrano a '+V.mn,'Cuando vuelva le cuento a '+V.mn,V.mn+' tiene que conocer este acuario']),l:4.5};return}
  const c=fish.filter(f=>f.rm==room&&f.ri==ri&&!f.say&&!(f.sl>0)&&!f.gm);if(!c.length)return;
  const o=c.sort((a,b)=>Math.hypot(a.x-V.x,a.y-V.y)-Math.hypot(b.x-V.x,b.y-V.y))[0];
  try{if(Math.random()<.5){V.say={t:cline(V,o),l:4.5};rq.push({f:o,t:cline(o,V),d:2.4})}else{o.say={t:cline(o,V),l:4.5};(V.rq=V.rq||[]).push({t:cline(V,o),d:2.4})}}catch(e){}}
+/* desafios: los peces del acuario ajeno desafian al visitante. Cerca: 4 en linea o ta te ti. Lejos: desde el arcade, cualquier maquina; el pez visitante se teletransporta junto al desafiador y la maquina. Se juegan como siempre (HG, visRes registra en los scores) */
+let VCH=null;
+function visUiBusy(){if(document.getElementById('cf')||OV||HG)return true;return ['#mn','#mp','#mx','#mh','#mr','#tv','#kd','#gv'].some(i=>{const e=$(i);return e&&getComputedStyle(e).display!='none'})}
+function visChFree(f){return f!==VF&&!f.gm&&!(f.sl>0)&&!f.job&&f.trip==null&&!f.cn&&f.dest==null&&!(f.rcv>performance.now())}
+function visChalEnd(){if(VCH&&VCH.f&&VCH.f.gm===VCH.gm)VCH.f.gm=null;VCH=null}
+function visChalTick(dt){
+ const V=VF;for(const f of fish)if(f.gm&&((f.gm.pseudo&&!(VCH&&VCH.gm===f.gm))||(f.gm.hum&&f.gm!==HG)))f.gm=null;
+ if(VCH){visChalStep(dt);return}
+ V.cht=(V.cht==null?30+Math.random()*30:V.cht)-dt;if(V.cht>0)return;
+ if(V.sl>0||V.gz||V.eat||V.mvT>0||visUiBusy()){V.cht=2;return}
+ V.cht=6;
+ const near=fish.filter(f=>visChFree(f)&&f.rm==room&&f.ri==ri&&Math.hypot(f.x-V.x,f.y-V.y)<230);
+ let c=null;
+ if(near.length)c={ph:'come',f:pk2(near),k:pk2(['c4','ttt']),t:9,m:null};
+ else if(U3){const cur=CTX,arc=fish.filter(f=>visChFree(f)&&f.rm==3).sort(()=>Math.random()-.5);
+  for(const f of arc){ctxSet(f.ri);const ms=mach().filter(q=>mOk(q.k)&&!machBusy(q.m));if(ms.length){const q=pk2(ms);c={ph:'ask',f,k:q.k,t:0,m:q.m,rid:f.ri};break}}ctxSet(cur)}
+ if(!c)return;V.cht=60+Math.random()*50;
+ c.gm={k:'chal',p:[c.f],pseudo:1};c.f.gm=c.gm;c.f.gs={x:c.f.x,y:c.f.y};VCH=c;
+ if(c.ph=='ask')visChalAsk()}
+function visChalStep(dt){
+ const c=VCH,f=c.f,V=VF;
+ if(!fish.includes(f)||f.sl>0||f.gm!==c.gm){visChalEnd();return}
+ if(c.ph=='come'){
+  if(V.ri!=f.ri||V.rm!=f.rm||V.sl>0||V.eat){visChalEnd();return}
+  c.t-=dt;f.gs={x:V.x+(f.x<V.x?-1:1)*46,y:V.y};
+  if(Math.hypot(f.x-V.x,f.y-V.y)<90||c.t<=0){if(Math.hypot(f.x-V.x,f.y-V.y)>240||visUiBusy()){visChalEnd();return}f.gs={x:f.x,y:f.y};visChalAsk()}
+  return}
+ if(c.ph=='land'){V.vt=null;V.mvT=Math.max(V.mvT,1);c.t-=dt;if(c.t<=0)visChalOpen();return}
+}
+function visChalAsk(){
+ const c=VCH,f=c.f,V=VF,arc=c.m!=null;c.ph='dlg';V.vt=null;f.say={t:pk2(['Eh, '+V.name+'! Jugamos?','Te animas a jugar, '+V.name+'?','Vamos '+V.name+', te desafio!']),l:4};
+ const L=[f.name+' te desafia a '+GNM[c.k]+'!'];
+ if(arc)L.push('Es en el arcade: '+V.name+' se teletransporta junto a '+f.name+' y la maquina.');
+ L.push(VIS.who.bot?'(practica con el bot, no suma al ranking online)':'Cuenta para tus partidas y el ranking online.');
+ dlg({h:'DESAFIO!',pic:phC(f,96,42),lines:L,btns:[{t:'RECHAZAR',fn:d=>{d.cl();f.say={t:pk2(['Otra vez sera!','Bueno, despues jugamos','Que lastima...']),l:3};V.cht=70+Math.random()*60;visChalEnd()}},{t:'ACEPTAR',fn:d=>{d.cl();visChalYes()}}]})}
+function visChalYes(){
+ const c=VCH,f=c.f,V=VF;if(!c||!fish.includes(f)){visChalEnd();return}
+ if(c.m==null){visChalOpen();return}
+ const cur=CTX;ctxSet(c.rid);const q=mach().find(z=>z.m===c.m),bz=!q||machBusy(c.m);ctxSet(cur);
+ if(bz){visChalEnd();visNote('Esa maquina se ocupo. Quizas otra vez.');return}
+ const mx=q.x,my=q.row?H*.88:H*.44;
+ f.gs={x:mx-34,y:my};f.x=f.tx=f.gs.x;f.y=f.ty=f.gs.y;f.dest=null;
+ if(V.eat)visEatEnd(visRef(V.eat));V.pl=null;V.rd=0;V.gate=null;V.gz=null;V.bed=null;V.vt=null;
+ if(V.ri==c.rid){V.x=mx+34;V.y=my}else{V.arr=[mx+34,my];ri=c.rid;room=3;ctxSet(ri)}
+ lbt=performance.now();sfx('party');ann={t:'Teletransporte al arcade!',l:3};f.say={t:pk2(['Aca te espero!','Llegaste! A jugar']),l:3};
+ c.ph='land';c.t=1.6}
+function visChalOpen(){
+ const c=VCH,f=c.f;let g;const k=c.k;
+ if(c.m!=null){const cur=CTX;ctxSet(c.rid);const bz=machBusy(c.m);ctxSet(cur);if(bz){visChalEnd();visNote('Esa maquina se ocupo. Quizas otra vez.');return}}
+ g=k=='hk'?hkNew(null,f,1,3):k=='bn'?bnNew(null,f,1,3):k=='pg'?pgNew(null,f,1,3):k=='an'?anNew(null,f,1,3):k=='pr'?prNew(null,f,1,3,1):{k,p:[null,f],bd:E(k),turn:1,t:0,w:0,ph:'play',sy:5,e:0,msg:['','Listo para jugar!'],hum:1};
+ if(c.m!=null)g.mi=c.m;
+ if(!f.gs)f.gs={x:f.x,y:f.y};
+ VCH=null;HG=g;f.gm=g;spec(g)}
 /* pase con juguete: si el visitante choca un juguete y en menos de 1 s se toca un pez del anfitrion, le hace un pase; el pez lo recibe y devuelve otro */
 let VTB=null;
 function visPass(g){const V=VF,t=VTB;if(!V||cm||!t||performance.now()-t.t>1000)return false;const o=t.o;
@@ -1754,7 +1808,7 @@ function visCardFix(f){
  $('#kn').readOnly=true;$('#ks').disabled=true;hid('#he');hid('#kv');
  let kj=$('#khj');if(!kj){kj=mkEl('button',{className:'b',id:'khj',style:'width:100%;margin-top:6px;display:none',onclick:()=>{if(cf&&cf!==VF)visKid(cf)}});$('#kv').parentNode.insertBefore(kj,$('#kv'))}
  kj.textContent='TENER UN HIJITO CON '+VF.name.toUpperCase();kj.style.display=(!me&&!f.mate&&!(VIS.kids||[]).length&&!VIS.kidDone)?'block':'none';
- if(me){['#kl','#kr','#kg','#kt3'].forEach(hid);$('#ks').closest('.g').style.display='none';$('#kf').textContent='Recien llegado a este acuario'}
+ if(me){['#kl','#kr','#kg','#kt3'].forEach(hid);if(f.mn){const sl=$('#ks'),o=mkEl('option',{value:-1,textContent:f.mn+' (en su acuario)'});sl.appendChild(o);sl.value=-1;$('#kt').textContent=pk2(['Extrano a '+f.mn,'Pienso en '+f.mn+', mi pareja','Me gustaria que '+f.mn+' viera este lugar'])}else $('#ks').closest('.g').style.display='none';$('#kf').textContent='Recien llegado a este acuario'}
  else hid('#kh2')}
 /* hijo entre acuarios: vive en el acuario del visitante (no hace falta escribir en el del amigo) */
 function visKid(h){
@@ -1932,4 +1986,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v58 -->
+<!-- tgpeces-version: v59 -->
