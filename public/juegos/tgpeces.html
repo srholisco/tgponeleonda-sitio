@@ -1646,10 +1646,11 @@ function visChalTick(dt){
  if(V.sl>0||V.gz||V.eat||V.mvT>0||visUiBusy()){V.cht=2;return}
  V.cht=6;
  const near=fish.filter(f=>visChFree(f)&&f.rm==room&&f.ri==ri&&Math.hypot(f.x-V.x,f.y-V.y)<230);
- let c=null;
- if(near.length)c={ph:'come',f:pk2(near),k:pk2(['c4','ttt']),t:9,m:null};
- else if(U3){const cur=CTX,arc=fish.filter(f=>visChFree(f)&&f.rm==3).sort(()=>Math.random()-.5);
-  for(const f of arc){ctxSet(f.ri);const ms=mach().filter(q=>mOk(q.k)&&!machBusy(q.m));if(ms.length){const q=pk2(ms);c={ph:'ask',f,k:q.k,t:0,m:q.m,rid:f.ri};break}}ctxSet(cur)}
+ let c=null,ca=null;
+ if(U3){const cur=CTX,arc=fish.filter(f=>visChFree(f)&&f.rm==3).sort(()=>Math.random()-.5);
+  for(const f of arc){ctxSet(f.ri);const ms=mach().filter(q=>mOk(q.k)&&!machBusy(q.m));if(ms.length){const q=pk2(ms);ca={ph:'ask',f,k:q.k,t:0,m:q.m,rid:f.ri};break}}ctxSet(cur)}
+ const cn=near.length?{ph:'come',f:pk2(near),k:pk2(['c4','ttt']),t:9,m:null}:null;
+ c=cn&&ca?(Math.random()<.5?cn:ca):(cn||ca);
  if(!c)return;V.cht=60+Math.random()*50;
  c.gm={k:'chal',p:[c.f],pseudo:1};c.f.gm=c.gm;c.f.gs={x:c.f.x,y:c.f.y};VCH=c;
  if(c.ph=='ask')visChalAsk()}
@@ -1986,4 +1987,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v59 -->
+<!-- tgpeces-version: v60 -->
