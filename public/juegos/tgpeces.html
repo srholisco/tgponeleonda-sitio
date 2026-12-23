@@ -1093,12 +1093,12 @@ function netAdArt(k){const cv=document.createElement('canvas');cv.width=96;cv.he
   for(let x=0;x<96;x++){const y=68+Math.round(Math.pow((x-48)/48,2)*10);Q('#2d6fb3',x,y,1,1);Q('#0b1830',x,y+1,1,96-y)}
   for(let i=0;i<110;i++){const x=R()*96,y0=68+Math.round(Math.pow((x-48)/48,2)*10),y=y0+3+R()*(24-Math.abs(x-48)/6);Q(R()<.6?'#ffcf5a':'#ff9a3d',x,y,1,1)}
   const tl=(y,w)=>{for(let x=4;x<4+w;x+=3)Q('#e8e8f0',x,y,2,1)};tl(6,26);tl(10,36);Q('#5a6275',4,14,16,1)}
- cv.style.cssText='width:96px;height:96px;flex:none;image-rendering:pixelated;border:2px solid #081530';cv.setAttribute('aria-label',NAD[k%2].t);return cv}
+ cv.style.cssText='width:100%;height:auto;image-rendering:pixelated;display:block;border:2px solid #081530';cv.setAttribute('aria-label',NAD[k%2].t);return cv}
 function netAd(k){const a=NAD[k%2],d=mkEl('div');d.style.cssText='border:2px dashed '+a.c[3]+';background:#0c1f46;padding:8px;margin:0 0 12px;text-align:left';
  const hd=mkEl('div');hd.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:6px';hd.appendChild(mkEl('span',{textContent:'PUBLICIDAD',style:'font-size:8px;color:'+a.c[3]}));hd.appendChild(mkEl('span',{textContent:'Spotify',style:'font-size:7px;color:#9fc3ff;margin-left:auto'}));d.appendChild(hd);
- const row=mkEl('div');row.style.cssText='display:flex;gap:10px;align-items:flex-start';row.appendChild(netAdArt(k%2));const bd=mkEl('div');bd.style.cssText='flex:1;min-width:0';row.appendChild(bd);d.appendChild(row);
+ d.appendChild(netAdArt(k%2));const bd=d;
  bd.appendChild(mkEl('p',{textContent:a.t,style:'font-size:10px;line-height:1.5;margin:8px 0 0;color:'+a.c[4]}));bd.appendChild(mkEl('p',{textContent:a.s+' | '+a.tx,style:'font-size:8px;line-height:1.6;margin:4px 0 8px'}));
- const b=mkEl('button',{className:'b',textContent:'ESCUCHAR EN SPOTIFY',style:'width:100%;margin-top:2px'});b.onclick=()=>{try{window.open(a.u,'_blank','noopener')}catch(e){}};bd.appendChild(b);return d}
+ const b=mkEl('button',{className:'b',textContent:'ESCUCHAR EN SPOTIFY',style:'width:100%'});b.onclick=()=>{try{window.open(a.u,'_blank','noopener')}catch(e){}};bd.appendChild(b);return d}
 function netOpen(){const w=mkEl('div');w.appendChild(mkEl('h2',{textContent:'MÁS ALLÁ DEL VIDRIO',style:'color:#7fe3ff;margin:0 0 4px'}));w.appendChild(mkEl('p',{textContent:'La red social de los peces. Publican desde las computadoras del ciber.',style:'font-size:8px;line-height:1.6;margin:0 0 10px'}));
  if(!NET.p.length)w.appendChild(mkEl('p',{textContent:'Todavia no hay publicaciones. Cuando los peces usen las PCs, apareceran aca.',style:'font-size:8px;line-height:1.6'}));
  const L=NET.p.slice().reverse();L.slice(0,NETV).forEach((p,i)=>{w.appendChild(netCard(p));if((i+1)%4==0)w.appendChild(netAd(((i+1)/4-1)%2))});
@@ -2016,4 +2016,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v64 -->
+<!-- tgpeces-version: v65 -->
