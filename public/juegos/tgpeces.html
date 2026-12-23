@@ -79,7 +79,7 @@ body{display:flex;flex-direction:column}
 <div class="g"><span>Fondo</span><div id="bg"></div></div>
 <div class="g"><span>Decoración</span><div id="dc"></div></div>
 <div class="g"><span>Peces</span><button class="b" id="ex">DESCARGAR</button><button class="b" id="ld">CARGAR</button><input type="file" id="fi" accept=".txt,.json,text/plain" class="cx"></div>
-<div class="g"><span>Partida completa</span><button class="b" id="ea">GUARDAR PARTIDA</button><button class="b" id="la">CARGAR PARTIDA</button><button class="b" id="pgb">PARTIDAS GUARDADAS</button><input type="file" id="fa" accept=".txt,.json,text/plain" class="cx"></div>
+<div class="g"><span>Partida completa</span><button class="b" id="ea">GUARDAR PARTIDA</button><button class="b" id="la">CARGAR PARTIDA</button><button class="b" id="cgb">PARTIDAS GUARDADAS</button><button class="b" id="cgs">ACTUALIZAR PARTIDA DE LA CUENTA</button><input type="file" id="fa" accept=".txt,.json,text/plain" class="cx"></div>
 <div class="g"><span>Amigos</span><button class="b" id="pubb">COPIA PARA AMIGOS</button><p id="pubn"></p></div>
 <div class="g"><span>Colores de interfaz</span><div id="th"></div><button class="b" id="thr">RESTABLECER</button></div>
 <div class="r"><button class="b" id="cs">CERRAR</button></div>
@@ -443,7 +443,7 @@ function qt(f){const k=Object.keys(f.ac).filter(a=>QT[a]&&f.ac[a]>3),a=k.length?
 function pickToy(f){const L=toys.filter(o=>!o.hid&&(o.rm||0)==f.rm&&(o.ri||1)==f.ri),w=L.map(o=>Math.pow((f.tc[o.k]||0)+.4,1.5)/(1+2*fish.filter(z=>z.pl===o&&z.plt>0).length));let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<L.length;i++){r-=w[i];if(r<=0)return L[i]}return L[0]}
 function pickAu(f){const k=Object.keys(QT),w=k.map(a=>(f.ac[a]||0)+.6);let r=Math.random()*w.reduce((p,q)=>p+q,0);for(let i=0;i<k.length;i++){r-=w[i];if(r<=0)return k[i]}return k[0]}
 function goTrip(f,r){const t=hopF(f,r);if(t==null)return;f.trip=t;f.pl=null;const m=f.mate;if(m&&m.rm==f.rm&&m.ri==f.ri&&m.trip==null&&!m.gm&&!(m.sl>0)&&Math.random()<.8){m.trip=hopF(m,r);m.pl=null}}
-function pass(dt){for(const o of toys){if(o.hid||o.held||(o.ri||1)!==CTX)continue;o.fl=(o.fl||0)-dt;const act=fish.filter(f=>f.pl===o&&f.plt>0&&f.rm==(o.rm||0));
+function pass(dt){for(const o of toys){if(o.hid||o.held||(o.ri||1)!==CTX)continue;o.fl=(o.fl||0)-dt;if(o.rv&&(o.rv.t-=dt)<=0)o.rv=null;if(o.rv){const g=fish.find(z=>z.id==o.rv.f);if(!g||g.sl>0||g.gm)o.rv=null;else{g.pl=o;g.plt=Math.max(g.plt,2);g.rcv=performance.now()+400;g.trip=null;g.dest=null;if(Math.hypot(g.x-o.x,g.y-o.y)<g.w/2+o.w/2+24)try{visRecv(o,g)}catch(e){}}}const act=fish.filter(f=>f.pl===o&&f.plt>0&&f.rm==(o.rm||0));
  for(const p of toys)if(p!==o&&!p.hid&&Math.abs(p.x-o.x)<100&&act.length&&fish.some(f=>f.pl===p&&f.plt>0))o.vx+=Math.sign(o.x-p.x||1)*dt*40;
  if(o.y<50&&!act.length){const c=fish.filter(f=>f.rm==(o.rm||0)&&!(f.sl>0)&&!f.gm).sort((a,b)=>Math.hypot(a.x-o.x,a.y-o.y)-Math.hypot(b.x-o.x,b.y-o.y))[0];if(c){c.pl=o;c.plt=6}}
  if(act.length<2){o.pt=2;continue}o.pt-=dt;if(o.pt>0)continue;
@@ -815,7 +815,7 @@ function RI(id){return RM.find(r=>r.id==id)}
 function nbr(id,d){const a=RI(id);if(!a||a.gx==null)return null;const v=DX[d];return RM.find(r=>r.gx===a.gx+v[0]&&r.gy===a.gy+v[1])||null}
 function syncU(){const h=t=>RM.some(r=>r.t==t&&r.gx!=null);U1=h(-1);U2=h(2);U3=h(3);U4=h(4);U7=h(5);U8=h(6);U9=h(7);U10=h(8)}
 function rtI(f,d,pref){const s=RI(f.ri);if(!s||s.gx==null)return null;const pt=pref!=null&&RI(pref)&&RI(pref).t===d?pref:null,okF=a=>pt!=null?a.id===pt:d===-1?cfOk(a.id):true,q=[[s.id,null]],seen=new Set([s.id]);while(q.length){const[id,first]=q.shift(),a=RI(id);if(id!=s.id&&a.t===d&&okF(a))return first;for(const k of 'LRUD'){const n=nbr(id,k);if(n&&!seen.has(n.id)){seen.add(n.id);q.push([n.id,first||n.id])}}}return null}
-function hopF(f,d,pref){const n=rtI(f,d,pref);if(n==null){f.ti=null;return null}f.ti=n;return RI(n).t}
+function hopF(f,d,pref){if(f.rcv>performance.now()){f.ti=null;return null}const n=rtI(f,d,pref);if(n==null){f.ti=null;return null}f.ti=n;return RI(n).t}
 function dorI(f){const a=RI(f.ri),b=f.ti!=null?RI(f.ti):null;if(!a||!b||a.gx==null||b.gx==null)return null;const dx=b.gx-a.gx,dy=b.gy-a.gy;if(dx==-1&&!dy)return 'L';if(dx==1&&!dy)return 'R';if(dy==-1&&!dx)return 'U';if(dy==1&&!dx)return 'D';return null}
 
 /* bordes de habitacion con compuertas */
@@ -1528,7 +1528,7 @@ function visInit(){
  const dr=mkEl('button',{className:'b',id:'bdr','aria-label':'Volver a mi acuario',onclick:visDoor},[mkEl('canvas',{width:16,height:16})]),k=dr.firstChild.getContext('2d'),P={w:'#c98a4a',d:'#7a4d24',y:'#ffd35a',k:'#081530'},
  G=['................','...wwwwwwwwww....','...wddddddddw....','...wdwwwwwwdw....','...wdwddddwdw....','...wdwdwwdwdw....','...wdwddddwdw....','...wdwwwwwwdw....','...wddddddddw....','...wdwwwwwwdw....','...wddddddddw..y.','...wddddddddw.yy.','...wddddddddw....','...wwwwwwwwww....','................','................'];
  G.forEach((r,j)=>[...r].forEach((c,i)=>{if(P[c]){k.fillStyle=P[c];k.fillRect(i,j,1,1)}}));$('#w').appendChild(dr);
- ['#gn','#mcf','#bg','#dc'].forEach(i=>{const g=$(i).closest('.g');if(g)g.style.display='none'});$('#pgb').style.display='none';
+ ['#gn','#mcf','#bg','#dc'].forEach(i=>{const g=$(i).closest('.g');if(g)g.style.display='none'});$('#cgb').style.display='none';$('#cgs').style.display='none';
  const b=$('#bm');b.textContent='ACCIONES';b.style.opacity=1;b.style.filter='none';b.onclick=visMenu;
 }
 /* tgpesos propios que se pueden gastar en la visita (lo que se gane en el acuario ajeno no cuenta) */
@@ -1622,7 +1622,7 @@ function visToys(dt){
  for(const o of toys){if(o.hid||o.fl>0||(o.rm||0)!=room||(o.ri||1)!=ri)continue;
   if(Math.abs(o.x-V.x)<V.w/2+o.w/2&&Math.abs(o.y-V.y)<V.h/2+o.h/2){
    o.vx+=Math.sign(o.x-V.x||1)*dt*260+V.vx*dt*3;o.vy+=o.y<60?dt*200:-dt*90;if(o.y<60)o.vx+=Math.sign(W/2-o.x)*dt*90;o.vx=Math.max(-230,Math.min(230,o.vx));
-   if(V.sl>0)continue;V.fu=Math.min(100,V.fu+dt*6);V.sq=Math.max(0,V.sq-dt*.7/1.4);V.tc[o.k]=(V.tc[o.k]||0)+dt;
+   if(V.sl>0)continue;VTB={o,t:performance.now()};V.fu=Math.min(100,V.fu+dt*6);V.sq=Math.max(0,V.sq-dt*.7/1.4);V.tc[o.k]=(V.tc[o.k]||0)+dt;
    if(o.k=='harina'&&V.fh<=0){V.fh=10;V.say={t:'Estoy enharinado!',l:3}}if((o.k=='vodka'||o.k=='whisky')&&V.fv<=0){V.fv=10;V.say={t:'Hip! Todo gira...',l:3}}
    V.toyT=(V.toyT||0)+dt;if(V.toyT>2.5){V.toyT=0;sfx('touch')}}}}
 /* charla con los peces del acuario (ellos tambien le hablan) */
@@ -1633,11 +1633,26 @@ function visTalkTick(dt){
  const c=fish.filter(f=>f.rm==room&&f.ri==ri&&!f.say&&!(f.sl>0)&&!f.gm);if(!c.length)return;
  const o=c.sort((a,b)=>Math.hypot(a.x-V.x,a.y-V.y)-Math.hypot(b.x-V.x,b.y-V.y))[0];
  try{if(Math.random()<.5){V.say={t:cline(V,o),l:4.5};rq.push({f:o,t:cline(o,V),d:2.4})}else{o.say={t:cline(o,V),l:4.5};(V.rq=V.rq||[]).push({t:cline(V,o),d:2.4})}}catch(e){}}
+/* pase con juguete: si el visitante choca un juguete y en menos de 1 s se toca un pez del anfitrion, le hace un pase; el pez lo recibe y devuelve otro */
+let VTB=null;
+function visPass(g){const V=VF,t=VTB;if(!V||cm||!t||performance.now()-t.t>1000)return false;const o=t.o;
+ if(o.hid||o.held||(o.rm||0)!=room||(o.ri||1)!=ri||V.ri!=ri||V.sl>0||V.gm||V.eat||g.sl>0||g.gm||g.job||g.trip!=null||g.rm!=room||g.ri!=ri)return false;
+ VTB=null;const dx=g.x-o.x,dir=Math.sign(dx)||1,dist=Math.max(50,Math.min(300,Math.abs(dx)));
+ o.vx=dir*dist*.85;o.vy=-(25+dist*.12);o.fl=1+dist/150;o.rv={f:g.id,t:6};
+ g.pl=o;g.plt=10;g.rcv=performance.now()+400;V.pl=o;V.plt=10;V.vt=null;V.mvT=0;
+ V.say={t:pk2(['Pase para '+g.name+'!','Toma, '+g.name+'!','Ahi va, '+g.name+'!']),l:1.6};return true}
+function visRecv(o,f){const r=o.rv;o.rv=null;const V=VF;if(!r||!V||f===V||room!=f.rm||V.ri!=f.ri)return;
+ const dx=V.x-o.x,dir=Math.sign(dx)||1,dist=Math.max(50,Math.min(300,Math.abs(dx)));
+ o.vx=dir*dist*.85;o.vy=-(25+dist*.12);o.fl=1+dist/150;
+ f.say={t:pk2(['Buen pase, '+V.name+'!','Ahi va, '+V.name+'!','Te la devuelvo, '+V.name+'!']),l:1.6};
+ f.fu=Math.min(100,f.fu+8);V.fu=Math.min(100,V.fu+8);AF[ak(f,V)]=af(f,V)+6;f.pl=o;f.plt=10;V.pl=o;V.plt=10;
+ hearts.push({x:(f.x+V.x)/2,y:f.y-f.h/2,t:1,r:f.rm,ri:f.ri});sfx('touch')}
 /* toque en el agua: el visitante nada hacia ahi (si se toco un pez, sigue el comportamiento de siempre) */
 function visTap(p){
  if(!VF||VF.ri!=ri)return false;
  if(Math.abs(p.x-VF.x)<VF.w/2+6&&Math.abs(p.y-VF.y)<VF.h/2+6){card(VF);sfx('touch');return true}
- if(fish.some(f=>f.rm==room&&f.ri==ri&&Math.abs(p.x-f.x)<f.w/2+6&&Math.abs(p.y-f.y)<f.h/2+6))return false;
+ const pgs=fish.filter(f=>f!==VF&&f.rm==room&&f.ri==ri&&Math.abs(p.x-f.x)<f.w/2+6&&Math.abs(p.y-f.y)<f.h/2+6);if(pgs.some(g=>visPass(g))){sfx('touch');return true}
+ if(pgs.length)return false;
  if(VF.eat)visEatEnd(visRef(VF.eat));
  VF.vt={x:p.x,y:p.y};VF.mvT=5;VF.gz=null;VF.bed=null;VF.pl=null;VF.rd=0;VF.gate=null;return true}
 /* menu de acciones del visitante, segun la sala */
@@ -1673,12 +1688,13 @@ function visGift(){
  if(VIS.who.bot){visNote('TGPBOT es un bot de prueba: no recibe regalos.');return}
  const T=TGs();if(!T){visNote('Para regalar hace falta tener la sesion iniciada en tgponeleonda.neocities.org.');return}
  MN.innerHTML='';MN.style.display='block';MN.scrollTop=0;
- const inp=mkEl('input',{type:'number',min:1,step:1,placeholder:'Cantidad',id:'gfq',style:'width:100%;box-sizing:border-box;margin:10px 0;padding:10px;font-size:14px'});
- MN.append(mkEl('h2',{textContent:'Regalar TGPESOS'}),mkEl('p',{textContent:'Cuantos TGPESOS le regalas a '+VIS.who.username+'? Tenes '+visFund()+'.',style:'font-size:8px;line-height:1.7;color:#cfe0ff'}),inp,
+ const inp=mkEl('input',{type:'number',min:1,step:1,placeholder:'Cantidad',id:'gfq',style:'width:100%;box-sizing:border-box;margin:10px 0;padding:10px;font-size:14px'}),msg=mkEl('textarea',{id:'gfm',maxLength:200,rows:3,placeholder:'Mensaje para '+VIS.who.username+' (opcional)',style:'width:100%;box-sizing:border-box;margin:0 0 10px;padding:10px;font-size:14px;resize:none'});
+ MN.append(mkEl('h2',{textContent:'Regalar TGPESOS'}),mkEl('p',{textContent:'Cuantos TGPESOS le regalas a '+VIS.who.username+'? Tenes '+visFund()+'.',style:'font-size:8px;line-height:1.7;color:#cfe0ff'}),inp,msg,
   mkEl('button',{className:'b',textContent:'ACEPTAR',style:'width:100%;margin:6px 0',onclick:()=>{
    const n=Math.floor(Number(inp.value));if(!(n>=1)){ann={t:'Escribi una cantidad',l:3};return}if(n>visFund()){ann={t:'No te alcanzan los TGPESOS (tenes '+visFund()+')',l:3};return}if(n>1000000){ann={t:'Maximo 1000000',l:3};return}
+   const txt=String(msg.value||'').replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,200);
    if(!visPay(n))return;
-   Promise.resolve(T.sb.rpc('send_aquarium_gift',{p_to:VIS.who.id,p_amount:n})).then(r=>{if(r&&r.error)throw r.error;MN.style.display='none';sfx('party');dlg({h:'Felicidades!',star:1,img:coinC(16),lines:['Le regalaste '+n+' TGPESOS a '+VIS.who.username+'!','Lo va a ver cuando abra el juego.'],btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})})
+   Promise.resolve(T.sb.rpc('send_aquarium_gift',{p_to:VIS.who.id,p_amount:n,p_msg:txt||null})).then(r=>{if(r&&r.error)throw r.error;MN.style.display='none';sfx('party');dlg({h:'Felicidades!',star:1,img:coinC(16),lines:['Le regalaste '+n+' TGPESOS a '+VIS.who.username+'!'].concat(txt?['Tu mensaje: "'+txt+'"']:[],['Lo va a ver cuando abra el juego.']),btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})})
    .catch(e=>{VIS.spent=Math.max(0,(VIS.spent|0)-n);addT(n);visMerge();visNote('No se pudo enviar el regalo'+(e&&e.message?' ('+e.message+')':'')+'. No se gasto nada.')})}}),
   mkEl('button',{className:'b',textContent:'VOLVER',style:'width:100%;margin:6px 0',onclick:()=>visMenu()}))}
 function YN(){return VIS&&VF?VF.name:'Tu'}
@@ -1760,11 +1776,11 @@ function kidsPull(){
   if(!r||r.error||!r.data||!r.data.length)return;const done=[],gifts=[];
   r.data.forEach(k=>{try{const o=k.data;if(!o||typeof o!='object')return;
    if(Array.isArray(o.games)){let n=0;o.games.slice(0,50).forEach(q=>{const a=VST[q&&q[1]],f=a&&fish.concat(cof).find(z=>z.id==q[0]);if(f){f[a[0]]++;if(q[2]==1)f[a[1]]++;f.fu=Math.min(100,f.fu+25);if(f.kn)f.kn[q[1]]=1;n++}});done.push(k.id);if(n){ann={t:'Tus peces jugaron '+n+' partida'+(n>1?'s':'')+' con '+String(o.de||'un visitante').slice(0,20),l:6};logm('Sistema','Un visitante jugo '+n+' partidas con tus peces')}return}
-   if(o.gift!=null){const n=Math.floor(Number(o.gift));if(n>=1&&n<=1000000){addT(n);gifts.push([String(o.de||'un amigo').slice(0,20),n]);sfx('party')}done.push(k.id);return}
+   if(o.gift!=null){const n=Math.floor(Number(o.gift));if(n>=1&&n<=1000000){addT(n);gifts.push([String(o.de||'un amigo').slice(0,20),n,String(o.msg==null?'':o.msg).replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,200)]);sfx('party')}done.push(k.id);return}
    if(!o.s||typeof o.s!='object')return;
    const c=mk(o.s,String(o.n||'Bebe').slice(0,12),Object.assign({},o,{i:0,m:0,pi:null}));c.x=W*.5;c.y=H*.3;done.push(k.id);ann={t:'Llego un hijito de una visita: '+c.name+'!',l:6};logm('Sistema','Un amigo dejo un hijito en tu acuario: '+c.name);sfx('party')}catch(e){}});
   if(done.length){save();Promise.resolve(T.sb.from('aquarium_kids').delete().in('id',done)).catch(()=>{})}
-  if(gifts.length)dlg({h:'Felicidades!',star:1,img:coinC(16),lines:gifts.map(g=>g[0]+' te regalo '+g[1]+' TGPESOS!'),btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})}).catch(()=>{})}
+  if(gifts.length)dlg({h:'Felicidades!',star:1,img:coinC(16),lines:gifts.reduce((a,g)=>a.concat([g[0]+' te regalo '+g[1]+' TGPESOS!'],g[2]?['Mensaje de '+g[0]+':','"'+g[2]+'"']:[]),[]),btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})}).catch(()=>{})}
 
 /* ===== v54: partida en la cuenta (varios dispositivos) ===== */
 /* Cada dispositivo sube su partida a la tabla saves (game 'tgpeces:<id>' = resumen, 'tgpeces-d:<id>' = partida). Al abrir con sesion se
@@ -1854,6 +1870,15 @@ function clDel(c,all){
   let ok=false;try{ok=!!T;for(const d of all||[]){for(const g of ['tgpeces:'+d,'tgpeces-d:'+d]){const r=await T.sb.from('saves').delete().eq('user_id',T.user.id).eq('game',g);if(r&&r.error)ok=false}}
    if(ok&&CL.main&&CL.main==m.lin){const r=await T.sb.from('saves').delete().eq('user_id',T.user.id).eq('game','tgpeces-m');if(r&&r.error)ok=false;else CL.main=''}}catch(e){ok=false}
   dlg({h:ok?'Listo':'No se pudo',lines:[ok?'La partida se elimino de tu cuenta.':'No se pudo eliminar. Proba de nuevo mas tarde.'],btns:[{t:'ACEPTAR',fn:z=>{z.cl();clBrowse()}}]})}}]})}
+async function clSyncNow(){
+ const T=TGs();let h='No se pudo',l;
+ if(!T)l=['Inicia sesion en tgponeleonda.neocities.org para actualizar la partida de tu cuenta.'];
+ else if(!clReal())l=['No hay una partida en este dispositivo para subir.'];
+ else if(!CLR)l=['Todavia se esta comprobando tu cuenta. Espera unos segundos y proba de nuevo.'];
+ else{let ok=false;try{ok=!!await clUp(true)}catch(e){}
+  if(ok){const d=new Date(),p=n=>String(n).padStart(2,'0');h='Cuenta actualizada';l=['La partida de este dispositivo ('+FAL().length+' peces, '+Math.round(tgp)+' TGPESOS) ya esta en tu cuenta con todos los ultimos progresos.','Hora: '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())]}
+  else l=['No se pudo subir la partida a la cuenta. Proba de nuevo en unos segundos.']}
+ dlg({h,lines:l,btns:[{t:'ACEPTAR',fn:z=>{z.cl();if(MN.style.display=='block'&&/partidas guardadas/i.test(MN.innerText))clBrowse()}}]})}
 async function clAddCur(){
  const T=TGs();let ok=false;try{ok=!!(T&&CLR&&await clUp(true))}catch(e){}
  dlg({h:ok?'Listo':'No se pudo',lines:[ok?'La partida se agrego a tu cuenta y se mantiene sincronizada.':'No se pudo guardar en la cuenta. Proba de nuevo mas tarde.'],btns:[{t:'ACEPTAR',fn:z=>{z.cl();clBrowse()}}]})}
@@ -1881,6 +1906,8 @@ async function clBrowse(){
  if(MN.style.display!='block')return;
  const ML=MAIN&&MAIN.lin,isM=c=>!!ML&&c.sum.lin==ML,mt=c=>isM(c)?'  - PRINCIPAL':'',inAcc=l=>!!l&&rows.some(x=>x.sum.lin==l);
  if(T&&ML)box.appendChild(mkEl('p',{textContent:'Al abrir el juego con tu cuenta se abre la partida PRINCIPAL, que es la que ven tus amigos.',style:'font-size:8px;color:var(--gold)'}));
+
+ if(T&&!bad&&clReal())box.appendChild(mkEl('button',{className:'b',textContent:'ACTUALIZAR PARTIDA DE LA CUENTA',style:'width:100%;margin:8px 0',onclick:()=>clSyncNow()}));
  sec('EN ESTE DISPOSITIVO');
  if(clReal()){const c={src:'l',dev:clDev(),sum:clSum()};if(T&&!bad){if(!inAcc(c.sum.lin))c.add='AGREGAR A LA CUENTA',c.addFn=clAddCur;if(!isM(c))c.use=1,c.useFn=clUseCur}card(c,'EN USO'+mt(c))}
  else box.appendChild(mkEl('p',{textContent:'No hay una partida guardada todavia.',style:'font-size:8px'}));
@@ -1894,7 +1921,7 @@ async function clBrowse(){
  const tp=Math.max(...L.map(c=>c.sum.prog||0)),cur=clReal()?clLin():'';
  L.forEach(c=>{const here=c.sum.lin==cur;c.btn=here?null:'CARGAR ESTA';c.all=rows.filter(x=>x.sum.lin==c.sum.lin).map(x=>x.dev);c.nodel=here;if(!isM(c)){c.use=1;if(here)c.useFn=clUseCur}
   card(c,(here?'ESTA MISMA PARTIDA (ultima subida)':'OTRO DISPOSITIVO')+mt(c),(c.sum.prog||0)==tp&&L.length>1)})}
-$('#pgb').onclick=()=>{clBrowse()};
+$('#cgb').onclick=()=>{clBrowse()};$('#cgs').onclick=()=>{clSyncNow()};
 setInterval(()=>{try{clUp()}catch(e){}},60000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{clUp()}catch(e){}}});
 setTimeout(()=>{try{const m=clGet('tgpeces.msg');if(m){clSet('tgpeces.msg',null);ann={t:m,l:7}}}catch(e){}},2500);
@@ -1905,4 +1932,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v57 -->
+<!-- tgpeces-version: v58 -->
