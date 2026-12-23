@@ -1432,7 +1432,7 @@ KTG.push([/bowling|bawlling|boliche|bolos|\bpleno\b|\bstrike\b/i,'bw']);
 PH.bw=['A tirar!','Pleno, pleno...','Esta bola es la buena','Tiro con efecto','Que no sea canal','Apunto al medio','Ahi va!'];
 function bwS(id){id=id==null?CTX:id;return BWR[id]||(BWR[id]={q:[],L:[null,null,null,null,null],wk:null,sh:0,rc:0,cool:3,vd:0,nw:0,rec:null})}
 function bwG(){const m=WM+6,lw=(W-2*m)/5;return{m,lw,T0:Math.round(H*.1),FL:Math.round(H*.5),lx:i=>m+(i+.5)*lw}}
-function bwSlot(i,k){const q=bwG();return[q.lx(i)+[0,-1,1,-.5,.5][k]*q.lw*.34,q.FL+Math.round(H*(.085+.028*k))]}
+function bwSlot(i,k){const q=bwG(),c=k==1||k==3?1:-1,r=[0,0,1,1,2][k];return[q.lx(i)+c*q.lw*.22,q.FL+Math.round(H*(.085+.05*r))]}
 function bwRet(i){const q=bwG();return[q.lx(i)-q.lw*.18,q.FL+Math.round(H*.03)]}
 function bwApp(i){const q=bwG();return[q.lx(i),q.FL-4]}
 function bwQp(k){return[Math.round(W*.09+(k%7)*W*.075),Math.round(H*.775-(k/7|0)*20+((k%2)?5:0))]}
@@ -1593,7 +1593,9 @@ function bowDraw(){const G=bwG(),B=bwS(),{m,lw,T0,FL}=G,wk=B.wk;
   if(g&&g.ph=='roll'){const b=g.ball,u=Math.min(1,g.t/b.dur),y0=FL-3,y1=T0+30,yy=y0+(y1-y0)*u;let off=b.off+(b.gut?0:(.1-b.off)*.12*u);if(b.gut&&u>.2)off=Math.sign(b.off||1)*(1.04+Math.min(1,(u-.2)/.2)*.08);const bx=lx+off*lw*.36,r=4-u*1.6;for(let t=1;t<=5;t++){const uu=Math.max(0,u-t*.035),y2=y0+(y1-y0)*uu;x.globalAlpha=.28-t*.045;x.fillStyle='#fff';x.fillRect(Math.round(lx+(b.gut&&uu>.2?Math.sign(b.off||1)*1.08:b.off)*lw*.36)-1,Math.round(y2),2,2)}x.globalAlpha=1;bwBallD(Math.round(bx),Math.round(yy),b.c,r)}
   x.fillStyle=on?(g.ph=='aim'&&g.cur&&g.cur.hu?((T*4|0)%2?'#ffd35a':'#ff8a1f'):'#ffd35a'):'#3a2a66';x.fillRect(Math.round(lx-8),T0-19,16,10);x.fillStyle=on?'#1a1030':'#8a86b8';x.fillText(String(i+1),Math.round(lx),T0-11);
   if(g&&g.cur&&g.ph!='gath'){const sc=bwScore(g.cur.r),ps=bwPos(g.cur.r);x.fillStyle='#e8d8ff';x.font='5px "Press Start 2P",monospace';x.fillText('F'+(Math.min(9,ps.fr)+1)+' '+sc.tot,Math.round(lx),FL+Math.round(H*.058));x.font='6px "Press Start 2P",monospace'}
-  for(let k=0;k<5;k++){const s=bwSlot(i,k);x.fillStyle=on&&g.pl[k]?BWC[i]:'rgba(255,255,255,.12)';x.globalAlpha=on&&g.pl[k]?.5:1;x.beginPath();x.ellipse(Math.round(s[0]),Math.round(s[1])+8,11,4,0,0,7);x.fill();x.globalAlpha=1}
+  for(let k=0;k<5;k++){const s=bwSlot(i,k),sx=Math.round(s[0]),sy=Math.round(s[1]),oc=on&&g.pl.some(q=>!q.out&&q.slot==k);
+   x.fillStyle=oc?BWC[i]:'rgba(255,255,255,.12)';x.globalAlpha=oc?.5:1;x.beginPath();x.ellipse(sx,sy+19,10,3,0,0,7);x.fill();x.globalAlpha=1;
+   x.fillStyle='#55557a';x.fillRect(sx-5,sy+16,10,2);x.fillStyle='#9a9ac4';x.fillRect(sx-1,sy+11,2,6);x.fillStyle='#081530';x.fillRect(sx-7,sy+6,14,6);x.fillStyle='#ff4fa3';x.fillRect(sx-6,sy+7,12,4);x.fillStyle='#ff9fcc';x.fillRect(sx-6,sy+7,12,1)}
  }
  /* cinta de la fila */
  const rpy=Math.round(H*.81);x.fillStyle='#e8412f';x.fillRect(Math.round(W*.05),rpy,Math.round(W*.57),2);for(let k=0;k<5;k++){const px=Math.round(W*.05+k*W*.1425);x.fillStyle='#ffd35a';x.fillRect(px-1,rpy-9,3,12);x.fillStyle='#fff3b0';x.fillRect(px-2,rpy-11,5,3)}
@@ -2311,4 +2313,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v69 -->
+<!-- tgpeces-version: v70 -->
