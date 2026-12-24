@@ -274,7 +274,7 @@ $('#bd').onclick=e=>{fm=!fm;e.currentTarget.classList.toggle('on',fm);if(fm&&cm)
 $('#bc').onclick=e=>{cm=!cm;e.currentTarget.classList.toggle('on',cm);if(cm&&fm){fm=false;$('#bd').classList.remove('on')}};
 $('#kx').onclick=()=>{if(cf&&!cf.name.trim())cf.name='Pececito';save();$('#kd').style.display='none'};$('#kn').oninput=e=>{if(cf)cf.name=e.target.value};
 $('#ks').onchange=e=>{const o=fish.find(z=>z.id==e.target.value);setMate(cf,o||null);save();sfx('add');card(cf)};
-setInterval(save,20000);
+setInterval(save,20000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',()=>save());
 $('#bn').onclick=e=>{nm=!nm;e.currentTarget.classList.toggle('on',nm);save()};
 // audio
 let AC,mg,sg,lp,gg,lpS=0,vol={m:.5,s:.7};
@@ -453,7 +453,7 @@ function mathChat(s,R){const q=mathQ(s);if(!q)return false;const base=R.length?R
 /* ===== v86: TORNEO. Desde RANKING se envian competidores (1 por juego, 2 en bowling) a un encuentro de peces. Vuelven a los 20 min de juego con un cartel de desempenio y 100-500 TGPESOS por competidor. ===== */
 const TGN={c4:'4 EN LINEA',ttt:'TA TE TI',hk:'HOOKED UP',pr:'PEZ-RACE',bn:'BATALLA NAVAL',bj:'BLACKJACK',pg:'PONG',an:'ANGUILA',bw:'BOWLING'},TGK=Object.keys(TGN),TGS={bw:2},TORD=1200,TRA={c4:['gp','gw'],ttt:['tp','tw'],hk:['kp','kw'],pr:['rp','rw'],bn:['np','nw'],bj:['jp','jw'],pg:['xp','xw'],an:['yp','yw'],bw:['zp','zw']};
 let TSEL=null,TNP=null,TTAB='c4';
-function torSave(){return TOR.f.length||TOR.h?{t:Math.round(TOR.t*10)/10,h:TOR.h,c:TOR.f.map(f=>({...ser(f),tg:f.tg}))}:null}
+function torSave(){return TOR.f.length||TOR.h?{t:Math.round(TOR.t*10)/10,h:TOR.h,ts:Date.now(),d:TORD,n:TOR.f.map(f=>f.name),c:TOR.f.map(f=>({...ser(f),tg:f.tg}))}:null}
 function torLoad(d){delete TOR.d;if(!d||typeof d!='object')return;TOR.h=d.h|0;TOR.t=+d.t||0;(Array.isArray(d.c)?d.c:[]).forEach(o=>{mk(o.s,o.n,o);const f=fish.pop();f.tg=TRA[o.tg]?o.tg:'c4';torFull(f);TOR.f.push(f)});if(TOR.f.length&&TOR.t>=TORD)setTimeout(()=>{if(!VIS)torReturn()},1800)}
 try{torLoad(TOR.d)}catch(e){}
 function torTick(dt){try{if(WRM||VIS||!TOR.f.length)return}catch(e){return}TOR.t+=dt;TOR.f.forEach(torFull);if(TOR.t>=TORD)torReturn()}
@@ -1181,7 +1181,7 @@ $('#vq1').onclick=()=>{const sd=RG&&RG.sold?RG.sold.reduce((a,q)=>a+q.p,0):0;if(
 
 /* ===== partida completa (txt) ===== */
 async function exAll(){save();const claves={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('acuario8')==0&&k!='acuario8x')claves[k]=localStorage.getItem(k)}}catch(e){}
- const extra={toys:toys.map(o=>({k:o.k,cr:!!o.cr,x:o.x/W,y:o.y/H,rm:o.rm||0,ri:o.ri||1})),cans:cans.map(c=>({x:c.x/W,y:c.y/H}))},txt=JSON.stringify({juego:'tgpeces',tipo:'partida',v:1,fecha:new Date().toISOString(),claves,extra});
+ const extra={toys:toys.map(o=>({k:o.k,cr:!!o.cr,x:o.x/W,y:o.y/H,rm:o.rm||0,ri:o.ri||1})),cans:cans.map(c=>({x:c.x/W,y:c.y/H}))},txt=JSON.stringify({juego:'tgpeces',tipo:'partida',v:1,fecha:new Date().toISOString(),resumen:{peces_en_acuario:fish.length,peces_en_torneo:TOR.f.length,total_peces:fish.length+TOR.f.length,en_torneo:TOR.f.map(f=>({n:f.name,juego:f.tg,seg_en_torneo:Math.round(TOR.t)})),torneo_seg:Math.round(TOR.t),torneo_dura_seg:TORD},claves,extra});
  try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:'tgpeces-partida.txt',data:txt});return}}catch(e){if(e&&e.code=='declined')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='tgpeces-partida.txt';a.click()}
 function impAll(d){let ok=false;try{ok=d&&d.juego=='tgpeces'&&d.tipo=='partida'&&d.claves&&typeof d.claves=='object'&&typeof d.claves.acuario8=='string'&&JSON.parse(d.claves.acuario8)}catch(e){}
@@ -2726,12 +2726,12 @@ function clGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function clSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function clDev(){let d=clGet('tgpeces.dev');if(!d){d=Math.random().toString(36).slice(2,10);clSet('tgpeces.dev',d)}return d}
 function clLab(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)?'Celular':'Computadora'}
-function clReal(){try{const d=JSON.parse(clGet('acuario8')||'null');return !!(d&&Array.isArray(d.f)&&d.f.length+(d.c||[]).length>0)}catch(e){return false}}
+function clReal(){try{const d=JSON.parse(clGet('acuario8')||'null');return !!(d&&Array.isArray(d.f)&&d.f.length+(d.c||[]).length+(d.tor&&Array.isArray(d.tor.c)?d.tor.c.length:0)>0)}catch(e){return false}}
 function clLin(){let l=clGet('acuario8l');if(!l){l=Math.random().toString(36).slice(2,12);clSet('acuario8l',l)}return l}
 const GV=54,CLG={c4:'g',ttt:'g2',hk:'g3',pr:'g4',bn:'g5',bj:'g6',pg:'g7',an:'g8',bw:'g9'},CLN={c4:'4 en linea',ttt:'Ta te ti',hk:'Hooked Up',pr:'Pez-Race',bn:'Naval',bj:'Blackjack',pg:'Pong',an:'Anguila',bw:'Bowling'};
 function clPack(){const claves={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('acuario8')==0&&k!='acuario8x'&&k!='acuario8t'&&k!='acuario8c'&&k!='acuario8p')claves[k]=localStorage.getItem(k)}}catch(e){}
  return{juego:'tgpeces',tipo:'partida',v:1,gv:GV,fecha:new Date().toISOString(),claves,extra:{toys:toys.map(o=>({k:o.k,cr:!!o.cr,x:o.x/W,y:o.y/H,rm:o.rm||0,ri:o.ri||1})),cans:cans.map(c=>({x:c.x/W,y:c.y/H}))}}}
-function clSum(){const A=FAL(),B=A.concat(cof),g={};for(const k in VST){const a=VST[k],p=B.reduce((n,f)=>n+(f[a[0]]|0),0),w=B.reduce((n,f)=>n+(f[a[1]]|0),0);if(p)g[k]=[p,w]}return{gv:GV,g,lin:clLin(),t:Date.now(),dev:clLab(),prog:Math.round(B.reduce((a,f)=>a+(f.ag||0),0)),fish:A.length,cof:cof.length,rooms:RM.filter(r=>r.gx!=null).length,tgp:Math.round(tgp),names:A.slice(0,8).map(f=>f.name),sp:A.slice(0,4).map(f=>f.s)}}
+function clSum(){const A=FAL().concat(TOR.f),B=A.concat(cof),g={};for(const k in VST){const a=VST[k],p=B.reduce((n,f)=>n+(f[a[0]]|0),0),w=B.reduce((n,f)=>n+(f[a[1]]|0),0);if(p)g[k]=[p,w]}return{gv:GV,g,lin:clLin(),t:Date.now(),dev:clLab(),prog:Math.round(B.reduce((a,f)=>a+(f.ag||0),0)),fish:A.length,tor:TOR.f.length,tt:Math.round(TOR.t),cof:cof.length,rooms:RM.filter(r=>r.gx!=null).length,tgp:Math.round(tgp),names:A.slice(0,8).map(f=>f.name),sp:A.slice(0,4).map(f=>f.s)}}
 async function clUp(force,suf){
  if(VIS||SAVEOFF||(!CLR&&!suf)||CL.busy)return;const T=TGs();if(!T||!clReal())return;
  CL.busy=1;try{save();const sg=(clGet('acuario8')||'')+'|'+(clGet('acuario8w')||'');if(!force&&sg===CL.sig)return;
@@ -2739,7 +2739,7 @@ async function clUp(force,suf){
   let r=await T.sb.from('saves').upsert({user_id:uid,game:'tgpeces-d:'+dev,data:{pack:pk},updated_at:now});if(r&&r.error)throw r.error;
   r=await T.sb.from('saves').upsert({user_id:uid,game:'tgpeces:'+dev,data:{sum:sm},updated_at:now});if(r&&r.error)throw r.error;
   if(!suf){CL.sig=sg;clSet('tgpeces.uid',uid)}return true}catch(e){}finally{CL.busy=0}}
-function clFmt(c){const m=c.sum,d=new Date(m.t||0),p=n=>String(n).padStart(2,'0');return[(c.src=='l'?'ESTE DISPOSITIVO ('+m.dev+')':String(m.dev||'?').toUpperCase()),'Guardada: '+p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())+'   Jugada: '+agt(m.prog||0),(m.fish|0)+' peces'+(m.cof?' (+'+m.cof+' en cofre)':'')+', '+(m.rooms|0)+((m.rooms|0)==1?' sala, ':' salas, ')+(m.tgp|0)+' TGPESOS','Peces: '+((m.names||[]).join(', ')||'-')]}
+function clFmt(c){const m=c.sum,d=new Date(m.t||0),p=n=>String(n).padStart(2,'0');return[(c.src=='l'?'ESTE DISPOSITIVO ('+m.dev+')':String(m.dev||'?').toUpperCase()),'Guardada: '+p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())+'   Jugada: '+agt(m.prog||0),(m.fish|0)+' peces'+(m.tor?' ('+m.tor+' en torneo hace '+Math.floor((m.tt|0)/60)+' min '+((m.tt|0)%60)+' s)':'')+(m.cof?' (+'+m.cof+' en cofre)':'')+', '+(m.rooms|0)+((m.rooms|0)==1?' sala, ':' salas, ')+(m.tgp|0)+' TGPESOS','Peces: '+((m.names||[]).join(', ')||'-')]}
 function clChoose(list){return new Promise(res=>{const top=Math.max(...list.map(c=>c.sum.prog||0)),lines=['Tu cuenta tiene partidas distintas. Elegi con cual seguir (las otras quedan guardadas en la cuenta).'];
  list.forEach((c,i)=>{const t=clFmt(c);lines.push((i+1)+'. '+t[0]+((c.sum.prog||0)==top&&list.length>1?'  - LA MAS AVANZADA':''),t[1],t[2],t[3])});
  const d=dlg({h:'Elegi tu partida',lines,btns:list.map((c,i)=>({t:'ELEGIR '+(i+1),fn:q=>{q.cl();res(c)}}))});
@@ -2779,9 +2779,9 @@ async function cloudRun(){
  }catch(e){}finally{CL.run=0;CLR=true;setTimeout(()=>{try{kidsPull()}catch(e){}},300);setTimeout(()=>{try{if(PUB.on)pubUp(true)}catch(e){}},900);if(clGet('tgpeces.up')){clSet('tgpeces.up',null);setTimeout(()=>{try{clUp(true)}catch(e){}},800)}}}
 
 /* ---- Ajustes > PARTIDAS GUARDADAS: las de este dispositivo y las de la cuenta ---- */
-function clSumOf(pk){try{const d=JSON.parse(pk.claves.acuario8),A=Array.isArray(d.f)?d.f:[],B=A.concat(Array.isArray(d.c)?d.c:[]);let w={};try{w=JSON.parse(pk.claves.acuario8w||'{}')||{}}catch(e){}
+function clSumOf(pk){try{const d=JSON.parse(pk.claves.acuario8),TC=d.tor&&Array.isArray(d.tor.c)?d.tor.c:[],A=(Array.isArray(d.f)?d.f:[]).concat(TC),B=A.concat(Array.isArray(d.c)?d.c:[]);let w={};try{w=JSON.parse(pk.claves.acuario8w||'{}')||{}}catch(e){}
  const g={};for(const k in CLG){const p=B.reduce((n,o)=>n+((o[CLG[k]]||[])[0]|0),0),v=B.reduce((n,o)=>n+((o[CLG[k]]||[])[1]|0),0);if(p)g[k]=[p,v]}
- return{gv:pk.gv||0,g,lin:pk.claves.acuario8l||'',t:Date.parse(pk.fecha||'')||0,dev:'Copia anterior',prog:Math.round(B.reduce((n,o)=>n+((o.a||[])[0]|0),0)),fish:A.length,cof:B.length-A.length,rooms:Array.isArray(d.rms)?d.rms.filter(r=>r.gx!=null).length:2,tgp:Math.round(+w.t||0),names:A.slice(0,8).map(o=>String(o.n||'?')),sp:A.slice(0,4).map(o=>o.s).filter(Boolean)}}catch(e){return null}}
+ return{gv:pk.gv||0,g,lin:pk.claves.acuario8l||'',t:Date.parse(pk.fecha||'')||0,dev:'Copia anterior',prog:Math.round(B.reduce((n,o)=>n+((o.a||[])[0]|0),0)),fish:A.length,tor:TC.length,tt:Math.round(d.tor&&+d.tor.t||0),cof:B.length-A.length,rooms:Array.isArray(d.rms)?d.rms.filter(r=>r.gx!=null).length:2,tgp:Math.round(+w.t||0),names:A.slice(0,8).map(o=>String(o.n||'?')),sp:A.slice(0,4).map(o=>o.s).filter(Boolean)}}catch(e){return null}}
 function clGL(m){const o=Object.keys(m.g||{}).filter(k=>CLN[k]).map(k=>CLN[k]+' '+(m.g[k][0]|0)+'/'+(m.g[k][1]|0));return o.length?'Juegos jugados/ganados: '+o.join(', '):'Juegos: todavia ninguno'}
 function clAskLoad(c,use){
  const m=c.sum;if((m.gv|0)>GV){dlg({h:'Version mas nueva',lines:['Esta partida es de una version mas nueva del juego (v'+m.gv+', esta es la v'+GV+').','Recarga la pagina para actualizar y volve a intentarlo.'],btns:[{t:'ACEPTAR',fn:q=>q.cl()}]});return}
@@ -2868,4 +2868,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v111 -->
+<!-- tgpeces-version: v112 -->
