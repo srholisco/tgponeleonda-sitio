@@ -1053,7 +1053,7 @@ function cybTxt(f,e){const sty=f.id%5,P=a=>pk2(a),rn=r=>r==0?'el acuario':RFn[r]
  return{t:t.slice(0,130),ok,v}}
 function cybPost(f){const e=cybPick(f),x2=cybTxt(f,e);if(NET.p.some(q=>q.a==f.id&&NET.c-q.t<90))return;
  const p={id:NET.n++,a:f.id,an:f.name,s:{...f.s},hat:f.hat,k:e.k,r:e.k=='room'?e.x:f.rm,ik:CKI[e.k]||'star',tx:x2.t,ok:x2.ok,v:x2.v,t:NET.c,lk:[],cm:[],fl:Math.random()<.5?1:0};
- NET.p.push(p);if(NET.p.length>80)NET.p.shift();netSave();vidPost(f,p);f.say={t:'Subiendo un post...',l:3};logm(f.name,'Publico en MÁS ALLÁ DEL VIDRIO');return p}
+ NET.p.push(p);if(NET.p.length>80)NET.p.shift();netSave();vidPost(f,p);f.fu=Math.min(100,f.fu+8);f.say={t:'Subiendo un post...',l:3};logm(f.name,'Publico en MÁS ALLÁ DEL VIDRIO');return p}
 function cybCmtTxt(c,p){const au=(WA||fish).find(z=>z.id==p.a),v=p.ok?(c.op[p.ok]||0):0,av=p.v||0,P=a=>pk2(a),K={film:['Quiero verla!','Cuentame de que va'],sleep:['Que envidia, yo no duermo nada','Siesta merecida'],eat:['Me dio hambre','Pasame un poco'],game:['Revancha cuando quieras','Te desafio a otra'],room:['Yo tambien fui','Vamos juntos la proxima'],party:['Faltaba yo!','Que fiesta'],egg:['Hay que cuidarlos','Que ternura'],taller:['Que inventaste?','Quiero ver ese invento'],toy:['Prestame un rato','Yo tambien quiero jugar'],mate:['Que lindos','Awww'],read:['Yo tambien leo mucho','Recomendame uno'],mood:['Animo!','Glub glub']};let t;
  if(au&&c.mate===au&&Math.random()<.7)t=P(['Mi vida, que lindo post','Te quiero, '+p.an]);
  else if(p.ok&&v*av>0)t=P(['Opino igual!','Coincido 100%','Totalmente de acuerdo']);
@@ -1072,7 +1072,7 @@ function cybSession(f){const A=(WA||fish);
 function cybTick(dt){if(WRM)return;
  for(const f of fish){if(f.pc!=null&&(f.rm!=8||f.ri!==CTX||f.gm||f.sl>0||f.job||f.dest!=null||f.trip!=null)){f.pc=null;f.pcS=0;continue}
   if(f.rm!=8||f.ri!==CTX)continue;
-  if(f.pc!=null){const q=cybPc(f.pc);if(Math.hypot(f.x-q.fx,f.y-q.fy)<34){if(!f.pcS){f.pcS=1;cybSession(f)}f.pcT-=dt;if(f.pcT<=0||(f.mt<=0&&f.pcT<8)){f.pc=null;f.pcS=0}}}
+  if(f.pc!=null){const q=cybPc(f.pc);if(Math.hypot(f.x-q.fx,f.y-q.fy)<34){if(!f.pcS){f.pcS=1;cybSession(f)}f.pcT-=dt;f.fu=Math.min(100,f.fu+dt*1.2);if(f.pcT<=0||(f.mt<=0&&f.pcT<8)){f.pc=null;f.pcS=0}}}
   else if(f.dest==null&&f.trip==null&&!f.gm&&!f.job&&!(f.sl>0)&&f.mt>0&&Math.random()<dt*.6){const used=fish.filter(z=>z.rm==8&&z.ri===CTX&&z.pc!=null).map(z=>z.pc),fr=[...Array(10).keys()].filter(i=>!used.includes(i));if(fr.length){f.pc=pk2(fr);f.pcT=25+Math.random()*30;f.pcS=0;vidPull()}}}}
 function netTick(dt){if(WRM)return;NET.c+=dt;if(!NET.rp.length)return;const A=fish;for(const r of NET.rp.slice()){if(r.t>NET.c)continue;NET.rp.splice(NET.rp.indexOf(r),1);const p=NET.p.find(q=>q.id==r.p),au=p&&A.find(z=>z.id==p.a);if(au&&p.cm.length<14){const tx='@Tu '+pk2(['Gracias por pasarte!','Me alegra que lo veas','Glub, gracias','Pasate cuando quieras']);p.cm.push({a:au.id,an:au.name,tx});vidReact(p,'comment',au,tx);netSave()}}}
 /* iconos y imagenes de los posts */
@@ -2381,4 +2381,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v78 -->
+<!-- tgpeces-version: v79 -->
