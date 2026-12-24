@@ -14,15 +14,15 @@ a{color:var(--cyan)}
 button,textarea,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.bub{position:fixed;bottom:-20px;width:8px;height:8px;border:2px solid #7fe3ff55;background:#7fe3ff14;pointer-events:none;animation:up 16s linear infinite;z-index:0}
-.bub:nth-child(1){left:8%;animation-duration:19s}.bub:nth-child(2){left:27%;animation-delay:-6s;width:6px;height:6px}.bub:nth-child(3){left:61%;animation-delay:-11s;animation-duration:22s}.bub:nth-child(4){left:84%;animation-delay:-3s;width:12px;height:12px}
+.bub{--b:clamp(8px,.6vw,48px);position:fixed;bottom:calc(var(--b)*-2.5);width:var(--b);height:var(--b);border:clamp(2px,.18vw,12px) solid #7fe3ff55;background:#7fe3ff14;pointer-events:none;animation:up 16s linear infinite;z-index:0}
+.bub:nth-child(1){left:8%;animation-duration:19s}.bub:nth-child(2){left:27%;animation-delay:-6s;width:calc(var(--b)*.75);height:calc(var(--b)*.75)}.bub:nth-child(3){left:61%;animation-delay:-11s;animation-duration:22s}.bub:nth-child(4){left:84%;animation-delay:-3s;width:calc(var(--b)*1.5);height:calc(var(--b)*1.5)}
 @keyframes up{to{transform:translateY(-110vh)}}
 .bub:nth-child(n+5){display:none}
 @media (min-width:900px){
 .bub:nth-child(n+5){display:block}
 .bub:nth-child(2){left:3%}.bub:nth-child(3){left:93%}
-.bub:nth-child(5){left:14%;animation-duration:17s;animation-delay:-2s;width:10px;height:10px}.bub:nth-child(6){left:21%;animation-duration:24s;animation-delay:-14s;width:6px;height:6px}.bub:nth-child(7){left:6%;animation-duration:21s;animation-delay:-9s;width:12px;height:12px}.bub:nth-child(8){left:17%;animation-duration:26s;animation-delay:-18s}
-.bub:nth-child(9){left:79%;animation-duration:18s;animation-delay:-5s;width:6px;height:6px}.bub:nth-child(10){left:88%;animation-duration:23s;animation-delay:-12s;width:10px;height:10px}.bub:nth-child(11){left:96%;animation-duration:20s;animation-delay:-8s}.bub:nth-child(12){left:74%;animation-duration:27s;animation-delay:-20s;width:12px;height:12px}
+.bub:nth-child(5){left:14%;animation-duration:17s;animation-delay:-2s;width:calc(var(--b)*1.25);height:calc(var(--b)*1.25)}.bub:nth-child(6){left:21%;animation-duration:24s;animation-delay:-14s;width:calc(var(--b)*.75);height:calc(var(--b)*.75)}.bub:nth-child(7){left:6%;animation-duration:21s;animation-delay:-9s;width:calc(var(--b)*1.5);height:calc(var(--b)*1.5)}.bub:nth-child(8){left:17%;animation-duration:26s;animation-delay:-18s}
+.bub:nth-child(9){left:79%;animation-duration:18s;animation-delay:-5s;width:calc(var(--b)*.75);height:calc(var(--b)*.75)}.bub:nth-child(10){left:88%;animation-duration:23s;animation-delay:-12s;width:calc(var(--b)*1.25);height:calc(var(--b)*1.25)}.bub:nth-child(11){left:96%;animation-duration:20s;animation-delay:-8s}.bub:nth-child(12){left:74%;animation-duration:27s;animation-delay:-20s;width:calc(var(--b)*1.5);height:calc(var(--b)*1.5)}
 }
 header.top{position:sticky;top:0;z-index:5;background:#100e24ee;border-bottom:4px solid var(--line)}
 header.top .in{max-width:760px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -78,6 +78,15 @@ textarea{min-height:76px}
 .cform .cinp{flex:1;min-width:140px;padding:6px;font-size:9px}
 .cc{font-size:7px;color:var(--mute);align-self:center}
 .more{width:100%}
+.ad{border:3px dashed var(--adc,#ff4f7a);background:#0c1f46;box-shadow:0 4px 0 #000}
+.ad .adh{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.ad .adh span:first-child{font-size:8px;color:var(--adc,#ff4f7a)}
+.ad .adh span:last-child{font-size:7px;color:#9fc3ff;margin-left:auto}
+.ad canvas.adart{width:100%;max-width:320px;margin:0 auto;height:auto;image-rendering:pixelated;display:block;border:2px solid #081530}
+.ad .adt{font-size:10px;line-height:1.5;margin:8px 0 0;overflow-wrap:anywhere}
+.ad .ada{font-size:8px;line-height:1.5;margin:3px 0 0;color:var(--adc,#ff4f7a)}
+.ad .adx{font-size:8px;line-height:1.6;margin:4px 0 8px;overflow-wrap:anywhere}
+.ad .adgo{width:100%;margin:0 0 8px}
 .empty,.loading{padding:16px;text-align:center;color:var(--mute);line-height:1.9}
 .act-item{display:flex;gap:8px;align-items:center;padding:8px;margin:0 0 8px;border:3px solid #2a4a8a;background:#0c1f46;font-size:8px;line-height:1.8}
 .act-item .tank{width:54px;height:40px}
@@ -125,6 +134,11 @@ footer{position:relative;z-index:1;text-align:center;color:var(--mute);font-size
 'use strict';
 var $ = function (s) { return document.querySelector(s); };
 var PAGE = 20, REFRESH_MS = 20000, MAXP = 280, MAXC = 200;
+/* publicidades: mismos avisos que el feed de TGPECES. Las filas 142/143 de vidrio_posts son "anclas" que solo guardan sus likes y comentarios */
+var AD_IDS = [142, 143];
+var NAD = [{ t: 'MAL DE LA CABEZA: EL EP (ADELANTO)', a: 'Chinchu', s: 'EP', tx: 'Nuevo EP: el adelanto ya suena. Subile el volumen y dejate la cabeza en el agua.', u: 'https://open.spotify.com/album/2M2EGC7Z2P4DWwTCMiup0z', c: ['#2a0f3a', '#5a1450', '#a3205f', '#ff4f7a', '#ffd35a'] },
+  { t: 'Lejos de orbita', a: 'Dekha', s: 'CANCION', tx: 'Una cancion para flotar lejos de todo. Producida por un pez de la casa.', u: 'https://open.spotify.com/track/7D3V6L0R9mlcQ5aHWjCEUD', c: ['#06122e', '#0d2a63', '#1b56a8', '#3df5c8', '#f4f0dc'] }];
+function isAd(p) { return !!(p && p.meta && typeof p.meta === 'object' && p.meta.ad != null) || AD_IDS.indexOf(p && p.id) >= 0; }
 
 /* ---------- peces: mismas formas y mismo sprite que el juego TGPECES ---------- */
 var SH = [[".....FFF.....","T..BBBBBBB...","TTBBBBBBBBB..","TTBBBBBBBEBB.","TTBBBBBBBBBB.","TTBBBBBBBBB..","T..BBBBBFF...","......FF....."],
@@ -211,6 +225,34 @@ function postImg(p) {
   q.className = 'pimg'; q.setAttribute('role', 'img'); q.setAttribute('aria-label', 'Imagen del post'); return q;
 }
 
+/* ---------- arte de las publicidades (portado de netAdArt de TGPECES) ---------- */
+function adArt(k) {
+  var cv = document.createElement('canvas'); cv.width = 96; cv.height = 96; var g = cv.getContext('2d'); var sd = k ? 7 : 3;
+  var R = function () { return (sd = (sd * 9301 + 49297) % 233280) / 233280 }, Q = function (c, x, y, w, h) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))) };
+  if (!k) {
+    Q('#b9b9b9', 0, 0, 96, 96); for (var y = 0; y < 48; y += 2) Q(y < 14 ? '#5a0707' : y < 30 ? '#8a0f0f' : '#b01818', 0, y, 96, 2);
+    for (var i = 0; i < 40; i++) Q(R() < .5 ? '#3a0505' : '#d83a3a', R() * 96, R() * 44, 2 + R() * 8, 1);
+    Q('#7d7d7d', 36, 36, 24, 34); for (i = 0; i < 4; i++) Q('#9a9a9a', 38 + i * 5, 32 + (i % 2) * 4, 4, 38 - (i % 2) * 4);
+    var blk = function (x, y, w, h) { Q('#d9d9d9', x, y, w, h); Q('#8f8f8f', x + w - 3, y, 3, h); for (var r = 0; r < h - 6; r += 5) for (var c = 2; c < w - 5; c += 5) { Q('#4a4a4a', x + c, y + 4 + r, 3, 3); if (R() < .2) Q('#c8c8c8', x + c, y + 4 + r, 3, 1) } };
+    blk(2, 26, 32, 46); blk(62, 22, 32, 50);
+    Q('#2b2b2b', 50, 10, 2, 28); Q('#2b2b2b', 30, 12, 52, 2); Q('#2b2b2b', 74, 12, 1, 10); Q('#2b2b2b', 33, 14, 1, 5); for (i = 0; i < 8; i++) Q('#2b2b2b', 50 - i * 2, 12 + i, 1, 1);
+    for (y = 70; y < 76; y++) Q(y % 2 ? '#a8a8a8' : '#bdbdbd', 34 - (y - 70) * 2, y, 28 + (y - 70) * 4, 1);
+    for (i = 0; i < 60; i++) Q(R() < .5 ? '#ffffff' : '#c43030', R() * 96, R() * 76, 1 + R() * 2, 1);
+    var tl = function (y, w) { for (var x = 4; x < 4 + w; x += 4) Q('#141414', x, y, R() < .25 ? 2 : 3, 5) }; tl(78, 60); tl(85, 22); tl(91, 48); Q('#141414', 60, 91, 30, 4);
+  } else {
+    Q('#02040a', 0, 0, 96, 96); for (i = 0; i < 70; i++) Q(R() < .2 ? '#9fc3ff' : '#2a3550', R() * 96, R() * 66, 1, 1);
+    [14, 22, 30, 38].forEach(function (r) { for (var a = 0; a < 360; a += 3) { var x = 34 + Math.cos(a * Math.PI / 180) * r, y = 46 + Math.sin(a * Math.PI / 180) * r * .8; if (y < 64 && x >= 0 && x < 96) Q('#10213f', x, y, 1, 1) } });
+    for (i = 0; i < 90; i++) { var t = R(), x = 30 + t * 62, y = 56 - t * 42, sp = 2 + t * 9; Q(R() < .5 ? '#3b4658' : '#1d2431', x + (R() - .5) * sp, y + (R() - .5) * sp * .8, 1 + R() * 3, 1 + R() * 2) }
+    for (i = 0; i < 46; i++) { var t2 = i / 46; Q(t2 > .5 ? '#8fd8ff' : '#3df5c8', 30 + t2 * 62, 56 - t2 * 42 - 4 * (1 - t2), 2, 1) }
+    for (i = 0; i < 14; i++) Q('#6ec8ff', 60 + i * 2.4, 28 - i * 1.9, 2, 1);
+    Q('#0b0f18', 22, 50, 16, 10); Q('#1b2230', 24, 48, 12, 12); Q('#3df5c8', 22, 50, 1, 10); Q('#8fd8ff', 24, 48, 10, 1); Q('#8fd8ff', 30, 46, 5, 1); Q('#0b0f18', 26, 45, 6, 3);
+    for (x = 0; x < 96; x++) { y = 68 + Math.round(Math.pow((x - 48) / 48, 2) * 10); Q('#2d6fb3', x, y, 1, 1); Q('#0b1830', x, y + 1, 1, 96 - y) }
+    for (i = 0; i < 110; i++) { x = R() * 96; var y0 = 68 + Math.round(Math.pow((x - 48) / 48, 2) * 10); y = y0 + 3 + R() * (24 - Math.abs(x - 48) / 6); Q(R() < .6 ? '#ffcf5a' : '#ff9a3d', x, y, 1, 1) }
+    var tl2 = function (y, w) { for (var x = 4; x < 4 + w; x += 3) Q('#e8e8f0', x, y, 2, 1) }; tl2(6, 26); tl2(10, 36); Q('#5a6275', 4, 14, 16, 1);
+  }
+  cv.className = 'adart'; cv.setAttribute('aria-label', NAD[k % 2].t); return cv;
+}
+
 /* ---------- utilidades ---------- */
 function h(tag, props, kids) {
   var e = document.createElement(tag);
@@ -245,7 +287,7 @@ function say(t, bad) { var m = $('#msg'); m.textContent = t || ''; m.className =
 
 /* ---------- estado ---------- */
 var T = window.TGP, sb = null, me = null;
-var S = { tab: 'todos', posts: [], hasMore: false, reacts: {}, profiles: {}, friends: null, cards: new Map(), busy: false, token: 0, last: 0, on: false };
+var S = { tab: 'todos', posts: [], hasMore: false, cursor: null, ads: [], reacts: {}, profiles: {}, friends: null, cards: new Map(), busy: false, token: 0, last: 0, on: false };
 var feed = $('#feed'), moreBtn = $('#more');
 
 function showOff(title, small) {
@@ -285,8 +327,8 @@ async function fetchPosts(before) {
   if (before) q = q.lt('created_at', before);
   var r = await q.order('created_at', { ascending: false }).limit(PAGE + 1);
   if (r.error) throw r.error;
-  var rows = r.data || [];
-  return { rows: rows.slice(0, PAGE), more: rows.length > PAGE };
+  var rows = (r.data || []).slice(0, PAGE + 1), page = rows.slice(0, PAGE);
+  return { rows: page.filter(function (p) { return !isAd(p) }), more: rows.length > PAGE, cursor: page.length ? page[page.length - 1].created_at : null };
 }
 function mergePosts(rows) {
   var by = {}; S.posts.forEach(function (p) { by[p.id] = p }); rows.forEach(function (p) { by[p.id] = p });
@@ -330,7 +372,11 @@ function makeCard(p) {
     if (meta && Number.isInteger(meta.r) && meta.r >= -9 && meta.r < 100) el.appendChild(h('span', { class: 'chip', text: 'habitación ' + meta.r }));
   }
   c.rx = h('div'); el.appendChild(c.rx);
-  if (me) {
+  if (me) el.appendChild(commentForm(p.id));
+  return c;
+}
+function commentForm(pid) {
+  {
     var form = h('form', { class: 'cform' });
     var inp = h('input', { class: 'cinp', type: 'text', maxlength: String(MAXC), placeholder: 'Comentar…', 'aria-label': 'Escribir un comentario' });
     var cc = h('span', { class: 'cc', text: '0/' + MAXC });
@@ -339,13 +385,28 @@ function makeCard(p) {
     form.addEventListener('submit', async function (e) {
       e.preventDefault(); var t = inp.value.trim(); if (!t || go.disabled) return;
       go.disabled = true;
-      var r = await sb.from('vidrio_reacts').insert({ post_id: p.id, user_id: me, kind: 'comment', actor: 'humano', body: t.slice(0, MAXC) });
+      var r = await sb.from('vidrio_reacts').insert({ post_id: pid, user_id: me, kind: 'comment', actor: 'humano', body: t.slice(0, MAXC) });
       go.disabled = false;
       if (r.error) return say(friendlyErr(r.error), true);
-      inp.value = ''; cc.textContent = '0/' + MAXC; await reloadReacts([p.id]); say('Comentario publicado.');
+      inp.value = ''; cc.textContent = '0/' + MAXC; await reloadReacts([pid]); say('Comentario publicado.');
     });
-    form.appendChild(inp); form.appendChild(cc); form.appendChild(go); el.appendChild(form);
+    form.appendChild(inp); form.appendChild(cc); form.appendChild(go); return form;
   }
+}
+function makeAd(n) {
+  var k = n % 2, a = NAD[k], p = { id: AD_IDS[k], ad: true };
+  var c = { id: p.id, post: p, sig: null, time: document.createElement('time') };
+  var el = h('article', { class: 'post ad', 'aria-label': 'Publicidad' }); c.el = el; el.style.setProperty('--adc', a.c[3]);
+  el.appendChild(h('div', { class: 'adh' }, [h('span', { text: 'PUBLICIDAD' }), h('span', { text: 'Spotify' })]));
+  el.appendChild(adArt(k));
+  el.appendChild(h('p', { class: 'adt', text: a.t })); el.lastChild.style.color = a.c[4];
+  el.appendChild(h('p', { class: 'ada', text: 'de ' + a.a }));
+  el.appendChild(h('p', { class: 'adx', text: a.s + ' | ' + a.tx }));
+  var go = h('button', { type: 'button', class: 'b adgo', text: 'ESCUCHAR EN SPOTIFY' });
+  go.addEventListener('click', function () { try { window.open(a.u, '_blank', 'noopener') } catch (e) {} });
+  el.appendChild(go);
+  c.rx = h('div'); el.appendChild(c.rx);
+  if (me) el.appendChild(commentForm(p.id));
   return c;
 }
 function fillCard(c) {
@@ -374,7 +435,7 @@ function fillCard(c) {
   });
   if (hadFocus) { var f = c.rx.querySelector('[data-k="' + hadFocus + '"]'); if (f) f.focus(); }
 }
-async function reloadReacts(ids) { try { await loadReacts(ids); } catch (e) { return say(friendlyErr(e), true); } ids.forEach(function (i) { var c = S.cards.get(i); if (c) fillCard(c) }); if (S.tab === 'act') renderAct(); }
+async function reloadReacts(ids) { try { await loadReacts(ids); } catch (e) { return say(friendlyErr(e), true); } ids.forEach(function (i) { var c = S.cards.get(i); if (c) fillCard(c); S.ads.forEach(function (a) { if (a.id === i) fillCard(a) }) }); if (S.tab === 'act') renderAct(); }
 async function toggleLike(pid, mine, btn) {
   if (!me) return T.openLogin();
   if (btn.disabled) return; btn.disabled = true; var r;
@@ -397,13 +458,14 @@ function renderFeed() {
   S.cards.forEach(function (c, id) { if (!keep.has(id)) { c.el.remove(); S.cards.delete(id) } });
   var empty = feed.querySelector('.empty'); if (empty) empty.remove();
   var ld = feed.querySelector('.loading'); if (ld) ld.remove();
-  var prev = null;
-  S.posts.forEach(function (p) {
+  var prev = null, nAds = 0;
+  var put = function (c) { var want = prev ? prev.nextSibling : feed.firstChild; if (want !== c.el) feed.insertBefore(c.el, want); fillCard(c); prev = c.el; };
+  S.posts.forEach(function (p, i) {
     var c = S.cards.get(p.id); if (!c) { c = makeCard(p); S.cards.set(p.id, c) } c.post = p;
-    var want = prev ? prev.nextSibling : feed.firstChild;
-    if (want !== c.el) feed.insertBefore(c.el, want);
-    fillCard(c); prev = c.el;
+    put(c);
+    if ((i + 1) % 4 === 0) { var n = (i + 1) / 4 - 1; if (!S.ads[n]) S.ads[n] = makeAd(n); put(S.ads[n]); nAds = n + 1; }
   });
+  S.ads.splice(nAds).forEach(function (a) { a.el.remove() });
   if (!S.posts.length) {
     var t = S.tab === 'amigos' ? (me ? 'Todavía no hay posts de tus amigos ni tuyos.' : 'Ingresá para ver los posts de tus amigos.')
       : S.tab === 'mios' ? (me ? 'Todavía no publicaste nada.' : 'Ingresá para ver tus posts.') : 'Todavía no hay publicaciones. Cuando los peces usen las PCs del ciber, aparecen acá.';
@@ -440,14 +502,14 @@ async function load(opts) {
   if (S.busy && !opts.force) return; S.busy = true;
   try {
     if (S.tab === 'act') { await loadAct(); if (tok === S.token) renderAct(); return; }
-    if (opts.reset) { S.posts = []; S.cards.forEach(function (c) { c.el.remove() }); S.cards.clear(); S.hasMore = false; feed.textContent = ''; moreBtn.hidden = true; feed.appendChild(h('p', { class: 'loading', text: 'Cargando…' })); }
+    if (opts.reset) { S.posts = []; S.cards.forEach(function (c) { c.el.remove() }); S.cards.clear(); S.ads = []; S.cursor = null; S.hasMore = false; feed.textContent = ''; moreBtn.hidden = true; feed.appendChild(h('p', { class: 'loading', text: 'Cargando…' })); }
     if ((S.tab === 'mios' || S.tab === 'amigos') && !me) { if (tok === S.token) renderFeed(); return; }
     var pg = await fetchPosts(null);
     if (tok !== S.token) return;
     await hydrate(pg.rows);
-    if (opts.reset) S.hasMore = pg.more;
+    if (opts.reset) { S.hasMore = pg.more; S.cursor = pg.cursor; }
     mergePosts(pg.rows);
-    await loadReacts(S.posts.slice(0, 100).map(function (p) { return p.id }));
+    await loadReacts(S.posts.slice(0, 100).map(function (p) { return p.id }).concat(AD_IDS));
     if (tok !== S.token) return;
     renderFeed(); S.last = Date.now();
   } catch (e) {
@@ -456,10 +518,10 @@ async function load(opts) {
   } finally { S.busy = false; }
 }
 async function loadMore() {
-  if (S.busy || !S.posts.length) return; S.busy = true; moreBtn.disabled = true;
+  if (S.busy || !S.cursor) return; S.busy = true; moreBtn.disabled = true;
   try {
-    var pg = await fetchPosts(S.posts[S.posts.length - 1].created_at);
-    await hydrate(pg.rows); S.hasMore = pg.more; mergePosts(pg.rows);
+    var pg = await fetchPosts(S.cursor);
+    await hydrate(pg.rows); S.hasMore = pg.more; S.cursor = pg.cursor || S.cursor; mergePosts(pg.rows);
     await loadReacts(pg.rows.map(function (p) { return p.id })); renderFeed();
   } catch (e) { say('No se pudo cargar más.', true); }
   finally { S.busy = false; moreBtn.disabled = false; }
