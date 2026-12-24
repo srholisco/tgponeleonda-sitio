@@ -1984,7 +1984,7 @@ BD.push(...BDK);
 /* ===== v100: SALON (habitacion tipo 10, $6000): salon de encuentros (mesas) y de eventos (cumpleanos de horas de juego, reuniones, celebraciones, fiestas espontaneas). Casamientos: todavia desactivados (SAL_WED) ===== */
 var SALB={w:['#4a1830','#45152c','#3f1327','#391122','#330f1e','#2d0d1a'],s:'#6b3f26',t:'#4d2a18'};
 var SLR={},SAL_WED=false;
-const SLT=[[.27,.48],[.73,.48],[.27,.63],[.73,.63],[.27,.78],[.73,.78]],SLD={bd:75,ru:75,ce:55,fi:90},SLK=['bd','ru','ce','fi'];
+const SLT=[[.27,.48],[.73,.48],[.27,.63],[.73,.63],[.27,.78],[.73,.78]],SLD={bd:150,ru:150,ce:110,fi:180},SLK=['bd','ru','ce','fi'];
 KRM[10]=['salon'];
 KTG.push([/salon|cumple|brindis|reunion de peces|festejo/i,'salon']);
 TPN.push(['el salon de eventos','salon','salon|cumple|brindis']);
@@ -2050,8 +2050,8 @@ function slEvSay(E){const P=SEV[E.k],cb=E.k=='bd'?slBd(E).filter(o=>E.at.include
  const g=E.at.filter(f=>f!==E.who&&!f.say&&!cb.some(z=>z.f===f));if(g.length){const f=pk2(g);f.say={t:rp(pk2(P.g),o),l:4.5}}}
 function slEvRun(S,E,dt){E.sp-=dt;if(E.sp<=0){E.sp=5+Math.random()*4;slEvSay(E)}
  if(E.k=='fi'){E.dzT-=dt;if(E.dzT<=0){E.dzT=1.2;E.at.forEach(f=>{f.dz=Math.max(f.dz||0,2.5);if(Math.random()<.3)f.dn=Math.random()*4|0})}}
- if(E.k=='bd'&&!E.bl&&E.tt>=44){E.bl=1;E.lit=false;sfx('party');if(E.at.includes(E.who))E.who.say={t:'Soplo!',l:3};E.at.filter(f=>f!==E.who).slice(0,5).forEach((f,i)=>rq.push({f,t:pk2(['Hip hip hurra!','Viva!','Bravo!','Que se cumpla!']),d:.5+i*.5}));for(let i=0;i<10;i++)ptc.push({x:W*.62+(Math.random()-.5)*30,y:H*.3,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,l:1.2,r:10,ri:S.id})}
- if(E.k=='ce'&&!E.tz&&E.tt>=20){E.tz=1;sfx('party');E.at.slice(0,6).forEach((f,i)=>rq.push({f,t:pk2(['Salud!','Chin chin!','Por nosotros!']),d:.4+i*.4}))}
+ if(E.k=='bd'&&!E.bl&&E.tt>=88){E.bl=1;E.lit=false;sfx('party');if(E.at.includes(E.who))E.who.say={t:'Soplo!',l:3};E.at.filter(f=>f!==E.who).slice(0,5).forEach((f,i)=>rq.push({f,t:pk2(['Hip hip hurra!','Viva!','Bravo!','Que se cumpla!']),d:.5+i*.5}));for(let i=0;i<10;i++)ptc.push({x:W*.62+(Math.random()-.5)*30,y:H*.3,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,l:1.2,r:10,ri:S.id})}
+ if(E.k=='ce'&&!E.tz&&E.tt>=40){E.tz=1;sfx('party');E.at.slice(0,6).forEach((f,i)=>rq.push({f,t:pk2(['Salud!','Chin chin!','Por nosotros!']),d:.4+i*.4}))}
  E.mq-=dt;if(E.mq<=0){E.mq=7;const a=E.at.slice().sort(()=>Math.random()-.5);let d=false;for(let i=0;i<a.length&&!d;i++)for(let j=i+1;j<a.length;j++)if(!a[i].say&&!a[j].say&&slStr(a[i],a[j])){slMeet(a[i],a[j]);d=true;break}}}
 function slMeetTick(S,F){const E=S.ev;
  for(let t=0;t<6;t++){const z=F.filter(f=>f.ma=='sa'&&((f.sa/4)|0)==t&&f.sst>=5&&!f.say&&!(E&&E.inv.has(f))&&slAt(f));let d=false;for(let i=0;i<z.length&&!d;i++)for(let j=i+1;j<z.length;j++)if(slStr(z[i],z[j])){slMeet(z[i],z[j]);d=true;break}}}
@@ -2084,7 +2084,7 @@ function salDraw(){const S=slS(ri),E=S.ev,on=E&&E.ph=='on'?E:null,k=on?on.k:null
  const flags=(y0,n,cols)=>{Z('#e8c878',x0+6,y0,x1-x0-12,1);for(let i=0;i<n;i++){const px=x0+10+i*((x1-x0-26)/(n-1)),py=y0+Math.sin(i/(n-1)*Math.PI)*6,c=cols[i%cols.length];Z(c,px,py,7,2);Z(c,px+1,py+2,5,2);Z(c,px+2,py+4,3,2)}};
  const pr=[],prop=f=>pr.push(f);let lec=null;
  if(co>.3){
-  if(E&&E.k=='bd'){flags(86,12,['#ff4fa3','#4dd2ff','#ffd35a','#4cd964','#c05cff']);prop(()=>{Q('#f3e6cf',-22,160,44,16);Q('#e2d0aa',-22,172,44,4);Q('#f7b6c8',-16,150,32,10);Q('#fff2cf',-11,143,22,7);Q('#f78fb0',-6,137,12,6);Q('#fff',-14,152,28,2);Q('#fff',-9,145,18,2);const n=Math.min(5,Math.max(1,E.h||1));for(let i=0;i<n;i++){const c=-5+(n>1?i*10/(n-1):5);Q(['#4dd2ff','#ffd35a','#4cd964','#ff4fa3','#c05cff'][i%5],c,131,2,6);if(E.lit&&Math.sin(T*10+i*2)>-.5)Q('#ffd35a',c,127,2,4);else if(!E.lit&&E.bl&&E.tt<52)Q('rgba(210,210,210,.5)',c-1,122-((T*20+i*5)%10),2,2)}})}
+  if(E&&E.k=='bd'){flags(86,12,['#ff4fa3','#4dd2ff','#ffd35a','#4cd964','#c05cff']);prop(()=>{Q('#f3e6cf',-22,160,44,16);Q('#e2d0aa',-22,172,44,4);Q('#f7b6c8',-16,150,32,10);Q('#fff2cf',-11,143,22,7);Q('#f78fb0',-6,137,12,6);Q('#fff',-14,152,28,2);Q('#fff',-9,145,18,2);const n=Math.min(5,Math.max(1,E.h||1));for(let i=0;i<n;i++){const c=-5+(n>1?i*10/(n-1):5);Q(['#4dd2ff','#ffd35a','#4cd964','#ff4fa3','#c05cff'][i%5],c,131,2,6);if(E.lit&&Math.sin(T*10+i*2)>-.5)Q('#ffd35a',c,127,2,4);else if(!E.lit&&E.bl&&E.tt<104)Q('rgba(210,210,210,.5)',c-1,122-((T*20+i*5)%10),2,2)}})}
   else if(E&&E.k=='ru'){Z('#111',128,76,116,60);Z('#e8f0ff',130,78,112,56);x.font='5px "Press Start 2P",monospace';x.textAlign='center';x.fillStyle='#223';x.fillText('RESULTADOS',Math.round(186*sx),Math.round(88*sy));for(let i=0;i<5;i++){const h=8+((Math.sin(T*.8+i*1.7)+1)*14);Z(['#3a8dff','#e8412f','#4cd964','#ffd35a','#c05cff'][i],140+i*20,132-h,12,h)}Z('#223',136,132,100,1);lec=()=>Q('#6b3f26',slStage()[0]+16,base-10,12,18)}
   else if(E&&E.k=='ce'){flags(80,12,['#ffd35a','#fff2cf','#e8412f','#ffd35a']);x.font='8px "Press Start 2P",monospace';x.textAlign='center';x.fillStyle='#081530';x.fillText('FELICIDADES',cx+1,Math.round(111*sy));x.fillStyle='#ffd35a';x.fillText('FELICIDADES',cx,Math.round(110*sy));prop(()=>{Q('#d9d1ea',-10,150,20,26);Q('#b9b0d2',-10,150,20,3);Q('#ffd35a',-8,128,16,10);Q('#e8b830',-8,134,16,4);Q('#ffd35a',-2,138,4,8);Q('#ffd35a',-7,146,14,4);Q('#ffd35a',-12,130,4,3);Q('#ffd35a',8,130,4,3);if(Math.sin(T*5)>0)Q('#fff',-1,122,2,5)})}
   else if(E&&E.k=='fi'){for(let i=0;i<12;i++)Z('hsl('+((i*30+T*90)%360|0)+',90%,'+(Math.sin(T*6+i)>0?65:35)+'%)',x0+14+i*17,84,6,6);const pu=Math.round(Math.sin(T*9)*1.5);[x0+2,x1-24].forEach(sp=>{Z('#15151c',sp,104,22,48);Z('#2d2d3a',sp+3,128-pu,16,16+pu*2);Z('#4a4a5e',sp+6,131,10,10);Z('#2d2d3a',sp+6,110,10,10);Z('#4a4a5e',sp+8,112,6,6)});prop(()=>{Q('#222',-22,150,44,26);Q('#444',-20,152,40,2);Q('#111',-16,158,12,12);Q('#111',4,158,12,12);Q('#ddd',-12,162,4,4);Q('#ddd',8,162,4,4);Q(Math.sin(T*8)>0?'#4dd2ff':'#ff4fa3',-2,154,4,3)})}}
@@ -2798,4 +2798,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v108 -->
+<!-- tgpeces-version: v109 -->
