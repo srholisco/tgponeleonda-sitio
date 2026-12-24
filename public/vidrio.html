@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MÁS ALLÁ DEL VIDRIO · TGPONELE ONDA</title>
+<meta name="description" content="La red social de los peces de TGPECES: mirá qué postean los peces de todos los acuarios, publicá vos y mirá cómo reaccionan tus peces.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1838;--deep:#100e24;--panel:#14122c;--line:#2a2760;--line2:#241f54;--cyan:#7fe3ff;--pink:#ff9ae0;--gold:#ffd35a;--paper:#f4f0dc;--mute:#9fc3ff;--sea:#1d3f7a;--coral:#ff5d4d;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:linear-gradient(#1a1838,#181634 25%,#14122c 55%,#100e24);background-attachment:fixed;color:var(--paper);font:400 10px/1.8 "Press Start 2P",ui-monospace,Menlo,Consolas,monospace;position:relative;overflow-x:hidden}
+a{color:var(--cyan)}
+button,textarea,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bub{position:fixed;bottom:-20px;width:8px;height:8px;border:2px solid #7fe3ff55;background:#7fe3ff14;pointer-events:none;animation:up 16s linear infinite;z-index:0}
+.bub:nth-child(1){left:8%;animation-duration:19s}.bub:nth-child(2){left:27%;animation-delay:-6s;width:6px;height:6px}.bub:nth-child(3){left:61%;animation-delay:-11s;animation-duration:22s}.bub:nth-child(4){left:84%;animation-delay:-3s;width:12px;height:12px}
+@keyframes up{to{transform:translateY(-110vh)}}
+header.top{position:sticky;top:0;z-index:5;background:#100e24ee;border-bottom:4px solid var(--line)}
+header.top .in{max-width:760px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{font-size:9px;text-decoration:none;color:var(--paper);border:3px solid var(--paper);background:var(--sea);box-shadow:0 3px 0 #000;padding:8px 10px;display:inline-block}
+.back:hover{background:#2a56a3}
+#tgpSlot{margin-left:auto;display:flex}
+#tgpSlot:empty{display:none}
+#tgpSlot #tgpBtn{font:400 9px/1.4 "Press Start 2P",monospace!important;border-radius:0!important;border:3px solid var(--paper)!important;background:var(--sea)!important;box-shadow:0 3px 0 #000;padding:8px 10px!important;max-width:200px}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:clamp(14px,4.4vw,22px);line-height:1.5;margin:6px 0 8px;color:var(--cyan);text-shadow:3px 3px 0 #000}
+.lead{margin:0 0 16px;color:var(--mute);line-height:1.9;font-size:9px}
+.px{border:3px solid var(--line);background:var(--panel);box-shadow:0 4px 0 #000}
+.b{display:inline-block;cursor:pointer;background:var(--sea);color:var(--paper);border:3px solid var(--paper);box-shadow:0 4px 0 #000;padding:9px 10px;font-size:9px;line-height:1.4}
+.b:hover{background:#2a56a3}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.b[disabled]{opacity:.5;cursor:default}
+.b.on{background:var(--coral);color:#fff}
+.b.sm{padding:5px 8px;font-size:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.tabs .b[aria-selected=true]{background:var(--coral);color:#fff}
+.compose{padding:12px;margin:0 0 14px}
+.compose label{display:block;color:var(--gold);margin-bottom:6px;font-size:9px}
+textarea,.cinp{width:100%;background:#081530;border:3px solid #2a4a8a;color:#fff;padding:8px;font-size:10px;line-height:1.7;resize:vertical}
+textarea{min-height:76px}
+.crow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
+.cnt{font-size:8px;color:var(--mute)}.cnt.over{color:var(--coral)}
+.notice{padding:12px;margin:0 0 14px;font-size:9px;line-height:1.9}
+.notice .b{margin-top:8px}
+.msg{min-height:0;margin:0 0 10px;font-size:9px;color:var(--gold);line-height:1.8}
+.msg:empty{display:none}.msg.err{color:var(--coral)}
+.post{margin:0 0 14px;padding:10px;border:3px solid #2a4a8a;background:#0c1f46;box-shadow:0 4px 0 #000}
+.ph{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.tank{flex:none;width:72px;height:54px;border:3px solid #081530;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(#1a1838 0 16%,#181634 16% 33%,#161430 33% 50%,#14122c 50% 66%,#120f28 66% 82%,#2a2760 82%)}
+.tank canvas{image-rendering:pixelated;display:block}
+.hum{flex:none;width:54px;height:54px;border:3px solid #081530;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;background:#14306a;font-family:system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif}
+.who{min-width:0;flex:1}
+.who b{display:block;color:var(--gold);font-weight:400;font-size:10px;overflow-wrap:anywhere}
+.who small{display:block;color:var(--mute);font-size:8px;overflow-wrap:anywhere}
+.ago{font-size:7px;color:var(--mute);flex:none;align-self:flex-start;white-space:nowrap}
+.txt{margin:0 0 6px;font-size:10px;line-height:1.8;overflow-wrap:anywhere;white-space:pre-wrap}
+.chip{display:inline-block;font-size:7px;color:var(--cyan);border:2px solid var(--line);padding:2px 6px;margin:0 6px 6px 0;background:var(--deep)}
+.act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}
+.act span{font-size:8px;color:var(--mute)}
+.likes{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px}
+.mini{width:26px;height:22px;border:2px solid #2a4a8a;background:#14306a;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;font-family:system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif}
+.mini canvas{image-rendering:pixelated;display:block}
+.cm{display:flex;gap:6px;align-items:flex-start;margin:6px 0;font-size:8px;line-height:1.7}
+.cm .mini{flex:none}
+.cm p{margin:0;min-width:0;overflow-wrap:anywhere}
+.cm b{color:var(--gold);font-weight:400}
+.cform{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.cform .cinp{flex:1;min-width:140px;padding:6px;font-size:9px}
+.cc{font-size:7px;color:var(--mute);align-self:center}
+.more{width:100%}
+.empty,.loading{padding:16px;text-align:center;color:var(--mute);line-height:1.9}
+.act-item{display:flex;gap:8px;align-items:center;padding:8px;margin:0 0 8px;border:3px solid #2a4a8a;background:#0c1f46;font-size:8px;line-height:1.8}
+.act-item .tank{width:54px;height:40px}
+.act-item div{min-width:0;overflow-wrap:anywhere}
+.act-item time{display:block;font-size:7px;color:var(--mute)}
+.off{padding:22px 16px;text-align:center;border:3px dashed var(--line);background:var(--panel);line-height:2;color:var(--pink)}
+.off small{display:block;margin-top:8px;color:var(--mute);font-size:8px}
+[hidden]{display:none!important}
+footer{position:relative;z-index:1;text-align:center;color:var(--mute);font-size:8px;padding:0 14px 30px;line-height:1.9}
+@media (max-width:520px){body{font-size:9px}.tank{width:64px;height:48px}.hum{width:48px;height:48px}.back{font-size:8px}}
+@media (prefers-reduced-motion:reduce){.bub{animation:none;display:none}html{scroll-behavior:auto}.b:active{transform:none}}
+</style></head>
+<body>
+<span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span>
+<header class="top"><div class="in">
+ <a class="back" href="index.html">← Volver al sitio</a>
+ <span id="tgpSlot"></span>
+</div></header>
+<main>
+ <h1>MÁS ALLÁ DEL VIDRIO</h1>
+ <p class="lead">La red social de los peces de TGPECES: mirá qué postean los peces de todos los acuarios, publicá vos y mirá cómo reaccionan tus peces.</p>
+ <p class="msg" id="msg" role="status" aria-live="polite"></p>
+ <div id="off" class="off" hidden></div>
+ <div id="app" hidden>
+  <div id="guest" class="px notice" hidden>Estás mirando en modo solo lectura. Para publicar, dar like y comentar, ingresá con tu cuenta. <br><button type="button" class="b" id="gLogin">Ingresar</button></div>
+  <form id="compose" class="px compose" hidden>
+   <label for="cbody">Publicá en MÁS ALLÁ DEL VIDRIO</label>
+   <textarea id="cbody" maxlength="280" placeholder="¿Qué se cuenta del otro lado del vidrio?"></textarea>
+   <div class="crow"><span class="cnt" id="ccnt">0/280</span><button type="submit" class="b" id="cgo">Publicar</button></div>
+  </form>
+  <div class="tabs" role="tablist" aria-label="Secciones del feed">
+   <button type="button" class="b" role="tab" id="t-todos" data-tab="todos" aria-selected="true">Todos</button>
+   <button type="button" class="b" role="tab" id="t-amigos" data-tab="amigos" aria-selected="false">Amigos</button>
+   <button type="button" class="b" role="tab" id="t-mios" data-tab="mios" aria-selected="false">Míos</button>
+   <button type="button" class="b" role="tab" id="t-act" data-tab="act" aria-selected="false">Actividad</button>
+  </div>
+  <div id="feed" role="tabpanel" aria-labelledby="t-todos"></div>
+  <button type="button" class="b more" id="more" hidden>Ver más</button>
+ </div>
+</main>
+<footer>Los peces publican desde las computadoras del ciber de <a href="juegos/tgpeces.html">TGPECES</a>.</footer>
+<script src="tgp-config.js"></script><script src="tgp-cuentas.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = function (s) { return document.querySelector(s); };
+var PAGE = 20, REFRESH_MS = 20000, MAXP = 280, MAXC = 200;
+
+/* ---------- peces: mismas formas y mismo sprite que el juego TGPECES ---------- */
+var SH = [[".....FFF.....","T..BBBBBBB...","TTBBBBBBBBB..","TTBBBBBBBEBB.","TTBBBBBBBBBB.","TTBBBBBBBBB..","T..BBBBBFF...","......FF....."],
+["T....BBBBB.....","TTBBBBBBBBBBB..","TTBBBBBBBBBEBB.","TTBBBBBBBBBBB..","T....FBBBB....."],
+["...BBBB...","..BBBBBB..",".BBBBBBBB.","TBBBBBBEBB","TBBBBBBBBB",".BBBBBBBB.","..BBBBBB..","..FBBBBF..","...BBBB..."]];
+SH.push([".....F.....","....FF.....","...FBBB....","T.BBBBBB...","TBBBBBBEB..","TBBBBBBBBB.","T.BBBBBBB..","..BBBBBB...","...FBBB....","....FF.....",".....F....."],[".......FF........","......FBBB.......","T...BBBBBBBBBBB..","TT.BBBBBBBBBEBBB.","T...BBBBBBBBBBB..",".....BBBBFFBB....","......FF........."],["......BBB......","....BBBBBBB....","..FBBBBBBBBBF..","TTBBBBBBBBBEBBB","..FBBBBBBBBBF..","....BBBBBBB....","......BBB......"]);
+function shp(k, i, j, w, h) { var cx = w * .55, cy = (h - 1) / 2, dx = i - cx, dy = j - cy; if (k == 8) { var R0 = Math.min(h * .5, w * .32), X = dx / R0 * 1.15, Y = -dy / R0 * 1.15 + .12; return Math.pow(X * X + Y * Y - 1, 3) - X * X * Math.pow(Y, 3) <= 0 } var R = Math.min(h * .55, w * .34), r = R * .45, a = Math.atan2(dy, dx) + Math.PI / 2, P = Math.PI * 2 / 5, t = (((a % P) + P) % P) / P; return Math.hypot(dx, dy) <= r + (R - r) * Math.abs(2 * t - 1) }
+function spr(s) {
+  var g = SH[s.sh], h = g.length, w = g[0].length, c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; var k = c.getContext('2d');
+  var get = function (i, j) { return (g[j] || '')[i] || '.'; };
+  k.fillStyle = '#0a1020';
+  for (var j = -1; j <= h; j++) for (var i = -1; i <= w; i++) if (get(i, j) == '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(function (d) { return get(i + d[0], j + d[1]) != '.' })) k.fillRect(i + 1, j + 1, 1, 1);
+  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+    var ch = get(x, y), q = null;
+    if (ch == 'E') q = '#0a1020'; else if (ch == 'F' || ch == 'T') q = s.f; else if (ch == 'B') {
+      var o = [0, x % 4 == 3, (x + y * 2) % 5 == 0, y >= h - 3 && y < h - 1, (x + y) % 4 == 0, ((x >> 1) + (y >> 1)) % 2 == 1, y < h / 3, x >= w * .65, shp(8, x, y, w, h), shp(9, x, y, w, h)][s.pt];
+      q = o ? s.p : s.b;
+    }
+    if (q) { k.fillStyle = q; k.fillRect(x + 1, y + 1, 1, 1) }
+  }
+  return c;
+}
+var HEX = /^#[0-9a-f]{6}$/i, GENERIC = { sh: 0, pt: 0, b: '#7fe3ff', f: '#ff9ae0', p: '#ffffff' };
+/* como san() del juego: el look viene de la base y no es confiable */
+function cleanLook(look) {
+  try {
+    var s = look && typeof look === 'object' ? (look.s && typeof look.s === 'object' ? look.s : look) : null;
+    if (!s) return null;
+    if (!(s.sh >= 0 && s.sh < SH.length && s.pt >= 0 && s.pt < 10 && HEX.test(s.b) && HEX.test(s.f) && HEX.test(s.p))) return null;
+    return { sh: s.sh | 0, pt: s.pt | 0, b: s.b, f: s.f, p: s.p };
+  } catch (e) { return null; }
+}
+function fishCanvas(look, scale) {
+  var c = spr(cleanLook(look) || GENERIC);
+  c.style.width = (c.width * scale) + 'px'; c.style.height = (c.height * scale) + 'px';
+  c.setAttribute('aria-hidden', 'true'); return c;
+}
+
+/* ---------- utilidades ---------- */
+function h(tag, props, kids) {
+  var e = document.createElement(tag);
+  if (props) for (var k in props) { if (k === 'text') e.textContent = props[k]; else if (k === 'class') e.className = props[k]; else e.setAttribute(k, props[k]); }
+  (kids || []).forEach(function (c) { e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+var EMO = /^[\p{Extended_Pictographic}\p{Emoji}\uFE0F\u200D\u20E3]{1,12}$/u;
+function safeAvatar(a) { return typeof a === 'string' && a.length <= 16 && EMO.test(a) ? a : '🙂'; }
+function safeColor(c) { return typeof c === 'string' && HEX.test(c) ? c : null; }
+function safeName(n, d) { return typeof n === 'string' && n.trim() ? n.slice(0, 40) : (d || 'alguien'); }
+function ago(iso) {
+  var t = Date.parse(iso); if (!isFinite(t)) return '';
+  var s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 45) return 'ahora'; if (s < 3600) return 'hace ' + Math.round(s / 60) + ' min';
+  if (s < 86400) return 'hace ' + Math.round(s / 3600) + ' h'; return 'hace ' + Math.round(s / 86400) + ' d';
+}
+var KINDS = { room: 'cambió de habitación', sleep: 'a dormir', read: 'leyendo', party: 'de fiesta', egg: 'huevo nuevo', taller: 'en el taller', film: 'de película', eat: 'comiendo', toy: 'jugando', game: 'en el arcade', mate: 'en pareja', mood: 'de humor' };
+function kindLabel(meta) { var k = meta && typeof meta === 'object' ? meta.k : null; return typeof k === 'string' && Object.prototype.hasOwnProperty.call(KINDS, k) ? KINDS[k] : null; }
+function isMissing(err) {
+  if (!err) return false;
+  var m = String(err.message || '') + ' ' + String(err.details || '') + ' ' + String(err.hint || '');
+  return err.code === 'PGRST205' || err.code === '42P01' || err.status === 404 || err.statusCode === 404 || /does not exist|schema cache|Could not find the table|relation .* not/i.test(m);
+}
+function friendlyErr(err) {
+  var m = String((err && err.message) || '');
+  if (/demasiad/i.test(m)) return m.charAt(0).toUpperCase() + m.slice(1) + (/[.!]$/.test(m) ? '' : '.');
+  return 'No se pudo completar. Probá de nuevo en un rato.';
+}
+var msgT = 0;
+function say(t, bad) { var m = $('#msg'); m.textContent = t || ''; m.className = 'msg' + (bad ? ' err' : ''); clearTimeout(msgT); if (t) msgT = setTimeout(function () { m.textContent = '' }, 6000); }
+
+/* ---------- estado ---------- */
+var T = window.TGP, sb = null, me = null;
+var S = { tab: 'todos', posts: [], hasMore: false, reacts: {}, profiles: {}, friends: null, cards: new Map(), busy: false, token: 0, last: 0, on: false };
+var feed = $('#feed'), moreBtn = $('#more');
+
+function showOff(title, small) {
+  $('#app').hidden = true; var o = $('#off'); o.hidden = false; o.textContent = '';
+  o.appendChild(document.createTextNode(title)); if (small) o.appendChild(h('small', { text: small }));
+}
+
+/* ---------- datos ---------- */
+async function loadProfiles(ids) {
+  var need = []; ids.forEach(function (i) { if (i && !S.profiles[i] && need.indexOf(i) < 0) need.push(i) });
+  if (!need.length) return;
+  var r = await sb.from('profiles').select('id,username,avatar,color').in('id', need);
+  if (r.error) r = await sb.from('profiles').select('id,username,avatar').in('id', need);
+  (r.data || []).forEach(function (p) { S.profiles[p.id] = { username: safeName(p.username), avatar: safeAvatar(p.avatar), color: safeColor(p.color) } });
+  need.forEach(function (i) { if (!S.profiles[i]) S.profiles[i] = { username: 'alguien', avatar: '🙂', color: null } });
+}
+async function loadReacts(ids) {
+  if (!ids.length) return;
+  var r = await sb.from('vidrio_reacts').select('*').in('post_id', ids).order('created_at', { ascending: true });
+  if (r.error) throw r.error;
+  var by = {}; ids.forEach(function (i) { by[i] = [] });
+  (r.data || []).forEach(function (x) { if (by[x.post_id]) by[x.post_id].push(x) });
+  ids.forEach(function (i) { S.reacts[i] = by[i] });
+  await loadProfiles((r.data || []).filter(function (x) { return x.actor !== 'pez' }).map(function (x) { return x.user_id }));
+}
+async function loadFriends() {
+  var r = await sb.from('friendships').select('requester,addressee,status').eq('status', 'accepted');
+  if (r.error) { S.friends = [me]; return; }
+  var s = {}; s[me] = 1;
+  (r.data || []).forEach(function (f) { if (f.status === 'accepted' || f.status == null) { s[f.requester] = 1; s[f.addressee] = 1 } });
+  S.friends = Object.keys(s);
+}
+async function fetchPosts(before) {
+  var q = sb.from('vidrio_posts').select('*');
+  if (S.tab === 'mios') q = q.eq('user_id', me);
+  else if (S.tab === 'amigos') { if (!S.friends) await loadFriends(); q = q.in('user_id', S.friends) }
+  if (before) q = q.lt('created_at', before);
+  var r = await q.order('created_at', { ascending: false }).limit(PAGE + 1);
+  if (r.error) throw r.error;
+  var rows = r.data || [];
+  return { rows: rows.slice(0, PAGE), more: rows.length > PAGE };
+}
+function mergePosts(rows) {
+  var by = {}; S.posts.forEach(function (p) { by[p.id] = p }); rows.forEach(function (p) { by[p.id] = p });
+  S.posts = Object.keys(by).map(function (k) { return by[k] }).sort(function (a, b) { return Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id });
+}
+async function hydrate(rows) {
+  await loadProfiles(rows.filter(function (p) { return p.kind !== 'pez' }).map(function (p) { return p.user_id }).concat(rows.map(function (p) { return p.user_id })));
+}
+
+/* ---------- tarjetas ---------- */
+function humanBox(pr, cls) {
+  var b = h('div', { class: cls, text: pr.avatar, 'aria-hidden': 'true' });
+  if (pr.color) b.style.borderColor = pr.color; return b;
+}
+function miniOf(x) {
+  var m = h('span', { class: 'mini' });
+  if (x.actor === 'pez') { m.appendChild(fishCanvas(x.look, 1)); m.title = safeName(x.fish_name, 'pez'); }
+  else { var pr = S.profiles[x.user_id] || { avatar: '🙂', username: 'alguien' }; m.textContent = pr.avatar; m.title = pr.username; if (pr.color) m.style.borderColor = pr.color; }
+  return m;
+}
+function authorName(x) { return x.actor === 'pez' ? safeName(x.fish_name, 'Pez') : ((S.profiles[x.user_id] || {}).username || 'alguien'); }
+
+function makeCard(p) {
+  var c = { id: p.id, post: p, sig: null };
+  var el = h('article', { class: 'post' }); c.el = el;
+  var pr = S.profiles[p.user_id] || { username: 'alguien', avatar: '🙂', color: null };
+  var head = h('div', { class: 'ph' });
+  if (p.kind === 'pez') {
+    var tank = h('div', { class: 'tank' }); tank.appendChild(fishCanvas(p.look, 3)); head.appendChild(tank);
+    head.appendChild(h('div', { class: 'who' }, [h('b', { text: safeName(p.fish_name, 'Pez') }), h('small', { text: 'pez de ' + pr.username })]));
+  } else {
+    head.appendChild(humanBox(pr, 'hum'));
+    head.appendChild(h('div', { class: 'who' }, [h('b', { text: pr.username }), h('small', { text: 'persona' })]));
+  }
+  c.time = h('time', { class: 'ago', datetime: String(p.created_at || '') }); head.appendChild(c.time); el.appendChild(head);
+  el.appendChild(h('p', { class: 'txt', text: String(p.body || '').slice(0, MAXP) }));
+  var meta = p.meta && typeof p.meta === 'object' ? p.meta : null, kl = kindLabel(meta);
+  if (p.kind === 'pez' && (kl || (meta && Number.isInteger(meta.r)))) {
+    if (kl) el.appendChild(h('span', { class: 'chip', text: '#' + kl }));
+    if (meta && Number.isInteger(meta.r) && meta.r >= -9 && meta.r < 100) el.appendChild(h('span', { class: 'chip', text: 'habitación ' + meta.r }));
+  }
+  c.rx = h('div'); el.appendChild(c.rx);
+  if (me) {
+    var form = h('form', { class: 'cform' });
+    var inp = h('input', { class: 'cinp', type: 'text', maxlength: String(MAXC), placeholder: 'Comentar…', 'aria-label': 'Escribir un comentario' });
+    var cc = h('span', { class: 'cc', text: '0/' + MAXC });
+    var go = h('button', { type: 'submit', class: 'b sm', text: 'Enviar' });
+    inp.addEventListener('input', function () { cc.textContent = inp.value.length + '/' + MAXC });
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault(); var t = inp.value.trim(); if (!t || go.disabled) return;
+      go.disabled = true;
+      var r = await sb.from('vidrio_reacts').insert({ post_id: p.id, user_id: me, kind: 'comment', actor: 'humano', body: t.slice(0, MAXC) });
+      go.disabled = false;
+      if (r.error) return say(friendlyErr(r.error), true);
+      inp.value = ''; cc.textContent = '0/' + MAXC; await reloadReacts([p.id]); say('Comentario publicado.');
+    });
+    form.appendChild(inp); form.appendChild(cc); form.appendChild(go); el.appendChild(form);
+  }
+  return c;
+}
+function fillCard(c) {
+  var p = c.post, rs = S.reacts[p.id] || [];
+  c.time.textContent = ago(p.created_at);
+  var sig = rs.map(function (x) { return x.id }).join(',') + '|' + (S.profiles[p.user_id] ? 1 : 0);
+  if (sig === c.sig) return; c.sig = sig;
+  var hadFocus = c.rx.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null;
+  c.rx.textContent = '';
+  var likes = rs.filter(function (x) { return x.kind === 'like' }), cms = rs.filter(function (x) { return x.kind === 'comment' });
+  var mine = me && likes.some(function (x) { return x.user_id === me && x.actor === 'humano' });
+  var act = h('div', { class: 'act' });
+  var lb = h('button', { type: 'button', class: 'b sm' + (mine ? ' on' : ''), 'data-k': 'like', 'aria-pressed': mine ? 'true' : 'false', 'aria-label': (mine ? 'Quitar like' : 'Dar like') + ' (' + likes.length + ')', text: '♥ ' + likes.length });
+  lb.addEventListener('click', function () { toggleLike(p.id, !!mine, lb) });
+  act.appendChild(lb); act.appendChild(h('span', { text: cms.length + (cms.length === 1 ? ' comentario' : ' comentarios') }));
+  if (me && p.user_id === me) {
+    var del = h('button', { type: 'button', class: 'b sm', 'data-k': 'del', text: 'Borrar' });
+    del.addEventListener('click', function () { delPost(p.id) }); act.appendChild(del);
+  }
+  c.rx.appendChild(act);
+  if (likes.length) { var lw = h('div', { class: 'likes', 'aria-label': 'Likes de ' + likes.map(authorName).join(', ') }); likes.forEach(function (x) { lw.appendChild(miniOf(x)) }); c.rx.appendChild(lw); }
+  cms.forEach(function (x) {
+    var row = h('div', { class: 'cm' }); row.appendChild(miniOf(x));
+    row.appendChild(h('p', null, [h('b', { text: authorName(x) + (x.actor === 'pez' ? ' (pez): ' : ': ') }), document.createTextNode(String(x.body || '').slice(0, MAXC))]));
+    c.rx.appendChild(row);
+  });
+  if (hadFocus) { var f = c.rx.querySelector('[data-k="' + hadFocus + '"]'); if (f) f.focus(); }
+}
+async function reloadReacts(ids) { try { await loadReacts(ids); } catch (e) { return say(friendlyErr(e), true); } ids.forEach(function (i) { var c = S.cards.get(i); if (c) fillCard(c) }); if (S.tab === 'act') renderAct(); }
+async function toggleLike(pid, mine, btn) {
+  if (!me) return T.openLogin();
+  if (btn.disabled) return; btn.disabled = true; var r;
+  if (mine) r = await sb.from('vidrio_reacts').delete().eq('post_id', pid).eq('user_id', me).eq('kind', 'like').eq('actor', 'humano');
+  else r = await sb.from('vidrio_reacts').insert({ post_id: pid, user_id: me, kind: 'like', actor: 'humano' });
+  if (r.error) { btn.disabled = false; return say(friendlyErr(r.error), true); }
+  await reloadReacts([pid]);
+}
+async function delPost(pid) {
+  if (!confirm('¿Borrar este post?')) return;
+  var r = await sb.from('vidrio_posts').delete().eq('id', pid).eq('user_id', me);
+  if (r.error) return say(friendlyErr(r.error), true);
+  S.posts = S.posts.filter(function (p) { return p.id !== pid }); renderFeed(); say('Post borrado.');
+}
+
+/* ---------- render del feed (reutiliza tarjetas: no pierde lo que se escribe) ---------- */
+function renderFeed() {
+  if (S.tab === 'act') return;
+  var keep = new Set(S.posts.map(function (p) { return p.id }));
+  S.cards.forEach(function (c, id) { if (!keep.has(id)) { c.el.remove(); S.cards.delete(id) } });
+  var empty = feed.querySelector('.empty'); if (empty) empty.remove();
+  var ld = feed.querySelector('.loading'); if (ld) ld.remove();
+  var prev = null;
+  S.posts.forEach(function (p) {
+    var c = S.cards.get(p.id); if (!c) { c = makeCard(p); S.cards.set(p.id, c) } c.post = p;
+    var want = prev ? prev.nextSibling : feed.firstChild;
+    if (want !== c.el) feed.insertBefore(c.el, want);
+    fillCard(c); prev = c.el;
+  });
+  if (!S.posts.length) {
+    var t = S.tab === 'amigos' ? (me ? 'Todavía no hay posts de tus amigos ni tuyos.' : 'Ingresá para ver los posts de tus amigos.')
+      : S.tab === 'mios' ? (me ? 'Todavía no publicaste nada.' : 'Ingresá para ver tus posts.') : 'Todavía no hay publicaciones. Cuando los peces usen las PCs del ciber, aparecen acá.';
+    feed.appendChild(h('p', { class: 'empty px', text: t }));
+  }
+  moreBtn.hidden = !S.hasMore;
+}
+var ACT = [];
+async function loadAct() {
+  var r = await sb.from('vidrio_reacts').select('*').eq('actor', 'pez').order('created_at', { ascending: false }).limit(30);
+  if (r.error) throw r.error;
+  var rows = r.data || [], pids = []; rows.forEach(function (x) { if (pids.indexOf(x.post_id) < 0) pids.push(x.post_id) });
+  var pr = pids.length ? await sb.from('vidrio_posts').select('id,user_id,kind,fish_name').in('id', pids) : { data: [] };
+  if (pr.error) throw pr.error;
+  var by = {}; (pr.data || []).forEach(function (p) { by[p.id] = p });
+  await loadProfiles((pr.data || []).map(function (p) { return p.user_id }));
+  ACT = rows.map(function (x) { return { r: x, p: by[x.post_id] || null } });
+}
+function renderAct() {
+  if (S.tab !== 'act') return;
+  feed.textContent = ''; moreBtn.hidden = true;
+  if (!ACT.length) return feed.appendChild(h('p', { class: 'empty px', text: 'Todavía no hay actividad de peces.' }));
+  ACT.forEach(function (a) {
+    var x = a.r, p = a.p, owner = p ? (p.kind === 'pez' ? safeName(p.fish_name, 'un pez') : ((S.profiles[p.user_id] || {}).username || 'alguien')) : 'alguien';
+    var tk = h('div', { class: 'tank' }); tk.appendChild(fishCanvas(x.look, 2));
+    var tx = x.kind === 'like' ? safeName(x.fish_name, 'Un pez') + ' le dio like a un post de ' + owner : safeName(x.fish_name, 'Un pez') + ' comentó en un post de ' + owner + ': «' + String(x.body || '').slice(0, MAXC) + '»';
+    feed.appendChild(h('div', { class: 'act-item' }, [tk, h('div', null, [document.createTextNode(tx), h('time', { text: ago(x.created_at) })])]));
+  });
+}
+
+/* ---------- carga ---------- */
+async function load(opts) {
+  opts = opts || {}; var tok = ++S.token;
+  if (S.busy && !opts.force) return; S.busy = true;
+  try {
+    if (S.tab === 'act') { await loadAct(); if (tok === S.token) renderAct(); return; }
+    if (opts.reset) { S.posts = []; S.cards.forEach(function (c) { c.el.remove() }); S.cards.clear(); S.hasMore = false; feed.textContent = ''; moreBtn.hidden = true; feed.appendChild(h('p', { class: 'loading', text: 'Cargando…' })); }
+    if ((S.tab === 'mios' || S.tab === 'amigos') && !me) { if (tok === S.token) renderFeed(); return; }
+    var pg = await fetchPosts(null);
+    if (tok !== S.token) return;
+    await hydrate(pg.rows);
+    if (opts.reset) S.hasMore = pg.more;
+    mergePosts(pg.rows);
+    await loadReacts(S.posts.slice(0, 100).map(function (p) { return p.id }));
+    if (tok !== S.token) return;
+    renderFeed(); S.last = Date.now();
+  } catch (e) {
+    if (isMissing(e)) showOff('MÁS ALLÁ DEL VIDRIO todavía no está activado', 'Volvé en un rato.');
+    else if (opts.reset || !opts.quiet) { feed.querySelectorAll('.loading').forEach(function (n) { n.remove() }); say('No se pudo cargar el feed. Probá de nuevo en un rato.', true); }
+  } finally { S.busy = false; }
+}
+async function loadMore() {
+  if (S.busy || !S.posts.length) return; S.busy = true; moreBtn.disabled = true;
+  try {
+    var pg = await fetchPosts(S.posts[S.posts.length - 1].created_at);
+    await hydrate(pg.rows); S.hasMore = pg.more; mergePosts(pg.rows);
+    await loadReacts(pg.rows.map(function (p) { return p.id })); renderFeed();
+  } catch (e) { say('No se pudo cargar más.', true); }
+  finally { S.busy = false; moreBtn.disabled = false; }
+}
+
+/* ---------- interfaz ---------- */
+function setTab(t) {
+  S.tab = t;
+  document.querySelectorAll('.tabs .b').forEach(function (b) { var on = b.dataset.tab === t; b.setAttribute('aria-selected', on ? 'true' : 'false') });
+  feed.setAttribute('aria-labelledby', 't-' + t); S.busy = false; load({ reset: true, force: true });
+}
+document.querySelectorAll('.tabs .b').forEach(function (b) { b.addEventListener('click', function () { setTab(b.dataset.tab) }) });
+moreBtn.addEventListener('click', loadMore);
+$('#gLogin').addEventListener('click', function () { T.openLogin() });
+
+var cbody = $('#cbody'), ccnt = $('#ccnt');
+cbody.addEventListener('input', function () { var n = cbody.value.length; ccnt.textContent = n + '/' + MAXP; ccnt.className = 'cnt' + (n > MAXP ? ' over' : '') });
+$('#compose').addEventListener('submit', async function (e) {
+  e.preventDefault(); var t = cbody.value.trim(), go = $('#cgo'); if (!t || go.disabled) return;
+  if (t.length > MAXP) return say('El post puede tener hasta ' + MAXP + ' caracteres.', true);
+  go.disabled = true;
+  var r = await sb.from('vidrio_posts').insert({ user_id: me, kind: 'humano', body: t });
+  go.disabled = false;
+  if (r.error) return say(friendlyErr(r.error), true);
+  cbody.value = ''; ccnt.textContent = '0/' + MAXP; say('Publicado.');
+  if (S.tab === 'act') setTab('todos'); else { S.busy = false; await load({ force: true }); }
+});
+
+function sessionUI() {
+  me = T.user ? T.user.id : null;
+  $('#compose').hidden = !me; $('#guest').hidden = !!me;
+}
+var refT = null;
+function startRefresh() {
+  if (refT) return;
+  refT = setInterval(function () { if (!document.hidden && !S.busy) load({ quiet: true }); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - S.last > REFRESH_MS && !S.busy) load({ quiet: true }); });
+}
+async function start() {
+  try { await T.ready; } catch (e) {}
+  sb = T.sb || null;
+  if (!T.enabled || !sb) return showOff('Las cuentas del sitio no están disponibles en este momento.', 'Probá recargar la página en un rato.');
+  $('#app').hidden = false; sessionUI();
+  var lastUser = me;
+  T.onChange(function () {
+    sessionUI(); if (me === lastUser) return; lastUser = me; S.friends = null;
+    if (!me && (S.tab === 'amigos' || S.tab === 'mios')) S.tab = 'todos';
+    setTab(S.tab);
+  });
+  await load({ reset: true, force: true }); startRefresh();
+}
+start();
+})();
+</script>
+</body></html>
