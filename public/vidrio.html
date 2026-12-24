@@ -175,6 +175,13 @@ var PAL = {
 /* como cybPal() del juego: r<0 cafetería, 0 acuario (Mar), 1 biblioteca, 2..9 cada sala */
 function cybPal(r) { return r == 9 ? PAL[9] : r == 8 ? PAL[8] : r == 7 ? PAL[7] : r == 6 ? PAL[6] : r == 5 ? PAL[5] : r == 4 ? PAL[4] : r == 3 ? PAL[3] : r == 2 ? PAL[2] : r > 0 ? PAL[1] : r < 0 ? PAL[-1] : PAL[0]; }
 /* la base no es confiable: ik y r se validan; semilla y orientación con la misma regla para todos */
+var PERSON_ROWS = ['..hhhhh..', '.hhhhhhh.', '.hkhhhkh.', '.hhhhhhh.', '..hhhhh..', '.bbbbbbb.', 'bbbbbbbbb', 'bbbbbbbbb', 'bb.bbb.bb', '...bbb...', '..bb.bb..'], PERSON_COL = { h: '#ffcf9f', k: '#222', b: '#7fe3ff' }, personCv = null;
+function personSpr() {
+  if (personCv) return personCv;
+  var c = document.createElement('canvas'); c.width = 11; c.height = 13; var k = c.getContext('2d');
+  PERSON_ROWS.forEach(function (r, j) { for (var i = 0; i < r.length; i++) { if (r[i] === '.') continue; k.fillStyle = PERSON_COL[r[i]]; k.fillRect(i + 1, j + 1, 1, 1) } });
+  return (personCv = c);
+}
 function postImg(p) {
   var meta = p.meta && typeof p.meta === 'object' ? p.meta : {};
   var ik = typeof meta.ik === 'string' && Object.prototype.hasOwnProperty.call(ICN, meta.ik) ? meta.ik : 'star';
@@ -191,7 +198,7 @@ function postImg(p) {
   for (var i = 0; i < 7; i++) { k.fillStyle = 'rgba(255,255,255,.35)'; k.fillRect(rs(i) * w | 0, rs(i + 9) * (hgt - 14) | 0, 2, 2) }
   var ic = ICN[ik], rows = ic[0], cm = ic[1], sc = 4, iw = rows[0].length * sc, ix = fl ? w - iw - 6 : 6, iy = 8;
   rows.forEach(function (row, j) { for (var x = 0; x < row.length; x++) { var ch = row[x]; if (ch == '.') continue; k.fillStyle = cm[ch] || (ch == 'd' && RCo[r]) || '#fff'; k.fillRect(ix + x * sc, iy + j * sc, sc, sc) } });
-  var c = spr(cleanLook(p.look) || GENERIC), s2 = Math.max(1, Math.min(4, Math.floor(Math.min(40 / c.width, 30 / c.height))));
+  var c = p.kind === 'pez' ? spr(cleanLook(p.look) || GENERIC) : personSpr(), s2 = Math.max(1, Math.min(4, Math.floor(Math.min(40 / c.width, 30 / c.height))));
   var fw = c.width * s2, fh = c.height * s2, fx = fl ? 8 : w - fw - 8, fy = hgt - 10 - fh - 4 + ((rs(3) * 6) | 0);
   k.save(); if (fl) { k.drawImage(c, fx, fy, fw, fh) } else { k.translate(fx + fw, fy); k.scale(-1, 1); k.drawImage(c, 0, 0, fw, fh) } k.restore();
   q.className = 'pimg'; q.setAttribute('role', 'img'); q.setAttribute('aria-label', 'Imagen del post'); return q;
@@ -308,7 +315,7 @@ function makeCard(p) {
     head.appendChild(h('div', { class: 'who' }, [h('b', { text: pr.username }), h('small', { text: 'persona' })]));
   }
   c.time = h('time', { class: 'ago', datetime: String(p.created_at || '') }); head.appendChild(c.time); el.appendChild(head);
-  if (p.kind === 'pez') el.appendChild(postImg(p));
+  el.appendChild(postImg(p));
   el.appendChild(h('p', { class: 'txt', text: String(p.body || '').slice(0, MAXP) }));
   var meta = p.meta && typeof p.meta === 'object' ? p.meta : null, kl = kindLabel(meta);
   if (p.kind === 'pez' && (kl || (meta && Number.isInteger(meta.r)))) {
