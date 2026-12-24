@@ -366,7 +366,63 @@ function rp(f,s){const m=f.mate,has=(...a)=>a.some(w=>s.includes(w)),pk=a=>a[Mat
  if(has('quien eres','quien sos','que eres'))return 'Soy '+f.name+', un pez de TGPECES';
  if(has('amigo'))return pk(['Todos son mis amigos','Mi mejor amigo es un secreto']);
  return pk(['Glub glub?','No entiendo pero me caes bien','Interesante... glub','Eso se come?'])}
-function send(){const v=$('#tx').value.trim();if(!v||!fish.length)return;$('#tx').value='';if(VIS&&VF){VF.say={t:v,l:4.5};logm(VF.name,v)}else{chat={t:v,l:4.5};logm('Tu',v)}const nz=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),s=nz(v);const wb=n=>new RegExp('(^|[^a-z0-9])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])').test(s);let R=fish.filter(f=>f.name.trim()&&wb(nz(f.name)));if(!R.length){const tk=s.split(/[^a-z0-9]+/).filter(x=>x.length>=3&&!STOPW.has(x));if(tk.length)R=fish.filter(f=>{const n=nz(f.name).replace(/[^a-z0-9]/g,'');return n&&tk.some(t=>n.startsWith(t)||(t.length>=4&&n.includes(t))||(n.length>=3&&t.startsWith(n)))})}if(cmd(s,R.length?R:null)){sfx('click');return}if(!R.length)R=(VIS?fish.filter(f=>f.ri==ri):fish).slice().sort(()=>Math.random()-.5).slice(0,2+(Math.random()*3|0));R.slice(0,4).forEach((f,i)=>rq.push({f,t:(VIS&&VF?rpV(f,s):rp(f,s)),d:.9+i*1.7+Math.random()*.8}));sfx('click')}
+/* v80: calculadora del chat. Si el mensaje trae una cuenta (con simbolos o en palabras) un pez la resuelve, con su toque personal. Sin eval: tokenizador + parser propio. */
+const MQU={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29},MQT={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90},MQH={cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
+function mqTok(s){const w=s.replace(/(\d)([a-z])/g,'$1 $2').replace(/([a-z])(\d)/g,'$1 $2').match(/\d+(?:\.\d{3})*(?:[.,]\d+)?|[a-z]+|[-+*\/^()%\u00d7\u00f7=?]/g)||[],o=[],O=c=>({o:c}),hp=(q,k)=>Object.prototype.hasOwnProperty.call(q,k),isN=x=>hp(MQU,x)||hp(MQT,x)||hp(MQH,x)||x=='mil'||x=='millon'||x=='millones';
+ for(let i=0;i<w.length;i++){const x=w[i],pv=o[o.length-1];
+  if(/^\d/.test(x)){o.push({n:parseFloat(x.replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'))});continue}
+  if(x=='por'&&w[i+1]=='ciento'){i++;o.push({p:1});continue}
+  if(isN(x)){let tot=0,cur=0,j=i,pt='';
+   for(;j<w.length;j++){const y=w[j];
+    if(hp(MQU,y)&&(pt==''||pt=='h'||pt=='m'||pt=='y')){cur+=MQU[y];pt='u'}
+    else if(hp(MQT,y)&&(pt==''||pt=='h'||pt=='m')){cur+=MQT[y];pt='t'}
+    else if(hp(MQH,y)&&(pt==''||pt=='m')){cur+=MQH[y];pt='h'}
+    else if(y=='mil'&&pt!=''){tot+=(cur||1)*1000;cur=0;pt='m'}
+    else if(y=='mil'&&pt==''){tot+=1000;pt='m'}
+    else if((y=='millon'||y=='millones')){tot+=(cur||1)*1e6;cur=0;pt='m'}
+    else if(y=='y'&&pt=='t'&&hp(MQU,w[j+1]||'')){pt='y'}
+    else break}
+   if(pt=='y')j--;o.push({n:tot+cur});i=j-1;continue}
+  if(x=='mas'||x=='+'){o.push(O('+'));continue}
+  if(x=='menos'||x=='-'){o.push(O('-'));continue}
+  if(x=='por'||x=='x'||x=='*'||x=='\u00d7'||x=='veces'){o.push(O('*'));continue}
+  if(x=='multiplicado'){if(w[i+1]=='por')i++;o.push(O('*'));continue}
+  if(x=='dividido'){if(w[i+1]=='por'||w[i+1]=='entre')i++;o.push(O('/'));continue}
+  if(x=='entre'||x=='sobre'||x=='/'||x=='\u00f7'){o.push(O('/'));continue}
+  if(x=='elevado'){if(w[i+1]=='a')i++;if(w[i+1]=='la')i++;o.push(O('^'));continue}
+  if(x=='^'){o.push(O('^'));continue}
+  if(x=='al'&&w[i+1]=='cuadrado'){i++;o.push(O('^'),{n:2});continue}
+  if(x=='al'&&w[i+1]=='cubo'){i++;o.push(O('^'),{n:3});continue}
+  if(x=='raiz'){if(w[i+1]=='cuadrada')i++;if(w[i+1]=='de')i++;o.push({f:1});continue}
+  if(x=='%'){o.push({p:1});continue}
+  if(x=='de'&&pv&&pv.p){o.push(O('*'));continue}
+  if(x=='('||x==')'){o.push(O(x));continue}
+  o.push(null)}
+ return o}
+function mqEval(t){let i=0;const E=()=>{let v=T();while(t[i]&&(t[i].o=='+'||t[i].o=='-')){const o=t[i++].o,r=T();v=o=='+'?v+r:v-r}return v},
+ T=()=>{let v=U();while(t[i]&&(t[i].o=='*'||t[i].o=='/')){const o=t[i++].o,r=U();if(o=='/'&&r==0)throw'z';v=o=='*'?v*r:v/r}return v},
+ U=()=>{if(t[i]&&t[i].o=='-'){i++;return-U()}return Pw()},
+ Pw=()=>{const b=Q();if(t[i]&&t[i].o=='^'){i++;return Math.pow(b,U())}return b},
+ Q=()=>{let v=A();while(t[i]&&t[i].p){i++;v/=100}return v},
+ A=()=>{const x=t[i++];if(!x)throw'e';if(x.n!=null)return x.n;if(x.o=='('){const v=E();if(!t[i]||t[i].o!=')')throw'e';i++;return v}if(x.f){const v=U();if(v<0)throw'n';return Math.sqrt(v)}throw'e'};
+ const v=E();if(i<t.length)throw'e';return v}
+const mqFm=v=>{if(!isFinite(v)||Math.abs(v)>1e15)return null;return String(Math.round(v*1e6)/1e6).replace('.',',')};
+function mathQ(s){const tk=mqTok(s),runs=[];let c=[];for(const x of tk){if(x){c.push(x)}else{if(c.length)runs.push(c);c=[]}}if(c.length)runs.push(c);
+ const cue=/cuant|resultado|calcul|resuelv|\?|=|cuenta/.test(s),others=tk.filter(x=>!x).length;
+ for(const r of runs){let bin=0;r.forEach((x,k)=>{const pv=r[k-1],after=pv&&(pv.n!=null||pv.p||pv.o==')');if(x.f||x.p||(x.o&&'+*/^'.includes(x.o)&&x.o!='('&&x.o!=')')||(x.o=='-'&&after))bin++});
+  if(!bin||!r.some(x=>x.n!=null))continue;if(!cue&&others>2)continue;
+  const e=r.map(x=>x.n!=null?(mqFm(x.n)||'?'):x.o=='*'?'x':x.f?'raiz':x.p?'%':x.o).join(' ').replace(/\( /g,'(').replace(/ \)/g,')');
+  try{const v=mqEval(r),f=mqFm(v);return f==null?{e,err:'big'}:{e,r:f,v}}catch(z){if(z=='z')return{e,err:'zero'};if(z=='n')return{e,err:'neg'}}}
+ return null}
+function mathSay(f,q){const P=a=>pk2(a),st=f.id%5,mn=Math.min(f.hu,f.sq,f.fu);
+ if(q.err)return q.err=='zero'?P(['Dividir por cero? No se puede, glub','Entre cero no se puede ni en el fondo del mar','Eso rompe el universo, mejor no']):q.err=='neg'?P(['La raiz de un negativo no la se, glub','Eso no existe, ni para un pez']):P(['Ese numero me queda enorme, glub','No me alcanzan las aletas para contar tanto']);
+ const e=q.e,r=q.r;let t=st==0?P(['Facil! '+e+' es '+r+'!!','Eso lo se! Da '+r+'!! :D']):st==1?P(['Ah, claro: '+e+' da '+r+'. Elemental.','Obviamente '+r+'. Fascinante pregunta.']):st==2?P([e+' = '+r+' <3 glub','Me da '+r+', espero que sirva <3']):st==3?P(['Reflexion: '+e+' es '+r+'... como todo en el agua','El resultado es '+r+', y quizas algo mas']):P([e+' da '+r,r]).toLowerCase();
+ if(q.v===42)t+=' (la respuesta a todo)';else if(q.v===0)t+=' (nada, como mi paciencia)';else if(q.v===100)t+=' (redondito)';else if(q.v<0)t+=' (negativo, que tristeza)';
+ else if(Math.random()<.35)t=(mn<20?'Estoy cansado pero ':f.hu<30?'Con hambre pienso peor, pero ':P(['Dejame pensar... ','Con las aletas: ']))+t.charAt(0).toLowerCase()+t.slice(1);
+ return t.slice(0,130)}
+function mathChat(s,R){const q=mathQ(s);if(!q)return false;const base=R.length?R:(VIS?fish.filter(f=>f.ri==ri):fish),aw=base.filter(f=>!(f.sl>0)),pool=aw.length?aw:base;if(!pool.length)return false;const a=pk2(pool);rq.push({f:a,t:mathSay(a,q),d:.9+Math.random()*.6});
+ if(!R.length&&!q.err){const o=pool.filter(f=>f!==a);if(o.length&&Math.random()<.45)rq.push({f:pk2(o),t:pk2(['Yo habia llegado a lo mismo','Confirmo el resultado','Se me adelanto, glub','Yo lo hubiera hecho con las aletas']),d:2.6+Math.random()*.8})}return true}
+function send(){const v=$('#tx').value.trim();if(!v||!fish.length)return;$('#tx').value='';if(VIS&&VF){VF.say={t:v,l:4.5};logm(VF.name,v)}else{chat={t:v,l:4.5};logm('Tu',v)}const nz=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),s=nz(v);const wb=n=>new RegExp('(^|[^a-z0-9])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])').test(s);let R=fish.filter(f=>f.name.trim()&&wb(nz(f.name)));if(!R.length){const tk=s.split(/[^a-z0-9]+/).filter(x=>x.length>=3&&!STOPW.has(x));if(tk.length)R=fish.filter(f=>{const n=nz(f.name).replace(/[^a-z0-9]/g,'');return n&&tk.some(t=>n.startsWith(t)||(t.length>=4&&n.includes(t))||(n.length>=3&&t.startsWith(n)))})}if(mathChat(s,R)){sfx('click');return}if(cmd(s,R.length?R:null)){sfx('click');return}if(!R.length)R=(VIS?fish.filter(f=>f.ri==ri):fish).slice().sort(()=>Math.random()-.5).slice(0,2+(Math.random()*3|0));R.slice(0,4).forEach((f,i)=>rq.push({f,t:(VIS&&VF?rpV(f,s):rp(f,s)),d:.9+i*1.7+Math.random()*.8}));sfx('click')}
 function cofre(){const L=$('#cl2');L.innerHTML='';const CL=cof.filter(f=>hit(f,'#sq2'));$('#mv h2').textContent='Cofre ('+(CL.length==cof.length?cof.length:CL.length+'/'+cof.length)+')';if(cof.length&&!CL.length){const p=document.createElement('p');p.style.cssText='font-size:9px;line-height:1.6';p.textContent='Sin resultados';L.appendChild(p)}if(!cof.length){const p=document.createElement('p');p.style.cssText='font-size:9px;line-height:1.6';p.textContent='El cofre esta vacio';L.appendChild(p)}CL.forEach(f=>{const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px;margin:10px 0';const q=f.c.cloneNode();q.getContext('2d').drawImage(f.c,0,0);q.style.cssText='width:'+f.c.width*3+'px;image-rendering:pixelated';const t=document.createElement('span');t.textContent=f.name;t.style.cssText='flex:1;font-size:10px';const b=document.createElement('button');b.className='b';b.style.flex='none';b.textContent='LIBERAR';b.onclick=()=>{cof.splice(cof.indexOf(f),1);f.x=Math.random()*W;f.y=H*.3;f.vx=f.vy=0;fish.push(f);save();cofre()};r.append(q,t,b);L.appendChild(r)})}
 let imp=[];
 let impAf={};
@@ -2383,4 +2439,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v79 -->
+<!-- tgpeces-version: v80 -->
