@@ -429,7 +429,7 @@ function mathChat(s,R){const q=mathQ(s);if(!q)return false;const base=R.length?R
  if(!R.length&&!q.err){const o=pool.filter(f=>f!==a);if(o.length&&Math.random()<.45)rq.push({f:pk2(o),t:pk2(['Yo habia llegado a lo mismo','Confirmo el resultado','Se me adelanto, glub','Yo lo hubiera hecho con las aletas']),d:2.6+Math.random()*.8})}return true}
 /* ===== v86: TORNEO. Desde RANKING se envian competidores (1 por juego, 2 en bowling) a un encuentro de peces. Vuelven a los 20 min de juego con un cartel de desempenio y 100-500 TGPESOS por competidor. ===== */
 const TGN={c4:'4 EN LINEA',ttt:'TA TE TI',hk:'HOOKED UP',pr:'PEZ-RACE',bn:'BATALLA NAVAL',bj:'BLACKJACK',pg:'PONG',an:'ANGUILA',bw:'BOWLING'},TGK=Object.keys(TGN),TGS={bw:2},TORD=1200,TRA={c4:['gp','gw'],ttt:['tp','tw'],hk:['kp','kw'],pr:['rp','rw'],bn:['np','nw'],bj:['jp','jw'],pg:['xp','xw'],an:['yp','yw'],bw:['zp','zw']};
-let TSEL=null,TNP=null;
+let TSEL=null,TNP=null,TTAB='c4';
 function torSave(){return TOR.f.length||TOR.h?{t:Math.round(TOR.t*10)/10,h:TOR.h,c:TOR.f.map(f=>({...ser(f),tg:f.tg}))}:null}
 function torLoad(d){delete TOR.d;if(!d||typeof d!='object')return;TOR.h=d.h|0;TOR.t=+d.t||0;(Array.isArray(d.c)?d.c:[]).forEach(o=>{mk(o.s,o.n,o);const f=fish.pop();f.tg=TRA[o.tg]?o.tg:'c4';TOR.f.push(f)});if(TOR.f.length&&TOR.t>=TORD)setTimeout(()=>{if(!VIS)torReturn()},1800)}
 try{torLoad(TOR.d)}catch(e){}
@@ -477,14 +477,15 @@ function torUi(){const b=$('#tor0');if(!b)return;if(VIS){b.style.display='none';
  $('#torSt').textContent=TOR.f.length?'En el torneo: '+TOR.f.map(f=>f.name+' ('+TGN[f.tg]+')').join(', ')+'. Vuelven en '+torRem()+' (tiempo de juego).':'Elige peces de tu acuario: 1 por juego (2 en bowling). Vuelven a los 20 minutos de juego y ganas de 100 a 500 TGPESOS por cada competidor, segun como les vaya en sus 10 partidas.';
  $('#torGo').textContent=TOR.f.length?'VER TORNEO':'ENVIAR COMPETIDORES'}
 function torClose(){if(TNP){TNP.el.remove();TNP=null}TSEL=null;$('#mr').style.display='block';rank();torUi()}
-function torPanel(){if(VIS)return;$('#mr').style.display='none';TSEL={};TGK.forEach(g=>TSEL[g]=[]);const o=bwOv(torClose);TNP={el:o.el,box:o.box};torDraw()}
+function torPanel(){if(VIS)return;$('#mr').style.display='none';TSEL={};TTAB=TGK[0];TGK.forEach(g=>TSEL[g]=[]);const o=bwOv(torClose);TNP={el:o.el,box:o.box};torDraw()}
 function torDraw(){if(!TNP)return;const box=TNP.box,sc=box.scrollTop;box.textContent='';const h=(t,css,tx)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(tx!=null)e.textContent=tx;return e};
  box.appendChild(h('h2','color:#ffd35a;font-size:10px;margin:0 0 6px;text-align:center','TORNEO DE PECES'));box.appendChild(torArt('send'));
  if(TOR.f.length){box.appendChild(h('p','font-size:8px;line-height:1.6;margin:6px 0','Ya hay competidores en el torneo. Vuelven en '+torRem()+' (tiempo de juego).'));TOR.f.forEach(f=>{const r=h('div','display:flex;align-items:center;gap:8px;margin:6px 0;font-size:8px'),c=spr(f.s);c.style.cssText='height:18px;image-rendering:pixelated';r.appendChild(c);r.appendChild(h('span','flex:1',f.name));r.appendChild(h('span','color:#9fc3ff',TGN[f.tg]));box.appendChild(r)});
   const f2=h('div','margin-top:10px');f2.appendChild(bwBt('CERRAR','#1c3f7c','#fff',torClose));box.appendChild(f2);box.scrollTop=sc;return}
  box.appendChild(h('p','font-size:7px;line-height:1.6;margin:6px 0','Mira el ranking de cada juego y elige a quien te represente: 1 pez por juego (2 en bowling). Cada competidor juega 10 partidas y a los 20 minutos de juego vuelve con 100 a 500 TGPESOS segun su desempenio.'));
  const taken=f=>TGK.find(g=>TSEL[g].includes(f)),all=FAL();let nsel=0;TGK.forEach(g=>nsel+=TSEL[g].length);
- TGK.forEach(g=>{const A=TRA[g],cap=TGS[g]||1,sec=h('div','border:2px solid #2a4a8a;background:#0c1f46;padding:6px;margin:8px 0');
+ const tb=h('div','display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0');TGK.forEach(g=>{const n=TSEL[g].length,cap=TGS[g]||1,on=g==TTAB,b=bwBt((n>=cap?'* ':'')+TGN[g]+(n?' ('+n+')':''),on?'#ff5d4d':n?'#2f9d57':'#1c3f7c','#fff',()=>{if(TTAB==g)return;TTAB=g;torDraw();box.scrollTop=0});b.style.flex='1 1 auto';b.style.fontSize='6px';b.style.padding='6px 4px';if(on)b.setAttribute('aria-current','true');tb.appendChild(b)});box.appendChild(tb);
+ [TTAB].forEach(g=>{const A=TRA[g],cap=TGS[g]||1,sec=h('div','border:2px solid #2a4a8a;background:#0c1f46;padding:6px;margin:6px 0 8px');
   const hd=h('div','display:flex;justify-content:space-between;align-items:center;margin-bottom:4px');hd.appendChild(h('b','color:#ffd35a;font-size:9px;font-weight:normal',TGN[g]));hd.appendChild(h('span','font-size:7px;color:'+(TSEL[g].length>=cap?'#9aff9a':'#9fc3ff'),TSEL[g].length+'/'+cap));sec.appendChild(hd);
   const L=all.slice().sort((p,q)=>q[A[1]]-p[A[1]]||p[A[0]]-q[A[0]]);if(!L.length)sec.appendChild(h('p','font-size:7px','No hay peces'));
   L.forEach((f,i)=>{const r=h('div','display:flex;align-items:center;gap:6px;margin:3px 0;font-size:7px'),w=torWhy(f),sel=TSEL[g].includes(f),oth=!sel&&taken(f),full=!sel&&TSEL[g].length>=cap;
@@ -2560,4 +2561,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v90 -->
+<!-- tgpeces-version: v91 -->
