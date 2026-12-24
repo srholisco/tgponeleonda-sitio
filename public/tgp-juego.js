@@ -25,6 +25,10 @@
     'piratas:0': 'Piratas · El navío fantasma', 'piratas:1': 'Piratas · La isla calavera', 'piratas:2': 'Piratas · El infierno'
   };
 
+  /* Coop online (2 cuentas): el juego manda estos puntajes solo, con modo 'c:<nivel>' y extra.partner. Acá únicamente se muestran en el ranking. */
+  var FYC_COOP = {};
+  for (var kc in FYC_MODOS) FYC_COOP['c:' + kc] = 'Coop online · ' + FYC_MODOS[kc];
+
   /* claves: lo que se guarda en la cuenta. puntajes(): {modo: récord}. paso: subir recién cada tantos puntos. */
   var JUEGOS = {
     moonbloom: { claves: ['moonbloom1'], modos: { '': 'Pedidos entregados' }, paso: 5, puntajes: function () { return { '': json('moonbloom1').orders_done }; } },
@@ -34,7 +38,7 @@
     ritmo: { claves: ['tg_b0', 'tg_b1', 'tg_b2'], modos: { '0': 'Tema 1', '1': 'Tema 2', '2': 'Tema 3' }, puntajes: function () { return { '0': num('tg_b0'), '1': num('tg_b1'), '2': num('tg_b2') }; } },
     kiosco: { claves: ['tg_kd', 'tg_kn'], modos: { dia: 'Turno normal', noche: 'Turno noche' }, puntajes: function () { return { dia: num('tg_kd'), noche: num('tg_kn') }; } },
     'pan-catacumba': { claves: ['pan-catacumba-v1'], modos: { '': 'Niveles superados' }, puntajes: function () { return { '': (json('pan-catacumba-v1').best || []).filter(function (x) { return x != null; }).length }; } },
-    'francis-y-los-chuchos': { claves: ['fyc_save'], modos: FYC_MODOS, puntajes: function () { var b = json('fyc_save').best || {}, o = {}; for (var k in FYC_MODOS) o[k] = b[k] && b[k].score; return o; } },
+    'francis-y-los-chuchos': { claves: ['fyc_save'], modos: FYC_MODOS, modosCoop: FYC_COOP, puntajes: function () { var b = json('fyc_save').best || {}, o = {}; for (var k in FYC_MODOS) o[k] = b[k] && b[k].score; return o; } },
     tgpetris: { claves: ['tgpetris.v1'], modos: { coop: 'Coop', solo: 'Solo' }, puntajes: function () { var s = json('tgpetris.v1'); return { coop: Math.max(+s.best || 0, top(s.hs)), solo: Math.max(+s.best1 || 0, top(s.hs1)) }; } }
   };
   var G = JUEGOS[id];
@@ -90,8 +94,8 @@
       btn.blur(); panel.hidden = false;
       box.replaceChildren(el('p', { text: 'Cargando…' }));
       await upload();
-      var modes = Object.keys(G.modos);
-      var tables = await Promise.all(modes.map(function (m) { return T.topScores(id, m, 100); }));
+      var modes = Object.keys(G.modos), coopModes = Object.keys(G.modosCoop || {});
+      var tables = await Promise.all(modes.concat(coopModes).map(function (m) { return T.topScores(id, m, 100); }));
       box.replaceChildren(el('h2', { text: '🏆 Ranking online' }));
       if (!T.user) box.appendChild(el('p', { text: 'Para aparecer, ingresá con tu cuenta en la página principal.' }));
       modes.forEach(function (m, i) {
@@ -106,6 +110,28 @@
         });
         box.appendChild(ol);
       });
+      if (coopModes.length) {
+        box.appendChild(el('h2', { text: 'COOP ONLINE' }));
+        coopModes.forEach(function (m, i) {
+          var seen = {}, list = tables[modes.length + i].filter(function (f) {
+            var k = [f.username, (f.extra && f.extra.partner) || ''].sort().join('+');
+            return !seen[k] && (seen[k] = true);
+          }).slice(0, 10);
+          box.appendChild(el('h3', { text: G.modosCoop[m] }));
+          if (!list.length) return box.appendChild(el('p', { text: 'Todavía no hay puntajes.' }));
+          var ol = el('ol', {});
+          list.forEach(function (f) {
+            var li = el('li', {}), pr = f.extra && f.extra.partner;
+            li.appendChild(el('a', { href: new URL('./#u/' + encodeURIComponent(f.username), tag.src).href, target: '_blank', rel: 'noopener', text: f.avatar + ' ' + f.username }));
+            if (pr) {
+              li.append(' + ', el('a', { href: new URL('./#u/' + encodeURIComponent(pr), tag.src).href, target: '_blank', rel: 'noopener', text: ((f.extra.pav || '') + ' ' + pr).trim() }));
+            }
+            li.appendChild(el('span', { text: Number(f.score).toLocaleString('es-AR') }));
+            ol.appendChild(li);
+          });
+          box.appendChild(ol);
+        });
+      }
       var x = el('button', { type: 'button', text: 'Cerrar' }); x.onclick = close; box.appendChild(x);
     });
   }
