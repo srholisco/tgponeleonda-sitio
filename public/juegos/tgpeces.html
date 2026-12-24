@@ -16,7 +16,7 @@ body{display:flex;flex-direction:column}
 .b:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
 #m,#mv,#mi,#mr,#mf,#ml,#mh,#mx,#mt,#mj,#mk,#mq{position:fixed;inset:0;background:rgba(4,10,28,.94);display:none;overflow:auto;touch-action:pan-y;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 24px}
 #torArt canvas{max-width:672px!important}
-@media(min-width:900px){#mr,#mf{padding-left:20vw;padding-right:20vw}}
+@media(min-width:900px){#mr,#mf,#mt{padding-left:20vw;padding-right:20vw}}
 #m h2,#mv h2,#mi h2,#mr h2,#mf h2,#ml h2,#mh h2,#mx h2,#mt h2,#mj h2,#mk h2,#mq h2{font-size:13px;color:var(--gold);margin:0 0 12px}
 #m .r{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #m .g{margin:12px 0}
@@ -322,7 +322,7 @@ function thk(f){const m=f.mate,L=[];
  if(f.rm==7){L.push('Aca se crean peces nuevos, increible','Huele a ciencia por aqui');if(f.job=='scan')L.push('Quieto... me estan escaneando','Siento cosquillas en las escamas');if(labOf(f.ri).eg)L.push('Hay un huevo incubando, que emocion')}
  if(f.rm==8)L.push('Voy a subir algo a la red','Cuantos likes tendre hoy?');
  if(f.rm==9){L.push('Huele a cera y a pino','Ojala me toque la linea 4','Estas bolas pesan lo suyo');if(f.job=='bow')L.push('Que no se arme fila...','Linea libre, linea libre...','Les aviso cuando les toca');if(f.bw&&f.bw.st=='q')L.push('Cuanto falta para mi turno?','La fila avanza lento...');if(f.hu<60)L.push('Esa expendedora me llama')}
- torThk(f,L);
+ torThk(f,L);adThk(f,L);
  if(knows(f,'bw')&&U11){if(f.zp>0)L.push('Ya jugue '+f.zp+(f.zp==1?' partida':' partidas')+' de bowling');if(f.zw>0)L.push('Gane '+f.zw+' al bowling','Soy un campeon del bowling');L.push('Un pleno y me retiro','Siempre apunto a la flechita del medio')}
  if(U11&&!knows(f,'bw')&&Math.random()<.4)L.push('Dicen que hay una bolera con siete lineas');
  if(knows(f,'laboratorio')&&U9){L.push('Con el escaner se descubren colores nuevos');if(f.kn&&f.kn.escaneado)L.push('Me escanearon y ahora mis rasgos sirven para crear peces','Hay un poquito de mi en cada pez nuevo')}
@@ -1207,14 +1207,23 @@ function cybCmtTxt(c,p){const au=(WA||fish).find(z=>z.id==p.a),v=p.ok?(c.op[p.ok
  else t=P(K[p.k]||K.mood);
  const sty=c.id%5;if(p.rem||Math.random()<.3)t='@'+p.an+' '+t.charAt(0).toLowerCase()+t.slice(1);
  return(sty==0?t+'!!':sty==1?t+'. Obvio.':sty==2?t+' <3':sty==3?t+'... supongo':t.toLowerCase()).slice(0,110)}
+/* v90: los peces tambien dan like y comentan las publicidades del feed (NET.ad, filas ancla VAD en la red web) */
+function cybAdTxt(f,k){const a=NAD[k%2],P=x=>pk2(x),mu=['jazz','rock','tango'].reduce((n,g)=>n+(f.op&&f.op[g]||0),0),sty=f.id%5;let t=mu>0?P(['Que buen tema para nadar','Esto suena genial','Lo escucho en loop, glub']):mu<0?P(['No es mi estilo, pero respeto','Prefiero otra musica, glub','Mucho ruido para un pez']):P(['Que es esto? Suena raro','Me dio curiosidad','Glub, a ver como suena']);
+ if(k%2==0)t=P([t,'Chinchu la rompe con este EP','Ese adelanto me dejo con ganas de mas']);else t=P([t,'Dekha me llevo lejos de orbita','Lejos de orbita es de mis favoritas']);
+ return(sty==0?t+'!!':sty==1?t+'. Obvio.':sty==2?t+' <3':sty==3?t+'... supongo':t.toLowerCase()).slice(0,110)}
+function cybAd(f){try{if(Math.random()>.45)return;const k=Math.random()*2|0,A=NET.ad[k],mu=['jazz','rock','tango'].reduce((n,g)=>n+(f.op&&f.op[g]||0),0);let did=0;
+ if(!A.lk.includes(f.id)&&Math.random()<.4+(mu>0?.25:mu<0?-.2:0)){A.lk.push(f.id);vidReact({sid:VAD[k]},'like',f);did=1}
+ if(A.cm.length<12&&!A.cm.some(c=>c.a==f.id)&&Math.random()<.25+(mu>0?.1:0)){const tx=cybAdTxt(f,k);A.cm.push({a:f.id,an:f.name,tx});if(A.cm.length>14)A.cm.shift();vidReact({sid:VAD[k]},'comment',f,tx);did=1}
+ if(did){(f.kn||(f.kn={})).adl=k+1}}catch(e){}}
+function adThk(f,L){const k=f.kn&&f.kn.adl;if(!k)return;L.push('Le di like a una publicidad en el ciber','Hasta las publicidades de la red tienen comentarios','Comente la publicidad '+(k==1?'del EP de Chinchu':'de Dekha'))}
 function cybSession(f){const A=(WA||fish);
  if(Math.random()<.6&&NET.c-(f.lpost||-999)>150){f.lpost=NET.c;if(cybPost(f))return}
- const L=NET.p.filter(p=>p.a!=f.id).slice(-15).sort(()=>Math.random()-.5).slice(0,3);vidMix(f,L);if(!L.length)return;
+ const L=NET.p.filter(p=>p.a!=f.id).slice(-15).sort(()=>Math.random()-.5).slice(0,3);vidMix(f,L);if(!L.length){cybAd(f);netSave();return}
  f.say={t:'Navegando MÁS ALLÁ DEL VIDRIO',l:3};
  for(const p of L){const au=A.find(z=>z.id==p.a),v=p.ok?(f.op[p.ok]||0):0;let pr=.28+(v*(p.v||0)>0?.25:v*(p.v||0)<0?-.2:0)+(au&&f.mate===au?.4:0)+(au?Math.max(-.1,Math.min(.2,(af(f,au)-30)/200)):0);
   if(!p.lk.includes(f.id)&&Math.random()<pr+(p.rem?.2:0)){p.lk.push(f.id);vidReact(p,'like',f)}
   if(p.cm.length<12&&!p.cm.some(c=>c.a==f.id)&&Math.random()<(p.rem?.3:.15)){const tx=cybCmtTxt(f,p);p.cm.push({a:f.id,an:f.name,tx});vidReact(p,'comment',f,tx)}}
- netSave()}
+ cybAd(f);netSave()}
 function cybTick(dt){if(WRM)return;
  for(const f of fish){if(f.pc!=null&&(f.rm!=8||f.ri!==CTX||f.gm||f.sl>0||f.job||f.dest!=null||f.trip!=null)){f.pc=null;f.pcS=0;continue}
   if(f.rm!=8||f.ri!==CTX)continue;
@@ -1599,6 +1608,7 @@ var BWR={};
 const BWC=['#e8412f','#3a8dff','#4cd964','#ffd35a','#c05cff','#ff8a1f','#2fd0c8'];
 Object.assign(GNM,{bw:'Bowling'});Object.assign(NMG,{bw:'Bowling'});KRM[9]=['bw'];KGS.bw='zp';
 KTG.push([/bowling|bawlling|boliche|bolos|\bpleno\b|\bstrike\b/i,'bw']);
+DL.push(['Viste la publicidad en la red del vidrio?',['Le di like, glub','Esa cancion suena bien'],['ciber']],['Alguien comento la publicidad del EP',['Fui yo, tenia que opinar','Los peces opinan de todo'],['ciber']],['Las publicidades tambien tienen likes',['Hasta ahi llega la red','Yo ya deje el mio'],['ciber']],['Me gusta comentar las publicidades',['Sos el pez mas opinador','Se nota que pasas tiempo en el ciber'],['ciber']]);
 KTG.push([/torneo|campeonato|competencia|medalla|trofeo/i,'torneo']);TPN.push(['el torneo de peces','torneo','torneo|campeonato']);
 DL.push(['Escuche que hay un torneo de peces',['Yo quiero ir a competir','Dicen que pagan en tgpesos'],['torneo']],['Vos fuiste al torneo, {n}?',['Si, y volvi con una medalla','Si, fue agotador pero hermoso'],['torneo']],['Cuando vuelva del torneo, nadie me va a parar',['Primero ganale a {n}','Te voy a alentar desde la pecera'],['torneo']],['El torneo es la mejor excusa para entrenar',['Y para comer despues','Yo practico Pong todo el dia'],['torneo']],['Que se siente competir contra peces de otros acuarios?',['Mucha presion, pero me encanta','Se te acelera el corazon de pez'],['torneo']],['Diez partidas seguidas en el torneo, que locura',['Tenes que dosificar la energia','Yo llegue sin aletas'],['torneo']],['Gane mas de la mitad en el torneo!',['Te felicito, glub','Contame cual fue la mas dificil'],['torneo']],['Perdi todas en el torneo...',['Para la proxima, glub','Lo importante es participar'],['torneo']],['El humano nos mando al torneo con mucha fe',['Hay que traerle monedas','No lo podemos defraudar'],['torneo']],['Traje tgpesos del torneo para el humano',['Seguro compra algo lindo','Ojala nos compre comida'],['torneo']],['Que equipo mandaria el humano al torneo?',['Uno por juego, dicen','Dos para el bowling'],['torneo']],['La copa del torneo brilla mas que mis escamas',['Eso es mucho decir','Dejame tocarla'],['torneo']],['Practique Hooked Up toda la semana por el torneo',['Se nota en tus aletas','Yo mejor me quedo en el arcade'],['torneo','hk']],['Si me mandan al torneo de bowling, hago un pleno',['Con dos peces es mas facil','No prometas tanto'],['torneo','bw']]);;
 PH.bw=['A tirar!','Pleno, pleno...','Esta bola es la buena','Tiro con efecto','Que no sea canal','Apunto al medio','Ahi va!'];
@@ -2550,4 +2560,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v89 -->
+<!-- tgpeces-version: v90 -->
