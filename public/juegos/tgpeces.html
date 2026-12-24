@@ -494,7 +494,7 @@ function torUi(){const b=$('#tor0');if(!b)return;if(VIS){b.style.display='none';
  $('#torSt').textContent=TOR.f.length?'En el torneo: '+TOR.f.map(f=>f.name+' ('+TGN[f.tg]+')').join(', ')+'. Vuelven en '+torRem()+' (tiempo de juego).':'Elige peces de tu acuario: 1 por juego (2 en bowling). Vuelven a los 20 minutos de juego y ganas de 100 a 500 TGPESOS por cada competidor, segun como les vaya en sus 10 partidas.';
  $('#torGo').textContent=TOR.f.length?'VER TORNEO':'ENVIAR COMPETIDORES'}
 function torClose(){if(TNP){TNP.el.remove();TNP=null}TSEL=null;$('#mr').style.display='block';rank();torUi()}
-function torPanel(){if(VIS)return;$('#mr').style.display='none';TSEL={};TTAB=TGK[0];TGK.forEach(g=>TSEL[g]=[]);const o=bwOv(torClose);TNP={el:o.el,box:o.box};torDraw()}
+function torPanel(){if(VIS)return;$('#mr').style.display='none';TSEL={};TTAB=TGK[0];TGK.forEach(g=>TSEL[g]=[]);const o=bwOv(torClose);o.box.style.width='min(96vw,max(380px,60vw))';TNP={el:o.el,box:o.box};torDraw()}
 function torDraw(){if(!TNP)return;const box=TNP.box,sc=box.scrollTop;box.textContent='';const h=(t,css,tx)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(tx!=null)e.textContent=tx;return e};
  box.appendChild(h('h2','color:#ffd35a;font-size:10px;margin:0 0 6px;text-align:center','TORNEO DE PECES'));box.appendChild(torArt('send'));
  if(TOR.f.length){box.appendChild(h('p','font-size:8px;line-height:1.6;margin:6px 0','Ya hay competidores en el torneo. Vuelven en '+torRem()+' (tiempo de juego).'));TOR.f.forEach(f=>{const r=h('div','display:flex;align-items:center;gap:8px;margin:6px 0;font-size:8px'),c=spr(f.s);c.style.cssText='height:18px;image-rendering:pixelated';r.appendChild(c);r.appendChild(h('span','flex:1',f.name));r.appendChild(h('span','color:#9fc3ff',TGN[f.tg]));box.appendChild(r)});
@@ -2609,4 +2609,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v98 -->
+<!-- tgpeces-version: v99 -->
