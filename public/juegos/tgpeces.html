@@ -1385,7 +1385,7 @@ function worlds(dt){syncToys();const all=fish,ids=RM.filter(r=>r.gx!=null).map(r
 /* ===== v22: tgpesos, taller, juguetes, secretitos ===== */
 let tgp=1000;try{if(localStorage.getItem('acuario8')===null&&localStorage.getItem('acuario8w')===null)tgp=500}catch(e){}
 const WS={rec:[],job:null,paused:false,w:null,sh:0,rc:0,rt:0,pend:[],shown:false};
-const RP={0:1000,1:1200,'-1':1500,2:2000,3:2000,4:1500,5:3000,6:5000,7:8000,8:6000,9:7000,10:6000},PRT=500,PRR=800;
+const RP={0:1000,1:1200,'-1':1500,2:2000,3:2000,4:1500,5:3000,6:5000,7:8000,8:6000,9:7000,10:10000},PRT=500,PRR=800;
 const NT=['cangrejo','sonajero','aro','barco','medusa','cd','zapa','cometa','tambor','redpez','faro','rpelota','molino','robot','pulpo'];
 const NMT={hueso:'Hueso',tronco:'Tronco',pelota:'Pelota',harina:'Harina',vodka:'Vodka',whisky:'Whisky',cangrejo:'Cangrejo de lata',sonajero:'Sonajero de botella',aro:'Aro de anillas',barco:'Barquito de tapitas',medusa:'Medusa de bolsa',cd:'Trompo de CD',zapa:'Zapatilla navegante',cometa:'Cometa de bolsa',tambor:'Tambor de latas',redpez:'Pez de red',faro:'Faro de botella',rpelota:'Pelota de redes',molino:'Molinillo de tapas',robot:'Robot de latas',pulpo:'Pulpo de guantes'};
 Object.assign(TG,{
@@ -2740,4 +2740,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v100 -->
+<!-- tgpeces-version: v101 -->
