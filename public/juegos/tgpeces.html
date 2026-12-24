@@ -1284,7 +1284,7 @@ function pgPred(b,py){const t=(py-b.y)/b.vy,L=3,w=246;let v=b.x+b.vx*t;v=((v-L)%
 function pgHit(g,i){const b=g.b;g.hits++;g.tot++;const sp=Math.min(340,121+22*Math.floor(g.hits/2)),off=Math.max(-1,Math.min(1,(b.x-g.pw[i])/24)),an=off*.85;b.vx=sp*Math.sin(an);b.vy=(i?1:-1)*sp*Math.cos(an);b.y=i?22:308;g.fl[i]=.15;const j=1-i;if(g.p[j]){const sk=Math.min(1,(g.p[j].rt||0)/1200);g.er[j]=(Math.random()-.5)*2*(6+(1-sk)*16);if(Math.random()<.3+g.hits*.025)g.er[j]=(Math.random()<.5?-1:1)*(33+Math.random()*10)}if(g.p[i]&&Math.random()<.2)g.msg[i]=pk2(PH.pg)}
 function pgPoint(g,w){g.sc[w]++;if(g.p[w]&&Math.random()<.5)g.msg[w]=pk2(PH.win);if(g.sc[w]>=7){endN(g,w,'pg','xp','xw');return}pgServe(g,w?1:-1)}
 function stepP(g,dt){if(dt>.02){const n=Math.ceil(dt/.02);for(let i=0;i<n&&g.ph=='play';i++)stepP(g,dt/n);return}if(g.t0>0){g.t0-=dt;return}const b=g.b;
- for(let i=0;i<2;i++){g.fl[i]-=dt;if(g.p[i]){const sk=Math.min(1,(g.p[i].rt||0)/1200),to=i==0?b.vy>0:b.vy<0;if(!i)g.wt=(g.wt||0)+dt;const py=i?18:312,nz=5*Math.sin(g.wt*4.3+i*2.1)*Math.min(1,Math.abs(b.y-py)/160),tx=to?pgPred(b,py)+g.er[i]+nz:126+30*Math.sin(g.wt*1.7+i*3.3),mx=(130+60*sk)*dt,vm=mx/dt;g.pv=g.pv||[0,0];const vt=Math.max(-vm,Math.min(vm,(tx-g.pw[i])*(to?9:3)));g.pv[i]+=(vt-g.pv[i])*Math.min(1,dt*(to?22:9));g.pw[i]+=g.pv[i]*dt}else g.pw[i]+=g.mv*170*dt;g.pw[i]=Math.max(22,Math.min(230,g.pw[i]))}
+ for(let i=0;i<2;i++){g.fl[i]-=dt;if(g.p[i]){const sk=Math.min(1,(g.p[i].rt||0)/1200),to=i==0?b.vy>0:b.vy<0;if(i==(g.p[0]?0:1))g.wt=(g.wt||0)+dt;const py=i?18:312,nz=5*Math.sin(g.wt*4.3+i*2.1)*Math.min(1,Math.abs(b.y-py)/160),tx=to?pgPred(b,py)+g.er[i]+nz:126+30*Math.sin(g.wt*1.7+i*3.3),mx=(130+60*sk)*dt,vm=mx/dt;g.pv=g.pv||[0,0];const vt=Math.max(-vm,Math.min(vm,(tx-g.pw[i])*(to?9:3)));g.pv[i]+=(vt-g.pv[i])*Math.min(1,dt*(to?22:9));g.pw[i]+=g.pv[i]*dt}else g.pw[i]+=g.mv*170*dt;g.pw[i]=Math.max(22,Math.min(230,g.pw[i]))}
  b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<3){b.x=3;b.vx=Math.abs(b.vx)}else if(b.x>249){b.x=249;b.vx=-Math.abs(b.vx)}
  if(b.vy>0&&b.y+3>=312&&b.y<=322&&Math.abs(b.x-g.pw[0])<=25)pgHit(g,0);else if(b.vy<0&&b.y-3<=18&&b.y>=8&&Math.abs(b.x-g.pw[1])<=25)pgHit(g,1);else if(b.y>336)pgPoint(g,1);else if(b.y<-6)pgPoint(g,0)}
 function drawP(g,k){k.fillStyle='#0b0f2e';k.fillRect(0,0,252,330);k.fillStyle='#2a3a8a';for(let i=0;i<252;i+=16)k.fillRect(i+4,163,8,4);k.fillStyle='#2a1a5e';k.fillRect(0,0,2,330);k.fillRect(250,0,2,330);
@@ -2331,4 +2331,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v75 -->
+<!-- tgpeces-version: v76 -->
