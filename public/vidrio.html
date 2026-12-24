@@ -50,6 +50,7 @@ textarea{min-height:76px}
 .ph{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .tank{flex:none;width:72px;height:54px;border:3px solid #081530;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(#1a1838 0 16%,#181634 16% 33%,#161430 33% 50%,#14122c 50% 66%,#120f28 66% 82%,#2a2760 82%)}
 .tank canvas{image-rendering:pixelated;display:block}
+.pimg{width:100%;height:auto;aspect-ratio:96/64;image-rendering:pixelated;display:block;border:2px solid #081530;margin:0 0 8px}
 .hum{flex:none;width:54px;height:54px;border:3px solid #081530;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;background:#14306a;font-family:system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif}
 .who{min-width:0;flex:1}
 .who b{display:block;color:var(--gold);font-weight:400;font-size:10px;overflow-wrap:anywhere}
@@ -153,6 +154,47 @@ function fishCanvas(look, scale) {
   var c = spr(cleanLook(look) || GENERIC);
   c.style.width = (c.width * scale) + 'px'; c.style.height = (c.height * scale) + 'px';
   c.setAttribute('aria-hidden', 'true'); return c;
+}
+
+/* ---------- imagen del post: la misma que dibuja el juego (cybImg) ---------- */
+var ICN = {pad:[['..aaaa..','.abbbba.','aabbbbaa','ac.bb.da','aaaaaaaa','.aa..aa.'],{a:'#6b6b8f',b:'#8f8fb5',c:'#ffd35a',d:'#ff5d4d'}],zz:[['.ZZZZ...','...Z....','..Z.....','.ZZZZ...','....zzz.','.....z..','....zzz.'],{Z:'#cfe9ff',z:'#9fd8ff'}],book:[['.bbbbbb.','bwwbwwwb','bwwbwwwb','bwwbwwwb','bwwbwwwb','.bbbbbb.'],{b:'#8a5a2a',w:'#f4f0dc'}],note:[['...nnnn.','...n..n.','...n..n.','...n..n.','.nnn.nnn','nnnn.nnn'],{n:'#ff9ae0'}],egg:[['..eee...','.eeeee..','eeeseee.','eeeeeee.','eeeeeee.','.eeeee..'],{e:'#f6efd8',s:'#d9a066'}],gear:[['..g.g...','.ggggg..','ggh.hgg.','.ggggg..','..g.g...'],{g:'#9aa7b8',h:'#444'}],film:[['wkwkwkwk','kkkkkkkk','k.rrrr.k','k.rrrr.k','kkkkkkkk'],{w:'#fff',k:'#222',r:'#b02a3a'}],can:[['..tttt..','.tbbbbt.','.tbllbt.','.tbbbbt.','.tbbbbt.','..tttt..'],{t:'#9aa7b8',b:'#e8412f',l:'#fff'}],ball:[['..bbbb..','.bbwwbb.','bbwbbwbb','bbwbbwbb','.bbwwbb.','..bbbb..'],{b:'#ff8a1f',w:'#fff'}],heart:[['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#ff5d8a'}],star:[['...y...','...y...','yyyyyyy','.yyyyy.','..y.y..','.y...y.'],{y:'#ffd35a'}],door:[['.bbbbb.','.bwwwb.','.bwwwb.','.bwwwb.','.bwwdb.','.bwwwb.','.bbbbb.'],{b:'#5a3414',w:'#c98a4a',d:'#ffd35a'}]};
+var RCo = {'9':'#b04ac0','8':'#6a5acd','7':'#2fb8c9','-1':'#c97b3a','0':'#3a8dff','1':'#8a5aa8','2':'#e05a8a','3':'#3aa86b','4':'#7a8fd0','5':'#b02a3a','6':'#8a1a2c'};
+var PAL = {
+  '-1': {w:['#efe2bd','#eadbb0','#e4d3a4','#ddca98','#d6c18c','#cfb880'],s:'#b9895a'},
+  '0': {w:['#1f6fb0','#1a62a3','#165595','#124880','#0f3c6c','#0c3159'],s:'#d9ad66'},
+  '1': {w:['#7a5230','#74492b','#6b4426','#623d22','#59371e','#50301a'],s:'#a8733c'},
+  '2': {w:['#e9e4f2','#e2dbee','#dbd3ea','#d4cae5','#cdc1e1','#c6b8dc'],s:'#a89ac4'},
+  '3': {w:['#1a1040','#170f38','#140d30','#110b28','#0e0920','#0b0718'],s:'#2a1a5e'},
+  '4': {w:['#dbeafe','#d4e6fb','#cde0f8','#c6daf5','#bfd4f2','#b8cef0'],s:'#b79b73'},
+  '5': {w:['#3a0f14','#340d12','#2e0b10','#280a0e','#22080c','#1c060a'],s:'#5a1a24'},
+  '6': {w:['#2a0f16','#260e14','#220c12','#1e0a10','#1a080e','#16060b'],s:'#4a0f1e'},
+  '7': {w:['#e9f4f8','#e3f0f5','#dcebf2','#d4e6ee','#cbe0ea','#c1dae6'],s:'#9fb4c4'},
+  '8': {w:['#1a1838','#181634','#161430','#14122c','#120f28','#100e24'],s:'#2a2760'},
+  '9': {w:['#2b1b52','#271748','#23143f','#1f1236','#1b102e','#160d26'],s:'#4b2f86'}
+};
+/* como cybPal() del juego: r<0 cafetería, 0 acuario (Mar), 1 biblioteca, 2..9 cada sala */
+function cybPal(r) { return r == 9 ? PAL[9] : r == 8 ? PAL[8] : r == 7 ? PAL[7] : r == 6 ? PAL[6] : r == 5 ? PAL[5] : r == 4 ? PAL[4] : r == 3 ? PAL[3] : r == 2 ? PAL[2] : r > 0 ? PAL[1] : r < 0 ? PAL[-1] : PAL[0]; }
+/* la base no es confiable: ik y r se validan; semilla y orientación con la misma regla para todos */
+function postImg(p) {
+  var meta = p.meta && typeof p.meta === 'object' ? p.meta : {};
+  var ik = typeof meta.ik === 'string' && Object.prototype.hasOwnProperty.call(ICN, meta.ik) ? meta.ik : 'star';
+  var r = Number.isInteger(meta.r) && meta.r >= -1 && meta.r <= 9 ? meta.r : 0;
+  var pid = Number.isInteger(p.id) ? p.id : (Number.isFinite(Number(p.id)) ? Number(p.id) : 0);
+  var seed = Number.isInteger(meta.n) ? meta.n : pid;
+  var fl = meta.fl === 0 || meta.fl === 1 ? meta.fl : (Math.abs(pid) & 1);
+  var w = 96, hgt = 64, q = document.createElement('canvas'); q.width = w; q.height = hgt;
+  var k = q.getContext('2d'); k.imageSmoothingEnabled = false;
+  var B = cybPal(r), hh = (hgt - 10) / 6;
+  B.w.forEach(function (c, i) { k.fillStyle = c; k.fillRect(0, Math.floor(i * hh), w, Math.ceil(hh) + 1) });
+  k.fillStyle = B.s; k.fillRect(0, hgt - 10, w, 10);
+  var rs = function (n) { n = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453; return n - Math.floor(n) };
+  for (var i = 0; i < 7; i++) { k.fillStyle = 'rgba(255,255,255,.35)'; k.fillRect(rs(i) * w | 0, rs(i + 9) * (hgt - 14) | 0, 2, 2) }
+  var ic = ICN[ik], rows = ic[0], cm = ic[1], sc = 4, iw = rows[0].length * sc, ix = fl ? w - iw - 6 : 6, iy = 8;
+  rows.forEach(function (row, j) { for (var x = 0; x < row.length; x++) { var ch = row[x]; if (ch == '.') continue; k.fillStyle = cm[ch] || (ch == 'd' && RCo[r]) || '#fff'; k.fillRect(ix + x * sc, iy + j * sc, sc, sc) } });
+  var c = spr(cleanLook(p.look) || GENERIC), s2 = Math.max(1, Math.min(4, Math.floor(Math.min(40 / c.width, 30 / c.height))));
+  var fw = c.width * s2, fh = c.height * s2, fx = fl ? 8 : w - fw - 8, fy = hgt - 10 - fh - 4 + ((rs(3) * 6) | 0);
+  k.save(); if (fl) { k.drawImage(c, fx, fy, fw, fh) } else { k.translate(fx + fw, fy); k.scale(-1, 1); k.drawImage(c, 0, 0, fw, fh) } k.restore();
+  q.className = 'pimg'; q.setAttribute('role', 'img'); q.setAttribute('aria-label', 'Imagen del post'); return q;
 }
 
 /* ---------- utilidades ---------- */
@@ -266,6 +308,7 @@ function makeCard(p) {
     head.appendChild(h('div', { class: 'who' }, [h('b', { text: pr.username }), h('small', { text: 'persona' })]));
   }
   c.time = h('time', { class: 'ago', datetime: String(p.created_at || '') }); head.appendChild(c.time); el.appendChild(head);
+  if (p.kind === 'pez') el.appendChild(postImg(p));
   el.appendChild(h('p', { class: 'txt', text: String(p.body || '').slice(0, MAXP) }));
   var meta = p.meta && typeof p.meta === 'object' ? p.meta : null, kl = kindLabel(meta);
   if (p.kind === 'pez' && (kl || (meta && Number.isInteger(meta.r)))) {
