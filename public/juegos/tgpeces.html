@@ -77,6 +77,7 @@ body{display:flex;flex-direction:column}
 <div id="ms" style="display:none"><h2>Ajustes</h2>
 <div class="g"><span>Música</span><input type="range" id="vm" min="0" max="100"></div>
 <div class="g"><span>Efectos</span><input type="range" id="vs" min="0" max="100"></div>
+<div class="g"><span>Filtrar sonido por habitacion</span><input type="checkbox" id="vr" style="width:22px;height:22px;flex:none"></div>
 <div class="g"><span>Género musical</span><div id="gn"></div></div>
 <div class="g"><span>Música: tempo, tono y melodía</span><div id="mcf"></div></div>
 <div class="g"><span>Fondo</span><div id="bg"></div></div>
@@ -265,11 +266,14 @@ $('#bn').onclick=e=>{nm=!nm;e.currentTarget.classList.toggle('on',nm);save()};
 let AC,mg,sg,lp,gg,lpS=0,vol={m:.5,s:.7};
 try{Object.assign(vol,JSON.parse(localStorage.getItem('acuario8v')||'{}'))}catch(e){}delete vol.tr;delete vol.iv;
 function sv(){try{localStorage.setItem('acuario8v',JSON.stringify(vol))}catch(e){}}
-function setV(){if(AC){mg.gain.value=vol.m*.6;sg.gain.value=vol.s*(OV?.6:1);gg.gain.value=vol.s}}
-function au(){if(AC){if(AC.state=='suspended')AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}mg=AC.createGain();sg=AC.createGain();mg.connect(AC.destination);lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=20000;lp.Q.value=.5;sg.connect(lp);lp.connect(AC.destination);gg=AC.createGain();gg.connect(AC.destination);setV();mus()}
+function setV(){if(AC){mg.gain.value=vol.m*.6;sg.gain.value=vol.s*(OV?.6:1);gg.gain.value=vol.s;if(ag)ag.gain.value=vol.s*.35}}
+function au(){if(AC){if(AC.state=='suspended')AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}mg=AC.createGain();sg=AC.createGain();mg.connect(AC.destination);lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=20000;lp.Q.value=.5;sg.connect(lp);lp.connect(AC.destination);gg=AC.createGain();gg.connect(AC.destination);ag=AC.createGain();al=AC.createBiquadFilter();al.type='lowpass';al.frequency.value=1500;al.Q.value=.5;ag.connect(al);al.connect(AC.destination);setV();mus()}
 const mf=m=>440*2**((m-69)/12);
 function tn(f,t,d,ty,v,o,g){const a=AC.createOscillator(),e=AC.createGain();a.type=ty;a.frequency.setValueAtTime(f,t);if(o)a.frequency.linearRampToValueAtTime(o,t+d);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.015);e.gain.exponentialRampToValueAtTime(.001,t+d);a.connect(e);e.connect(g);a.start(t);a.stop(t+d+.05)}
-function sfx(k){if(!AC)return;if(k=='eat'){if(T-ls<.12)return;ls=T}const t=AC.currentTime,bs=OV&&(SG===OV||UIOV)?gg:sg,S=(n,d,o,tt)=>tn(mf(n),t+(tt||0),d,'square',.2,o&&mf(o),bs),A=a=>a.forEach((n,i)=>S(n,.09,0,i*.065));
+/* v92: filtrar sonido por habitacion: la propia suena normal, las 4 adyacentes filtradas y mas bajas, el resto no se oye */
+let ag=null,al=null;
+function sndRoute(){try{if(!vol.rf||VIS||CTX===ri)return 0}catch(e){return 0}const a=RI(CTX),b=RI(ri);if(!a||!b||a.gx==null||b.gx==null)return 0;return Math.abs(a.gx-b.gx)+Math.abs(a.gy-b.gy)==1?2:3}
+function sfx(k){if(!AC)return;const rt=sndRoute();if(rt==3)return;if(k=='eat'){if(T-ls<.12)return;ls=T}const t=AC.currentTime,bs=rt==2&&ag?ag:OV&&(SG===OV||UIOV)?gg:sg,S=(n,d,o,tt)=>tn(mf(n),t+(tt||0),d,'square',.2,o&&mf(o),bs),A=a=>a.forEach((n,i)=>S(n,.09,0,i*.065));
  ({click:()=>S(84,.05),eat:()=>A([76,83]),touch:()=>A([72,79,84]),pour:()=>S(60,.2,52),add:()=>A([72,76,79,84]),party:()=>A([67,72,76,79,84,79,76,72]),roll:()=>{S(43,.5,36);S(40,.4,34,.2)},crash:()=>A([88,84,90,82,86,80]),strike:()=>A([72,76,79,84,88,91,96]),spare:()=>A([76,83,88]),gut:()=>A([48,45,43])})[k]?.()}
 const CH=[{r:45,c:[60,64,67,71]},{r:38,c:[65,69,72,76]},{r:47,c:[62,65,69,72]},{r:40,c:[68,71,74,77]},{r:45,c:[60,64,67,71]},{r:41,c:[64,69,72,76]},{r:47,c:[62,65,69,72]},{r:40,c:[68,71,74,77]}],SC=[69,72,74,76,79,81],SE=[68,71,74,76,80,83];let st=0,nt=0,mi=2,NB;
 const Q={m:[0,3,7],M:[0,4,7],P:[0,7,12],m9:[3,7,10,14],M7:[4,7,11,14],d9:[4,7,10,13],d7:[4,7,10,12]},
@@ -939,7 +943,7 @@ $('#cs').onclick=()=>$('#m').style.display='none';
 $('#vm').oninput=e=>{vol.m=e.target.value/100;setV();sv()};
 $('#vs').oninput=e=>{vol.s=e.target.value/100;setV();sv()};
 $('#vs').onchange=()=>sfx('eat');
-$('#vm').value=vol.m*100;$('#vs').value=vol.s*100;
+$('#vr').checked=!!vol.rf;$('#vr').onchange=e=>{vol.rf=e.target.checked?1:0;sv()};$('#vm').value=vol.m*100;$('#vs').value=vol.s*100;
 function ss(id,arr,get,set){const d=$('#'+id);d.innerHTML='';arr.forEach((t,i)=>{const b=document.createElement('button');b.className='b'+(get()==i?' on':'');b.textContent=t;b.onclick=()=>{set(i);save();ss(id,arr,get,set)};d.appendChild(b)})}
 $('#sd').onclick=send;$('#tx').onkeydown=e=>{if(e.key=='Enter')send()};
 $('#bv').onclick=()=>{cofre();$('#mv').style.display='block'};$('#zc').onclick=()=>$('#mv').style.display='none';
@@ -2561,4 +2565,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v91 -->
+<!-- tgpeces-version: v92 -->
