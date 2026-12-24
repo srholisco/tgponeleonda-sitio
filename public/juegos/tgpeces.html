@@ -485,6 +485,16 @@ function staff(){const old=[CF.ck,CF.sv0].filter(Boolean),mn=f=>Math.min(f.hu,f.
  const pick=c.slice(0,nwR),roles=['cook','serve'].filter(r=>!keep.some(k=>k.job==r)&&!rq2.some(z=>z.role==r));old.forEach(f=>{if(!keep.includes(f))f.job=null});
  pick.forEach((f,i)=>{f.job=roles[i];f.jri=CTX;f.sl=0;f.ct=null;f.rcw=0});rq2.forEach(z=>{z.f.job=z.role;z.f.jri=CTX;z.f.sl=0;z.f.ct=null;z.f.rcw=0;z.f.wreq=null;z.f.wsel=Date.now()+300000;pick.push(z.f)});
  const ck=keep.find(k=>k.job=='cook')||pick.find(f=>f.job=='cook'),sv=keep.find(k=>k.job=='serve')||pick.find(f=>f.job=='serve');CF.ck=ck;CF.sv0=sv;CF.sh=3600;CF.ok=true;if(fresh){CF.rd=0;CF.cp=0;CF.sv=null}}
+/* v75: "a servir" / "a cocinar": los peces mas cerca de la cocina toman los puestos que falten, si o si */
+function cafeMiss(r){const b=r.id===CTX?{CF}:BAG[r.id],c=b&&b.CF,al=FAL();return['cook','serve'].filter(role=>{const w=c?(role=='cook'?c.ck:c.sv0):null;return!w||!al.includes(w)||w.job!=role})}
+function cafeForce(r){const b=r.id===CTX?{CF}:(BAG[r.id]||(BAG[r.id]=newBag())),c=b.CF,miss=cafeMiss(r),kx=W*.78,ky=H*.19,res=[];
+ const cand=FAL().filter(f=>!f.job&&!f.vis).map(f=>({f,d:(f.rm==-1&&f.ri===r.id?0:1e4)+Math.hypot(f.x-kx,f.y-ky)})).sort((a,b)=>a.d-b.d).slice(0,miss.length);
+ const fresh=miss.length==2;
+ cand.forEach((o,i)=>{const f=o.f,role=miss[i];killGm(f);if(f.bw||f.bbl||f.ma=='bs'||f.ma=='be')bwKill(f);
+  if(f.rm!=-1||f.ri!==r.id){f.rm=-1;f.ri=r.id;f.x=W*.5+(Math.random()-.5)*40;f.y=H*.55;f.vx=f.vy=0;ptc.push({x:f.x,y:f.y,vx:0,vy:-20,l:.6,r:5,ri:r.id})}
+  f.slot=null;f.ti=null;f.trip=null;f.dest=null;f.dri=null;f.cx=2;f.ct=null;f.ma=null;f.pc=null;f.rd=0;f.seat=null;f.keep=0;f.cn=null;f.sl=0;f.rcw=0;f.job=role;f.jri=r.id;f.wsel=Date.now()+300000;
+  c.q=c.q.filter(z=>z!==f);if(role=='cook')c.ck=f;else c.sv0=f;res.push([f,role])});
+ if(res.length){c.sh=3600;c.ok=!!(c.ck&&c.sv0);if(fresh){c.rd=0;c.cp=0;c.sv=null}}return res}
 function cline(s,o){const r=Math.random();return r<.35?opn(s,pk2(tpnF(s,o))):r<.55?thk(s):r<.7?pkD(DL,s,o)[0].replace('{n}',o.name):r<.78&&s.rt>8?qt(s):pk2(['Y a ti que te parece?','Jaja, tienes razon','Hmm, no estoy tan seguro','Esto esta riquisimo','Que buena compania'])}
 function cafeTick(dt){const e=CF;e.rc=(e.rc||0)-dt;e.sh-=dt;if(e.sh<=0||!e.ck||!e.sv0||!fish.includes(e.ck)||!fish.includes(e.sv0))staff();if(!e.ok)return;
  e.ck.wk+=dt;e.sv0.wk+=dt;
@@ -543,12 +553,9 @@ function cmd(s,T){const has=(...a)=>a.some(w=>s.includes(w)),A=T||fish.filter(f=
  if(has('foto','selfie','fotografi'))return each(['Sonrian!','Digan glub!','Mi mejor angulo!'],g=>snap(g));
  if(has('taller','inventar','invent','fabric')){if(T&&T.length&&!WS.paused){const g0=T[0];return each(['Voy al taller!','A inventar!'],g=>{if(g!==g0)return;if(g.gm||(g.job&&g.job!='inv')){g.say={t:'Ahora no puedo',l:3};return}const w=WS.w;if(w&&w!==g&&w.job=='inv')w.job=null;g.job='inv';g.jri=1;g.sl=0;g.ct=null;g.rcw=0;g.keep=0;WS.w=g;WS.sh=3600})}return each(['Voy a ver el taller','Inventemos algo!'],g=>{if(!g.job&&!g.gm)go(g,0)})}  if(has('juguete','pelota','hueso','tronco','harina','vodka')&&has('jueg','jugar','agarr','usa'))return each(['A jugar!','Me encantan los juguetes!'],g=>{if(g.rm==0&&toys.some(o=>!o.hid&&!o.rm)){g.pl=pickToy(g);g.plt=14}else go(g,0)});
  if(has('a servir','servir','mesero','mozo','a cocinar','cocinar','cocinero','cocinen')){const cl=RM.filter(r=>r.t==-1&&r.gx!=null);if(!U1||!cl.length)return each(['La cafeteria esta cerrada ahora'],()=>{});
-  const al=FAL(),roles=[has('cocin')&&'cook',has('servir','mesero','mozo')&&'serve'].filter(Boolean),mn=f=>Math.min(f.hu,f.sq,f.fu),okf=f=>!f.gm&&!(f.sl>0)&&!f.job&&f.ct!='eat'&&mn(f)>11&&!(f.wreq&&f.wreq.t>Date.now()),used=[];let any=false,busy=false;
-  for(const role of roles){const need=cl.filter(r=>{const b=r.id===CTX?{CF}:BAG[r.id],w=b&&b.CF?(role=='cook'?b.CF.ck:b.CF.sv0):null;return(!w||!al.includes(w)||w.job!=role)&&!al.some(f=>f.wreq&&f.wreq.role==role&&f.wreq.ri===r.id&&f.wreq.t>Date.now())});if(!need.length)continue;
-   const tg=need.find(r=>r.id===CTX)||need[0],cand=(T&&T.length?T:A).filter(f=>okf(f)&&!used.includes(f)).sort((a,b)=>((b.rm==-1&&b.ri===tg.id)-(a.rm==-1&&a.ri===tg.id))||mn(b)-mn(a));
-   if(!cand.length){busy=true;continue}const f=cand[0];used.push(f);any=true;
-   ack(f,used.length-1,pk2(role=='cook'?['A cocinar!','Voy a la cocina!']:['A servir!','Voy a atender las mesas!']),()=>{f.wreq={role,ri:tg.id,t:Date.now()+150000};if(!(f.rm==-1&&f.ri===tg.id)){go(f,-1);f.dri=tg.id}})}
-  if(!any)return each(busy?['Ahora estoy ocupado','No puedo, estoy cansado o ocupado']:['Ya hay quien cocine y sirva','La cafeteria ya tiene personal'],()=>{});return true}
+  const tg=cl.find(r=>r.id===CTX&&cafeMiss(r).length)||cl.find(r=>cafeMiss(r).length);if(!tg)return each(['Ya hay quien cocine y sirva','La cafeteria ya tiene personal'],()=>{});
+  const ch=cafeForce(tg);if(!ch.length)return each(['No encuentro a nadie para el puesto'],()=>{});
+  ch.forEach(([f,role],i)=>ack(f,i,pk2(role=='cook'?['A cocinar!','Voy a la cocina!']:['A servir!','Voy a atender las mesas!']),null));return true}
  if(has('blackjack','casino','veintiuna')){if(!U7)return each(['El casino se desbloquea con 30 peces'],()=>{});return each(['Al casino!','A jugar blackjack!'],g=>go(g,5))}
  if(has('cine','peli','pelicula','peliculas','pochoclo','pochoclos')){if(!U8)return each(['El cine se compra en la tienda de habitaciones'],()=>{});return each(['Al cine!','A ver una pelicula!'],g=>go(g,6))}
  if(has('batalla naval','naval','barcos','hundir','acorazado')){if(!U3)return each(['El arcade todavia esta cerrado'],()=>{});if(!U6)return each(['La maquina de Batalla Naval se desbloquea con 26 peces'],()=>{});if(arcPickI('bn')==null)return each(['Las maquinas de Batalla Naval estan ocupadas'],()=>{});let P=(T&&T.length>=2?T:A).filter(f=>!f.gm&&!f.job&&!(f.sl>0));if(T&&T.length==1){const o=fish.filter(z=>z!==T[0]&&!z.gm&&!z.job&&!(z.sl>0)).sort(()=>Math.random()-.5)[0];P=o&&!T[0].gm&&!T[0].job?[T[0],o]:[]}if(P.length<2)return each(['Necesito un rival'],()=>{});const pr=P.slice().sort(()=>Math.random()-.5).slice(0,2);pr.forEach((f,i)=>ack(f,i,pk2(['A hundir barcos!','Prepara tu flota!']),g=>go(g,3)));PDS.push({a:pr[0],b:pr[1],k:'bn',t:120,w:3,ri:arcPickI('bn')});pr[0].pd=pr[1].pd=1;return true}
@@ -2324,4 +2331,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v74 -->
+<!-- tgpeces-version: v75 -->
