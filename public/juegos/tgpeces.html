@@ -1952,7 +1952,7 @@ BD.push(...BDK);
 /* ===== v100: SALON (habitacion tipo 10, $6000): salon de encuentros (mesas) y de eventos (cumpleanos de horas de juego, reuniones, celebraciones, fiestas espontaneas). Casamientos: todavia desactivados (SAL_WED) ===== */
 var SALB={w:['#4a1830','#45152c','#3f1327','#391122','#330f1e','#2d0d1a'],s:'#6b3f26',t:'#4d2a18'};
 var SLR={},SAL_WED=false;
-const SLT=[[.27,.52],[.73,.52],[.27,.745],[.73,.745]],SLD={bd:75,ru:75,ce:55,fi:90},SLK=['bd','ru','ce','fi'];
+const SLT=[[.27,.48],[.73,.48],[.27,.63],[.73,.63],[.27,.78],[.73,.78]],SLD={bd:75,ru:75,ce:55,fi:90},SLK=['bd','ru','ce','fi'];
 KRM[10]=['salon'];
 KTG.push([/salon|cumple|brindis|reunion de peces|festejo/i,'salon']);
 TPN.push(['el salon de eventos','salon','salon|cumple|brindis']);
@@ -1963,15 +1963,15 @@ const SD=[['Esta mesa tiene muy buena vista',['Y la silla es comodisima','Pedi l
 const SDK=[['Hoy conoci a alguien nuevo en el salon',['Contame quien era','Asi se hacen amigos'],['salon']],['Fuiste al salon? Hay mesas para conocer peces',['Todavia no, voy a ir','Conoci a medio acuario ahi'],['salon']],['Cuando es tu cumple, {n}?',['Cuando cumpla otra hora de vida','Ya perdi la cuenta de las horas'],['salon']],['Cada hora de vida se festeja en el salon',['Quiero una torta enorme','Yo ya me anote para soplar velas'],['salon']],['Hubo una reunion en el salon, que aburrida',['Pero habia cafe','Nadie escucho el punto tres'],['salon']],['Que linda fiesta la de ayer en el salon',['Baile hasta quedar sin aletas','Pusieron buena musica'],['salon']],['Brindemos en el salon un dia de estos',['Con jugo de algas','Yo invito la primera ronda'],['salon']],['En el salon siempre hay alguien nuevo para charlar',['Es mi lugar favorito para conocer peces','Yo voy por la torta'],['salon']],['Hoy me toco una mesa con peces simpaticos',['A mi me toco uno que no hablaba','La suerte de las mesas'],['salon']],['Ese pez de la mesa de al lado parece interesante',['Anda a presentarte','Yo me anime ayer y valio la pena'],['salon']]];
 SD.push(...SDK);DL.push(...SDK);
 function slS(id){id=id==null?CTX:id;return SLR[id]||(SLR[id]={id,ev:null,cool:40,nr:140+Math.random()*140,bt:12,mt:1,fu:[],cvo:null})}
-function slSp(i){const q=SLT[(i/3)|0]||SLT[0],tx=Math.round(W*q[0]),ty=Math.round(H*q[1]),k=i%3;return[tx+(k==0?-33:k==1?33:0),ty+(k==2?32:8)]}
+function slSp(i){const q=SLT[(i/4)|0]||SLT[0],tx=Math.round(W*q[0]),ty=Math.round(H*q[1]),k=i%4;return[tx+(k==0?-33:k==1?33:k==2?-15:15),ty+(k<2?8:32)]}
 function slStage(){return[Math.round(W*.4),Math.round(H*.345)]}
 function slXY(f){return f.ma=='st'?slStage():slSp(f.sa||0)}
 function slAt(f){const q=slXY(f);return Math.hypot(f.x-q[0],f.y-q[1])<18}
 function slFree(f){f.ma=null;f.sa=null;f.sst=0}
 function slStr(a,b){const k=ak(a,b);return a!==b&&!MET[k]&&a.mate!==b&&b.mate!==a&&a.mid!==b.id&&b.mid!==a.id&&(AF[k]===undefined||AF[k]<35)}
 function slOcc(id){const o={};for(const z of FAL())if(z.rm==10&&z.ri===id&&z.ma=='sa')o[z.sa]=z;return o}
-function slSit(f){const oc=slOcc(f.ri),fr=[];for(let i=0;i<12;i++)if(!oc[i])fr.push(i);if(!fr.length)return false;
- const sc=i=>{const t=(i/3)|0;let n=0,s=0;for(let k=0;k<3;k++){const z=oc[t*3+k];if(z){n++;if(slStr(f,z))s++}}return n?(s?3+s*2:.5):1.2};
+function slSit(f){const oc=slOcc(f.ri),fr=[];for(let i=0;i<24;i++)if(!oc[i])fr.push(i);if(!fr.length)return false;
+ const sc=i=>{const t=(i/4)|0;let n=0,s=0;for(let k=0;k<4;k++){const z=oc[t*4+k];if(z){n++;if(slStr(f,z))s++}}return n?(s?3+s*2:.5):1.2};
  let tot=0;const w=fr.map(i=>{const v=sc(i);tot+=v;return v});let r=Math.random()*tot,c=fr[0];for(let k=0;k<fr.length;k++){r-=w[k];if(r<=0){c=fr[k];break}}
  f.ma='sa';f.sa=c;f.sst=0;f.ssT=22+Math.random()*40;f.t=2;return true}
 function salPick(f){const S=slS(f.ri),E=S.ev;
@@ -1998,7 +1998,7 @@ function slEvNew(S,k,who,h){const all=FAL(),inSal=fish.filter(f=>f.rm==10&&f.ri=
  const inv=new Set([...inSal,...list]);if(who)inv.add(who);const wh=who||pk2([...inSal,...list]);
  if(!wh)return false;inv.add(wh);
  inv.forEach(f=>{if(!(f.rm==10&&f.ri===S.id)){f.dest=10;f.dri=S.id;f.keep=0}});
- const E={k,who:wh,inv,at:[],ph:'g',t:40,tt:0,h:h||0,bp:wh.bh||0,why:k=='ce'?pk2(SCT):k=='ru'?pk2(SRT):'',sp:3,mq:6,lit:true,bl:0,dzT:1};
+ const E={k,who:wh,inv,at:[],ph:'g',t:150,ext:0,rv:2,tt:0,h:h||0,bp:wh.bh||0,why:k=='ce'?pk2(SCT):k=='ru'?pk2(SRT):'',sp:3,mq:6,lit:true,bl:0,dzT:1};
  if(k=='bd')wh.bh=h;S.ev=E;
  const nm=wh.name;logm('Salon',k=='bd'?'Preparan el cumpleanos de '+nm:k=='ru'?'Se arma una reunion en el salon':k=='ce'?'Se arma una celebracion en el salon':'Se arma una fiesta en el salon');return true}
 function slEvClear(E){E.at.forEach(f=>{if(f.ma=='sa'||f.ma=='st')slFree(f)})}
@@ -2019,14 +2019,14 @@ function slEvRun(S,E,dt){E.sp-=dt;if(E.sp<=0){E.sp=5+Math.random()*4;slEvSay(E)}
  if(E.k=='ce'&&!E.tz&&E.tt>=20){E.tz=1;sfx('party');E.at.slice(0,6).forEach((f,i)=>rq.push({f,t:pk2(['Salud!','Chin chin!','Por nosotros!']),d:.4+i*.4}))}
  E.mq-=dt;if(E.mq<=0){E.mq=7;const a=E.at.slice().sort(()=>Math.random()-.5);let d=false;for(let i=0;i<a.length&&!d;i++)for(let j=i+1;j<a.length;j++)if(!a[i].say&&!a[j].say&&slStr(a[i],a[j])){slMeet(a[i],a[j]);d=true;break}}}
 function slMeetTick(S,F){const E=S.ev;
- for(let t=0;t<4;t++){const z=F.filter(f=>f.ma=='sa'&&((f.sa/3)|0)==t&&f.sst>=5&&!f.say&&!(E&&E.inv.has(f))&&slAt(f));let d=false;for(let i=0;i<z.length&&!d;i++)for(let j=i+1;j<z.length;j++)if(slStr(z[i],z[j])){slMeet(z[i],z[j]);d=true;break}}}
+ for(let t=0;t<6;t++){const z=F.filter(f=>f.ma=='sa'&&((f.sa/4)|0)==t&&f.sst>=5&&!f.say&&!(E&&E.inv.has(f))&&slAt(f));let d=false;for(let i=0;i<z.length&&!d;i++)for(let j=i+1;j<z.length;j++)if(slStr(z[i],z[j])){slMeet(z[i],z[j]);d=true;break}}}
 function salTick(dt){if(WRM)return;const S=slS(),F=fish.filter(f=>f.rm==10&&f.ri===CTX);let E=S.ev;
  for(const f of F){if(f.ma=='sa'){f.ssT-=dt;f.sst=(f.sst||0)+dt}if(!(E&&E.inv.has(f)))f.mt-=dt}
  if(VIS)return;
  S.mt-=dt;if(S.mt<=0){S.mt=1;slMeetTick(S,F)}
  S.fu=S.fu.filter(o=>{o.t-=dt;if(o.t>0)return true;if(fish.includes(o.a)&&fish.includes(o.b)&&o.a.ma=='sa'&&o.b.ma=='sa'&&!o.a.say&&!o.b.say)opx(o.a,o.b);return false});
  if(E){E.at=F.filter(f=>E.inv.has(f));
-  if(E.ph=='g'){E.t-=dt;const w=E.at.includes(E.who);if((w&&E.at.length>=Math.max(2,Math.ceil(E.inv.size*.6)))||E.t<=0){if(w&&E.at.length>=2)slEvGo(S,E);else slEvCancel(S,E)}}
+  if(E.ph=='g'){E.t-=dt;E.tot=(E.tot||0)+dt;const w=E.at.includes(E.who);E.rv-=dt;if(E.rv<=0){E.rv=2;E.inv.forEach(f=>{if(!(f.rm==10&&f.ri===S.id)&&f.dest!=10&&!f.job&&!f.gm&&!(f.sl>0)&&!f.bw&&!f.ct){f.dest=10;f.dri=S.id;f.keep=0}})}if((w&&E.at.length>=Math.max(2,Math.ceil(E.inv.size*.6)))||E.t<=0){if(w&&E.at.length>=2){if(E.tot<300&&[...E.inv].some(f=>!(f.rm==10&&f.ri===S.id)&&(f.dest===10||f.trip!=null)))E.t=15;else slEvGo(S,E)}else if(!w&&E.k!='bd'&&E.at.length>=2){E.who=pk2(E.at);slEvGo(S,E)}else if(E.tot<600&&[...E.inv].some(f=>!(f.rm==10&&f.ri===S.id)&&(f.dest===10||f.trip!=null))){E.t=20}else slEvCancel(S,E)}}
   else{E.tt+=dt;E.t-=dt;slEvRun(S,E,dt);if(E.t<=0)slEvEnd(S,E)}
   return}
  S.cool-=dt;S.nr-=dt;S.bt-=dt;
@@ -2060,14 +2060,14 @@ function salDraw(){const S=slS(ri),E=S.ev,on=E&&E.ph=='on'?E:null,k=on?on.k:null
  if(k=='fi'){Q('#e8c878',cx,0,1,16);const c0=['#9aa8c0','#ffffff','#7f8dac'];for(let i=0;i<4;i++)for(let j=0;j<4;j++)Q(c0[(Math.sin(T*3+i+j*2)>.3?1:(i+j)%2?0:2)],cx-8+i*4,16+j*4,4,4);Q('#c9a050',cx-1,12,3,4)}
  else{Q('#c9a050',cx-1,0,2,22);Q('#e8c878',cx-26,22,52,3);Q('#c9a050',cx-18,26,36,2);for(let i=0;i<5;i++){const px=cx-24+i*12;Q('#f3e6cf',px,15,3,7);Q(Math.sin(T*9+i*2)>-.2?'#ffd35a':'#ffb347',px,Math.sin(T*9+i*2)>-.2?11:12,3,4)}for(let i=0;i<6;i++)Q('#bfe4ff',cx-24+i*10,30+(i%2)*3,2,4)}
  const pc=W>=420,kk=pc?1.5:1,sw=Math.round(92*kk),sh=Math.round(32*kk),y0=pc?60:34;Q('#1c0d12',cx-sw,y0,sw*2,sh);Q('#c9a050',cx-sw,y0,sw*2,2);Q('#c9a050',cx-sw,y0+sh-2,sw*2,2);Q('#c9a050',cx-sw,y0,2,sh);Q('#c9a050',cx+sw-2,y0,2,sh);
- x.textAlign='center';let l1='SALON DE ENCUENTROS',l2='MESAS LIBRES: '+(12-Object.keys(slOcc(S.id)).length);
+ x.textAlign='center';let l1='SALON DE ENCUENTROS',l2='MESAS LIBRES: '+(24-Object.keys(slOcc(S.id)).length);
  if(E){const nm=(E.who.name||'').toUpperCase(),g=E.ph=='g';l1=E.k=='bd'?'CUMPLEANOS DE '+nm:E.k=='ru'?'REUNION':E.k=='ce'?'CELEBRACION':'FIESTA';l2=g?'LLEGAN LOS INVITADOS...':E.k=='bd'?nm+' CUMPLE '+E.h+(E.h==1?' HORA':' HORAS'):E.k=='ru'?E.why:E.k=='ce'?E.why.toUpperCase().slice(0,28):'ENTRADA LIBRE'}
  x.font=Math.round(7*kk)+'px "Press Start 2P",monospace';x.fillStyle='#ffe9b0';x.fillText(l1.slice(0,26),cx,y0+Math.round(14*kk));x.font=Math.round(5*kk)+'px "Press Start 2P",monospace';x.fillStyle='#e8c878';x.fillText(l2.slice(0,34),cx,y0+Math.round(25*kk));
  Z('#6b3f26',0,200,300,FD-200);for(let j=200;j<FD;j+=14){Z('#5a321d',0,j,300,1);for(let i=((j/14|0)%2)*17;i<300;i+=34)Z('#5a321d',i,j,1,14)}
  if(k=='fi'){x.globalAlpha=.5;for(let i=0;i<9;i++)for(let j=0;j<10;j++)Z('hsl('+(((i+j)*40+T*120)%360|0)+',85%,'+(((i+j+(T*3|0))%2)?60:35)+'%)',36+i*24,214+j*(FD-214)/10,24,(FD-214)/10);x.globalAlpha=1}
  Z('#8a1c34',133,200,34,FD-200);Z('#c9a050',133,200,2,FD-200);Z('#c9a050',165,200,2,FD-200);for(let j=206;j<FD;j+=16)Z('#c9a050',147,j,6,2);
- for(let i=0;i<4;i++){const q=SLT[i],tx=Math.round(W*q[0]),ty=Math.round(H*q[1]);x.save();x.translate(tx,ty);Q('rgba(0,0,0,.25)',-22,14,44,6);
-  for(let s=0;s<3;s++){const p=slSp(i*3+s),px=p[0]-tx,py=p[1]-ty;Q('#5a2a1a',px-8,py+8,16,5);Q('#c9a050',px-8,py+8,16,1);if(s==0)Q('#5a2a1a',px-10,py-8,4,18);else if(s==1)Q('#5a2a1a',px+6,py-8,4,18);else Q('#5a2a1a',px-8,py+13,16,3);Q('#3a1a10',px-7,py+13,2,5);Q('#3a1a10',px+5,py+13,2,5)}
+ for(let i=0;i<SLT.length;i++){const q=SLT[i],tx=Math.round(W*q[0]),ty=Math.round(H*q[1]);x.save();x.translate(tx,ty);Q('rgba(0,0,0,.25)',-22,14,44,6);
+  for(let s=0;s<4;s++){const p=slSp(i*4+s),px=p[0]-tx,py=p[1]-ty;Q('#5a2a1a',px-8,py+8,16,5);Q('#c9a050',px-8,py+8,16,1);if(s==0)Q('#5a2a1a',px-10,py-8,4,18);else if(s==1)Q('#5a2a1a',px+6,py-8,4,18);else Q('#5a2a1a',px-7,py+13,14,3);Q('#3a1a10',px-7,py+13,2,5);Q('#3a1a10',px+5,py+13,2,5)}
   Q('#d9c6a2',-17,4,34,12);Q('#e6d3b0',-17,4,34,9);for(let j=-16;j<16;j+=6)Q('#f3e6cf',j,13,4,3);Q('#f3e6cf',-20,-4,40,10);Q('#f3e6cf',-16,-8,32,4);Q('#fffaf0',-14,-6,10,2);Q('#e2d0aa',-18,4,36,2);
   Q('#7ec8a0',-2,-12,4,5);Q('#ff7aa8',-4,-15,3,3);Q('#ffd35a',0,-16,3,3);Q('#ff7aa8',3,-14,2,2);x.restore()}
  const py=Math.round(H*.4);[10,W-26].forEach(px=>{x.save();x.translate(px,py-200);Q('#8a4a2a',0,214,16,12);Q('#a8602e',0,214,16,2);Q('#2fa84f',2,198,4,16);Q('#2fa84f',10,200,4,14);Q('#3fc860',6,194,4,20);Q('#2fa84f',-2,204,6,4);Q('#2fa84f',12,206,6,4);x.restore()});
@@ -2740,4 +2740,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v102 -->
+<!-- tgpeces-version: v103 -->
