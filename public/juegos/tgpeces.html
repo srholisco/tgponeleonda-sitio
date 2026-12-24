@@ -1715,7 +1715,7 @@ function bowClick(p){if(VIS)return false;const B=bwS(),G=bwG(),b=bwBtn(),b2=bwBt
   if(pl){ann={t:'Ya estas jugando en la linea '+(pl.lane+1),l:3};return true}
   if(h){B.q=B.q.filter(e=>e.f);ann={t:'Saliste de la fila',l:2.5}}else{B.q.push({f:null,w:0});ann={t:B.wk?'Estas en la fila. El empleado te avisa':'Estas en la fila',l:3}}return true}
  const vx=W-56,vy=H-SAND-80;if(p.x>=vx&&p.x<=vx+40&&p.y>=vy&&p.y<=vy+72){sfx('touch');const c=fish.filter(f=>f.rm==9&&!f.gm&&!f.job&&!f.ma&&!f.bw&&!(f.sl>0)&&f.hu<92&&f.trip==null).sort((a,b2)=>a.hu-b2.hu)[0];if(c){c.ma='bs';c.say={t:pk2(['Gracias por la lata!','Una gaseosa!']),l:3};ann={t:c.name+' va a la expendedora',l:2.5}}else ann={t:'Nadie tiene sed ahora',l:2.5};return true}
- for(let i=0;i<5;i++){const lx=G.lx(i);if(Math.abs(p.x-lx)<G.lw*.5&&p.y>G.T0-20&&p.y<G.FL+8){const g=B.L[i];sfx('touch');bwvOpen(i);return true}}
+ if(!fish.some(f=>f.rm==room&&f.ri==ri&&Math.abs(p.x-f.x)<f.w/2+6&&Math.abs(p.y-f.y)<f.h/2+6))for(let i=0;i<5;i++){const lx=G.lx(i);if(Math.abs(p.x-lx)<G.lw*.5&&p.y>G.T0-20&&p.y<G.FL+8){const g=B.L[i];sfx('touch');bwvOpen(i);return true}}
  return false}
 
 /* ---- v67: interfaz de linea (espectar), desafios a peces ---- */
@@ -1725,7 +1725,7 @@ function bwvClose(){if(BWV){clearInterval(BWV.iv);BWV.el.remove();BWV=null}}
 function bwcClose(){if(BWC2){clearInterval(BWC2.iv);BWC2.el.remove();BWC2=null}}
 function bwOv(close){const el=document.createElement('div');el.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:90;background:rgba(5,8,20,.82);display:flex;align-items:center;justify-content:center;font-family:inherit';
  const box=document.createElement('div');box.style.cssText='width:min(96vw,380px);max-height:90vh;overflow:auto;box-sizing:border-box;background:#0b1a3a;border:3px solid #ffd35a;padding:8px;color:#fff;font-size:7px;line-height:1.5';
- el.appendChild(box);el.onclick=e=>{if(e.target===el)close()};document.body.appendChild(el);return{el,box}}
+ el.appendChild(box);const t0=Date.now();el.onclick=e=>{if(e.target===el&&Date.now()-t0>500)close()};document.body.appendChild(el);return{el,box}}
 function bwBt(t,bg,fg,fn,dim){const b=document.createElement('button');b.textContent=t;b.style.cssText='font:inherit;font-size:7px;padding:7px 8px;border:2px solid #081530;box-shadow:0 2px 0 #081530;background:'+bg+';color:'+fg+';opacity:'+(dim?.5:1)+';cursor:pointer';b.onclick=fn;return b}
 const BWPH={gath:'Se juntan en la linea',next:'Siguiente turno',fetch:'Busca una bola',step:'Se prepara',aim:'Apunta',roll:'Bola rodando!',fall:'Caen los pinos',sweep:'Barrida de pinos',end:'Partida terminada'};
 function bwvHtml(i){const B=bwS(),g=B.L[i];if(!g)return'<div style="padding:22px 0;text-align:center;color:#8a86b8">LINEA '+(i+1)+' LIBRE</div>';
@@ -2458,4 +2458,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v83 -->
+<!-- tgpeces-version: v84 -->
