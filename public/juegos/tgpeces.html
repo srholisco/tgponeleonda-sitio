@@ -1848,27 +1848,38 @@ async function vidPull(gap){
  if(!vidOn())return;const T=TGs(),now=Date.now();if(VID.busy||now-VID.t<(gap||90000))return;VID.busy=1;VID.t=now;
  try{const me=T.user.id;
   if(!VID.fr||now-VID.frT>300000){const r=await T.sb.from('friendships').select('requester,addressee').eq('status','accepted');if(r.error){vidErr(r.error);return}VID.fr=(r.data||[]).map(x=>x.requester==me?x.addressee:x.requester).filter(x=>typeof x=='string');VID.frT=now}
-  const ids=[me].concat(VID.fr.filter(x=>x!=me)).slice(0,100);
-  const r=await T.sb.from('vidrio_posts').select('id,user_id,kind,fish_id,fish_name,look,body,meta,created_at').in('user_id',ids).gte('created_at',new Date(now-7*864e5).toISOString()).order('created_at',{ascending:false}).limit(40);
-  if(r.error){vidErr(r.error);return}if(!vidOn())return;
-  const have=new Set(NET.p.filter(q=>q.sid!=null).map(q=>q.sid)),rows=(r.data||[]).filter(x=>x&&Number.isFinite(+x.id)&&!have.has(+x.id)&&!(x.user_id==me&&x.kind=='pez')).slice(0,25);
-  if(!rows.length){VID.fail=0;return}
-  const need=[...new Set(rows.map(x=>x.user_id))].filter(u=>!VID.un[u]);
-  if(need.length){const q=await T.sb.from('profiles').select('id,username').in('id',need);if(q&&!q.error)(q.data||[]).forEach(u=>{if(u&&u.id)VID.un[u.id]=String(u.username||'').slice(0,24)})}
-  const rr=await T.sb.from('vidrio_reacts').select('post_id,kind,actor,fish_id,fish_name,body').eq('user_id',me).in('post_id',rows.map(x=>+x.id));
+  const fr=VID.fr.filter(x=>x!=me).slice(0,100),SEL='id,user_id,kind,fish_id,fish_name,look,body,meta,created_at';
+  /* v81: mis posts (todos, tambien los de mis peces: se restauran si faltan en esta partida) y los de amigos de la ultima semana, por separado para que unos no tapen a los otros */
+  const rm=await T.sb.from('vidrio_posts').select(SEL).eq('user_id',me).order('created_at',{ascending:false}).limit(80);
+  if(rm.error){vidErr(rm.error);return}
+  let rf={data:[]};if(fr.length){rf=await T.sb.from('vidrio_posts').select(SEL).in('user_id',fr).gte('created_at',new Date(now-7*864e5).toISOString()).order('created_at',{ascending:false}).limit(40);if(rf.error){vidErr(rf.error);return}}
+  if(!vidOn())return;
+  const all=(rm.data||[]).concat(rf.data||[]).filter(x=>x&&Number.isFinite(+x.id)),have=new Map(NET.p.filter(q=>q.sid!=null).map(q=>[q.sid,q]));
+  const rows=all.filter(x=>!have.has(+x.id));
+  if(!all.length){VID.fail=0;return}
+  const need=[...new Set(all.map(x=>x.user_id))].filter(u=>!VID.un[u]);
+  if(need.length){const q=await T.sb.from('profiles').select('id,username').in('id',need.slice(0,100));if(q&&!q.error)(q.data||[]).forEach(u=>{if(u&&u.id)VID.un[u.id]=String(u.username||'').slice(0,24)})}
+  const rr=await T.sb.from('vidrio_reacts').select('post_id,user_id,kind,actor,fish_id,fish_name,body').in('post_id',all.map(x=>+x.id)).order('created_at',{ascending:true}).limit(1000);
   if(rr.error){vidErr(rr.error);return}if(!vidOn())return;
-  const nw=[],by={};
-  for(const x of rows){const hu=x.kind=='humano',m=(x.meta&&typeof x.meta=='object')?x.meta:{},un=VID.un[x.user_id]||'amigo',lk=hu?null:vidLook(x.look,x.look&&x.look.hat);
-   const k=['film','sleep','eat','game','room','party','egg','taller','toy','mate','read','mood'].includes(m.k)?m.k:'mood',ik=typeof m.ik=='string'&&Object.prototype.hasOwnProperty.call(ICN,m.ik)?m.ik:'star',rm=Number.isInteger(m.r)&&m.r>=-1&&m.r<=9?m.r:0,ok=typeof m.ok=='string'&&/^[a-z0-9_]{1,12}$/.test(m.ok)?m.ok:null,v=Math.max(-1,Math.min(1,+m.v||0));
-   const age=Math.max(0,(now-Date.parse(x.created_at))/1000||0),o={id:NET.n++,a:-1,an:(hu?un:String(x.fish_name||'Pez')).slice(0,20),s:null,k,r:rm,ik,tx:String(x.body||'').slice(0,280),ok,v,t:NET.c-age,lk:[],cm:[],fl:(+x.id&1)?1:0,rem:1,sid:+x.id,un,hu:hu?1:0};
+  const nw=[],by={};let chg=0;
+  for(const x of rows){const hu=x.kind=='humano',mine=x.user_id==me,m=(x.meta&&typeof x.meta=='object')?x.meta:{},un=VID.un[x.user_id]||'amigo',lk=hu?null:vidLook(x.look,x.look&&x.look.hat);
+   const k=['film','sleep','eat','game','room','party','egg','taller','toy','mate','read','mood'].includes(m.k)?m.k:'mood',ik=typeof m.ik=='string'&&Object.prototype.hasOwnProperty.call(ICN,m.ik)?m.ik:'star',rmm=Number.isInteger(m.r)&&m.r>=-1&&m.r<=9?m.r:0,ok=typeof m.ok=='string'&&/^[a-z0-9_]{1,12}$/.test(m.ok)?m.ok:null,v=Math.max(-1,Math.min(1,+m.v||0));
+   const age=Math.max(0,(now-Date.parse(x.created_at))/1000||0),loc=mine&&!hu,fl=(m.fl===0||m.fl===1)?m.fl:((+x.id&1)?1:0);
+   let id=NET.n++;if(loc&&Number.isInteger(m.n)&&m.n>=0&&m.n<1e7&&!NET.p.some(q=>q.id==m.n)&&!nw.some(q=>q.id==m.n)){id=m.n;if(id>=NET.n)NET.n=id+1}
+   const o={id,a:loc&&Number.isFinite(+x.fish_id)?+x.fish_id:-1,an:(hu?un:String(x.fish_name||'Pez')).slice(0,20),s:null,k,r:rmm,ik,tx:String(x.body||'').slice(0,280),ok,v,t:NET.c-age,lk:[],cm:[],fl,sid:+x.id};
+   if(!loc){o.rem=1;o.un=un;o.hu=hu?1:0}
    if(!hu){const l=lk||VDEF;o.s={sh:l.sh,pt:l.pt,sz:l.sz,b:l.b,f:l.f,p:l.p};if(l.hat!=null)o.hat=l.hat}
-   by[o.sid]=o;nw.push(o)}
-  for(const y of(rr.data||[])){const o=by[+y.post_id];if(!o)continue;
-   if(y.kind=='like'){const w=y.actor=='humano'?'yo':(Number.isFinite(+y.fish_id)?+y.fish_id:null);if(w!=null&&!o.lk.includes(w))o.lk.push(w)}
-   else if(y.kind=='comment'&&o.cm.length<12&&y.body){const a=y.actor=='humano'?0:(Number.isFinite(+y.fish_id)?+y.fish_id:-2);o.cm.push({a,an:y.actor=='humano'?'Tu':String(y.fish_name||'Pez').slice(0,20),tx:String(y.body).slice(0,200)})}}
+   have.set(o.sid,o);nw.push(o)}
+  /* reacciones: mias (mis peces y yo) con los ids de siempre; las de otras cuentas con ids propios para no pisar a mis peces */
+  const un2=u=>VID.un[u]||'amigo',cut=t=>String(t).slice(0,80);
+  for(const y of(rr.data||[])){const o=have.get(+y.post_id);if(!o)continue;const mine=y.user_id==me,oid=String(y.user_id||'').slice(0,6);
+   if(y.kind=='like'){let w=null;if(y.actor=='humano')w=mine?'yo':'h'+oid;else if(Number.isFinite(+y.fish_id))w=mine?+y.fish_id:'u'+oid+':'+(+y.fish_id);
+    if(w!=null&&!o.lk.includes(w)){o.lk.push(w);chg++}}
+   else if(y.kind=='comment'&&y.body&&o.cm.length<14){let a,an;if(y.actor=='humano'){a=mine?0:-2;an=mine?'Tu':un2(y.user_id)}else{a=mine&&Number.isFinite(+y.fish_id)?+y.fish_id:-2;an=String(y.fish_name||'Pez').slice(0,20)}
+    const tx=String(y.body).slice(0,200);if(!o.cm.some(c=>c.a===a&&c.an===an&&cut(c.tx)==cut(tx))){o.cm.push({a,an,tx});chg++}}}
   NET.p.push(...nw);NET.p.sort((a,b)=>a.t-b.t);if(NET.p.length>80)NET.p=NET.p.slice(-80);
   const add=nw.filter(o=>NET.p.includes(o)).length;VID.fail=0;
-  if(add){netSave();try{if(MP.style.display=='block'&&MP.querySelector('.netw')&&!MP.contains(document.activeElement&&document.activeElement.tagName=='INPUT'?document.activeElement:null))netOpen()}catch(e){}}
+  if(add||chg){netSave();try{if(MP.style.display=='block'&&MP.querySelector('.netw')&&!MP.contains(document.activeElement&&document.activeElement.tagName=='INPUT'?document.activeElement:null))netOpen()}catch(e){}}
  }catch(e){vidErr(e)}finally{VID.busy=0}}
 function vidUi(){const b=$('#vidb');if(!b)return;const on=PUB.net!==0;b.textContent='MIS PECES EN LA RED WEB: '+(on?'SI':'NO');b.classList.toggle('on',on);$('#vidn').textContent=(on?'Los posts de tus peces en el ciber se publican en MÁS ALLÁ DEL VIDRIO (web) y ves los de tus amigos. ':'No se publica ni se trae nada de la red web. ')+(TGs()?'Sesion iniciada.':'Solo funciona con sesion iniciada en tgponeleonda.neocities.org.')}
 $('#vidb').onclick=()=>{PUB.net=PUB.net===0?1:0;pubSv();vidUi()};
@@ -2439,4 +2450,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v80 -->
+<!-- tgpeces-version: v81 -->
