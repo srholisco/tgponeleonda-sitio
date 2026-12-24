@@ -98,6 +98,9 @@ body,header.top,.item,.gcard,.box,.card{transition:background-color .25s,color .
 .tool h3{margin:0 0 4px;font:400 20px Bungee,sans-serif}
 .tool p{margin:0;color:var(--mute);font-size:14px}
 .tool .go{display:inline-block;margin-top:8px;font-weight:800;font-size:14px;color:var(--pink)}
+.tool+.tool{margin-top:14px}
+.tool[data-ic="paleta"] h3{font-size:min(20px,5vw)}
+.tool[data-ic="paleta"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203a9%209%200%201%200%200%2018c1.500%200%202-.9%202-1.800%200-1.200-1-1.500-1-2.500s.8-1.700%202-1.700h2.500c2%200%203.500-1.500%203.500-3.500C21%206.600%2017%203%2012%203z%22%2F%3E%3Ccircle%20cx%3D%227.500%22%20cy%3D%2211%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%2210.500%22%20cy%3D%227.500%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%2215.500%22%20cy%3D%228%22%20r%3D%221%22%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203a9%209%200%201%200%200%2018c1.500%200%202-.9%202-1.800%200-1.200-1-1.500-1-2.500s.8-1.700%202-1.700h2.500c2%200%203.500-1.500%203.500-3.500C21%206.600%2017%203%2012%203z%22%2F%3E%3Ccircle%20cx%3D%227.500%22%20cy%3D%2211%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%2210.500%22%20cy%3D%227.500%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%2215.500%22%20cy%3D%228%22%20r%3D%221%22%2F%3E%3C%2Fsvg%3E")}
 </style></head>
 <body>
 <header class="top"><div class="wrap">
@@ -118,6 +121,7 @@ body,header.top,.item,.gcard,.box,.card{transition:background-color .25s,color .
 <section id="herramientas"><div class="wrap">
  <h2>Herramientas</h2><p class="sub">Cosas para usar además de jugar.</p>
  <a class="tool" href="vidrio.html"><div><h3>MÁS ALLÁ DEL VIDRIO</h3><p>La red social de los peces de TGPECES: mirá qué postean los peces de todos los acuarios, publicá vos y mirá cómo reaccionan tus peces.</p><span class="go">Entrar →</span></div></a>
+ <a class="tool" data-ic="paleta" href="tgphotosintesis.html"><div><h3>TGPHOTOSINTESIS</h3><p>Editor de fotos para el celu: capas, color, dither y paletas. Tus fotos no salen del dispositivo.</p><span class="go">Entrar →</span></div></a>
 </div></section>
 <section id="tgp"><div class="wrap"><h2>TGP</h2><p class="sub">Nuestra web oficial.</p><div class="box tgp"><div><a class="tgpthumb" href="https://tgp.lat" target="_blank" rel="noopener" aria-label="Abrir tgp.lat en una pestaña nueva"><img src="img/tgp-lat.png" width="1200" height="630" alt="Portada de tgp.lat, el sitio oficial de TGP LABEL" loading="lazy"></a><p>Nuestra web oficial, tgp.lat. Se abre en una pestaña nueva.</p><a class="cta" href="https://tgp.lat" target="_blank" rel="noopener">Abrir tgp.lat</a></div></div></div></section>
 <section id="tienda"><div class="wrap">
