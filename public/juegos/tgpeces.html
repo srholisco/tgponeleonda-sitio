@@ -14,10 +14,10 @@ body{display:flex;flex-direction:column}
 .b{flex:1;font:inherit;font-size:9px;line-height:1.4;padding:11px 3px;background:var(--sea);color:var(--paper);border:3px solid var(--paper);box-shadow:0 4px 0 #000;cursor:pointer}
 .b.on{background:var(--coral);color:#fff}
 .b:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
-#m,#mv,#mi,#mr,#mf,#ml,#mh,#mx,#mt,#mj,#mk,#mq{position:fixed;inset:0;background:rgba(4,10,28,.94);display:none;overflow:auto;touch-action:pan-y;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 24px}
+#m,#mv,#mi,#mr,#mf,#ml,#mh,#mx,#mt,#mj,#mk,#mq,#msa{position:fixed;inset:0;background:rgba(4,10,28,.94);display:none;overflow:auto;touch-action:pan-y;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 24px}
 #torArt canvas{max-width:672px!important}
 @media(min-width:900px){#mr,#mf,#mt{padding-left:20vw;padding-right:20vw}}
-#m h2,#mv h2,#mi h2,#mr h2,#mf h2,#ml h2,#mh h2,#mx h2,#mt h2,#mj h2,#mk h2,#mq h2{font-size:13px;color:var(--gold);margin:0 0 12px}
+#m h2,#mv h2,#mi h2,#mr h2,#mf h2,#ml h2,#mh h2,#mx h2,#mt h2,#mj h2,#mk h2,#mq h2,#msa h2{font-size:13px;color:var(--gold);margin:0 0 12px}
 #m .r{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #m .g{margin:12px 0}
 .sec{font-size:9px;line-height:1.4;color:var(--gold);margin:22px 0 4px;padding:0 0 4px;border-bottom:3px solid #2a4a8a;font-weight:normal;letter-spacing:1px}
@@ -105,6 +105,7 @@ body{display:flex;flex-direction:column}
 <div id="mn"></div>
 <div id="mv"><h2>Cofre</h2><input id="sq2" type="search" placeholder="Buscar pez..." maxlength="20" autocomplete="off" style="width:100%;font:inherit;font-size:10px;padding:8px;background:#0c2147;color:var(--paper);border:3px solid var(--paper);margin:0 0 6px;box-sizing:border-box"><div id="cl2"></div><button class="b" id="zc" style="width:100%">CERRAR</button></div>
 <div id="mi"><h2>Cargar peces</h2><div id="il"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="b" id="is">SUMAR ELEGIDOS</button><button class="b" id="ic">CERRAR</button></div></div>
+<div id="msa"><h2>PROXIMOS EVENTOS DEL SALON</h2><div id="sal"></div><button class="b" id="sac" style="width:100%;margin-top:12px">CERRAR</button></div>
 <div id="mx"><h2 id="xt">Desafiar</h2><div id="xl"></div><button class="b" id="xc" style="width:100%;margin-top:12px">CERRAR</button></div>
 <div id="mt"><h2>Arboles familiares</h2><div id="tl"></div><button class="b" id="tc" style="width:100%;margin-top:12px">VOLVER</button></div>
 <div id="tv"><div style="display:flex;gap:6px;padding:8px;align-items:center"><button class="b nd" id="tz1" style="flex:none;padding:8px 12px">-</button><button class="b nd" id="tz2" style="flex:none;padding:8px 12px">+</button><button class="b nd" id="tz0" style="flex:none;padding:8px 8px">AJUSTAR</button><span id="tvt" style="flex:1;font-size:7px;line-height:1.5;color:var(--gold);padding-left:6px;min-width:0"></span><button class="b" id="tvx" style="flex:none;padding:8px 8px">CERRAR</button></div><canvas id="tvc"></canvas></div>
@@ -256,7 +257,7 @@ requestAnimationFrame(fr);
 const P=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(r.width?W/r.width:1),y:(e.clientY-r.top)*(r.height?H/r.height:1)}};
 cv.onpointerdown=e=>{if(MZ){mzDown(e);return}au();cv.setPointerCapture(e.pointerId);const p=P(e);mv=0;{const hz=Math.abs(p.y-H*.5)<30,m={L:hz&&p.x<WM+40,R:hz&&p.x>W-WM-40,U:Math.abs(p.x-W*.5)<30&&p.y<WM+46,D:Math.abs(p.x-W*.5)<30&&p.y>H-SAND-62&&p.y<H-SAND-14};for(const d of 'LRUD')if(m[d]&&!VIS){const nb=nbr(ri,d);if(nb){ri=nb.id;room=nb.t;lbt=performance.now();sfx('touch');return}}}
  if(room==7&&labClick(p))return;
- if(room==8&&cybClick(p))return;if(room==9&&bowClick(p))return;
+ if(room==8&&cybClick(p))return;if(room==9&&bowClick(p))return;if(room==10&&salClick(p))return;
  if(room==3){for(let m=0;m<10;m++){const c=(m<5?CAB:CAB2)[m%5],y0=m<5?H*.1:H*.58;if(c.k&&Math.abs(p.x-W*(.1+(m%5)*.2))<28&&p.y>y0-4&&p.y<y0+H*.24){if(!mOk(c.k)){const th=c.k=='pr'?20:26;ann={t:'Se desbloquea con '+th+' peces ('+(fish.length+cof.length)+'/'+th+')',l:4};return}chal(m);return}}}
  if(!VIS&&!room&&p.x>WSX()-40&&p.x<WSX()+40&&p.y>H-SAND-48&&p.y<H-SAND+8&&!fish.some(f=>f.rm==room&&f.ri==ri&&Math.abs(p.x-f.x)<f.w/2+6&&Math.abs(p.y-f.y)<f.h/2+6)&&!toys.some(o=>(o.rm||0)==room&&!o.hid&&Math.abs(p.x-o.x)<o.w/2+10&&Math.abs(p.y-o.y)<o.h/2+10)){wsOpen();sfx('touch');return}
  for(const c of cans)if(!VIS&&!room&&Math.abs(p.x-c.x-20)<30&&Math.abs(p.y-c.y-12)<26){dg={c,ox:p.x-c.x,oy:p.y-c.y};return}
@@ -1034,7 +1035,7 @@ function arShow(){const on=vol.ab!==0;$('#tar').classList.toggle('hs',!on);$('#v
 $('#vb').onchange=e=>{vol.ab=e.target.checked?1:0;sv();arShow()};arShow();
 /* v93: en PC, las flechas del teclado activan la flecha de cambio de habitacion que este disponible (misma accion que el toque) */
 let KBE=null;
-function kbMenu(){return(KBE||(KBE=['#mn','#mp','#mx','#mh','#mr','#tv','#kd','#gv','#mf','#ml','#mt','#mj','#mk','#mq','#m'].map(i=>$(i)).filter(Boolean))).some(e=>{const d=e.style.display;return d?d!='none':getComputedStyle(e).display!='none'})}
+function kbMenu(){return(KBE||(KBE=['#mn','#mp','#mx','#mh','#mr','#tv','#kd','#gv','#mf','#ml','#mt','#mj','#mk','#mq','#msa','#m'].map(i=>$(i)).filter(Boolean))).some(e=>{const d=e.style.display;return d?d!='none':getComputedStyle(e).display!='none'})}
 function kbBusy(){if(MZ||VIS||OV||HG||document.getElementById('cf'))return true;if(kbMenu())return true;return [...document.body.children].some(e=>e.tagName=='DIV'&&e.style.position=='fixed'&&e.style.zIndex=='90')}
 addEventListener('keydown',e=>{const d={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key];if(!d||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.repeat)return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||t=='SELECT'||(e.target&&e.target.isContentEditable))return;if(kbBusy())return;const nb=nbr(ri,d);if(!nb)return;e.preventDefault();ri=nb.id;room=nb.t;au();sfx('touch')});
 /* el boton se esconde cuando hay un menu abierto (se reevalua solo cuando cambia el estilo de algun menu) */
@@ -2048,7 +2049,7 @@ function salTick(dt){if(WRM)return;const S=slS(),F=fish.filter(f=>f.rm==10&&f.ri
  if(S.cool<=0&&S.bt<=0){S.bt=10;
   const b=FAL().find(f=>{const h=Math.floor(f.ag/3600);if(h<1||h<=(f.bh||0))return false;if(f.ag-h*3600>1800){f.bh=h;return false}return !(f.sl>0)&&!f.job&&!f.gm});
   if(b){const h=Math.floor(b.ag/3600);if(!slEvNew(S,'bd',b,h)){b.bhr=(b.bhr||0)+1;if(b.bhr>=4){b.bh=h;b.bhr=0}}}}
- if(!S.ev&&S.cool<=0&&S.nr<=0){S.nr=60;slEvNew(S,pk2(['ru','ce','fi','fi','ce','ru']))}}
+ if(!S.ev&&S.cool<=0&&S.nr<=0){S.nr=60;S.nk=S.nk||pk2(['ru','ce','fi','fi','ce','ru']);if(slEvNew(S,S.nk))S.nk=null}}
 function salTalk(){const c=fish.filter(f=>f.rm==10&&!f.say);if(c.length<2)return;const a=pk2(c),b=pk2(c.filter(z=>z!==a));if(Math.random()<.6){const d=pkD(SD,a,b);a.say={t:d[0].replace('{n}',b.name),l:4.5};rq.push({f:b,t:pk2(d[1]).replace('{n}',a.name),d:2.4})}else opx(a,b)}
 function salDraw(){const S=slS(ri),E=S.ev,on=E&&E.ph=='on'?E:null,k=on?on.k:null,FL=H-SAND,sx=W/300,sy=H/500,FD=FL/sy,cx=Math.round(W/2),
  Q=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))},
@@ -2086,7 +2087,30 @@ function salDraw(){const S=slS(ri),E=S.ev,on=E&&E.ph=='on'?E:null,k=on?on.k:null
   Q('#d9c6a2',-17,4,34,12);Q('#e6d3b0',-17,4,34,9);for(let j=-16;j<16;j+=6)Q('#f3e6cf',j,13,4,3);Q('#f3e6cf',-20,-4,40,10);Q('#f3e6cf',-16,-8,32,4);Q('#fffaf0',-14,-6,10,2);Q('#e2d0aa',-18,4,36,2);
   Q('#7ec8a0',-2,-12,4,5);Q('#ff7aa8',-4,-15,3,3);Q('#ffd35a',0,-16,3,3);Q('#ff7aa8',3,-14,2,2);x.restore()}
  const py=Math.round(H*.4);[10,W-26].forEach(px=>{x.save();x.translate(px,py-200);Q('#8a4a2a',0,214,16,12);Q('#a8602e',0,214,16,2);Q('#2fa84f',2,198,4,16);Q('#2fa84f',10,200,4,14);Q('#3fc860',6,194,4,20);Q('#2fa84f',-2,204,6,4);Q('#2fa84f',12,206,6,4);x.restore()});
- x.restore()}
+ salTVDraw(S);x.restore()}
+/* v105: pantallita del salon con la agenda de proximos eventos */
+const SLN={bd:'CUMPLEANOS',ru:'REUNION',ce:'CELEBRACION',fi:'FIESTA'};
+function salEta(t){t=Math.max(0,Math.round(t));if(t<60)return'EN MENOS DE 1 MIN';const m=Math.round(t/60);return m<60?'EN '+m+' MIN':'EN '+(m/60|0)+' H '+(m%60)+' MIN'}
+function salAgenda(S){const out=[],E=S.ev,w=Math.max(0,S.cool||0);
+ if(E){const nm=E.who&&E.who.name||'';out.push({now:1,t:E.ph=='g'?'LLEGAN LOS INVITADOS: '+(E.k=='bd'?SLN.bd+' DE '+nm:SLN[E.k]):'EN CURSO: '+(E.k=='bd'?SLN.bd+' DE '+nm:SLN[E.k]),eta:0})}
+ for(const f of FAL()){const h=Math.floor(f.ag/3600);let hh,eta;if(h>=1&&h>(f.bh||0)&&f.ag-h*3600<=1800){hh=h;eta=w}else{hh=h+1;eta=(h+1)*3600-f.ag}if(hh<=(f.bh||0))continue;out.push({t:SLN.bd+' DE '+f.name+' ('+hh+(hh==1?' HORA)':' HORAS)'),eta:Math.max(eta,w)})}
+ S.nk=S.nk||pk2(['ru','ce','fi','fi','ce','ru']);out.push({t:SLN[S.nk]+' (A CONFIRMAR)',eta:E?null:Math.max(w,S.nr||0)});
+ return out.sort((a,b)=>(a.now?-1:b.now?1:(a.eta==null?1e12:a.eta)-(b.eta==null?1e12:b.eta)))}
+function salTV(){const kk=W>=420?1.5:1;return{x:Math.round(W-40*kk-14),y:Math.round(H*.2),w:Math.round(40*kk),h:Math.round(30*kk)}}
+function salTVDraw(S){const g=salTV(),Q=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))},u=g.w/40;
+ Q('#2c1218',g.x-3,g.y-3,g.w+6,g.h+6);Q('#c9a050',g.x-3,g.y-3,g.w+6,2);Q('#c9a050',g.x-3,g.y+g.h+1,g.w+6,2);Q('#c9a050',g.x-3,g.y-3,2,g.h+6);Q('#c9a050',g.x+g.w+1,g.y-3,2,g.h+6);
+ Q('#0b1830',g.x,g.y,g.w,g.h);const on=Math.sin(T*3)>-.2;Q('#143a66',g.x,g.y,g.w,Math.round(7*u));
+ x.font=Math.max(4,Math.round(4*u))+'px "Press Start 2P",monospace';x.textAlign='center';x.fillStyle='#bfe4ff';x.fillText('AGENDA',g.x+g.w/2,g.y+Math.round(5.5*u));
+ for(let i=0;i<3;i++){Q(['#ffd35a','#4dd2ff','#ff7aa8'][i],g.x+Math.round(4*u),g.y+Math.round((11+i*6)*u),Math.round(3*u),Math.round(3*u));Q('#6f8fc9',g.x+Math.round(10*u),g.y+Math.round((12+i*6)*u),Math.round((i==1?20:i==0?26:16)*u),Math.max(1,Math.round(1.5*u)))}
+ if(S.ev&&on)Q('#ff4d4d',g.x+g.w-Math.round(6*u),g.y+Math.round(2*u),Math.round(3*u),Math.round(3*u));
+ Q('rgba(255,255,255,.07)',g.x,g.y,g.w,Math.round(g.h/3));Q('#5a3414',g.x+g.w/2-4,g.y+g.h+3,8,3)}
+function salClick(p){if(VIS)return false;const g=salTV();if(p.x>=g.x-8&&p.x<=g.x+g.w+8&&p.y>=g.y-8&&p.y<=g.y+g.h+10){salOpen();sfx('touch');return true}return false}
+let salIv=null;
+function salList(){const S=slS(ri),a=salAgenda(S),d=$('#sal');d.innerHTML='';
+ a.slice(0,9).forEach(o=>{const r=document.createElement('div');r.style.cssText='border:3px solid var(--paper);background:rgba(29,63,122,.55);padding:8px;margin:6px 0;font-size:9px;line-height:1.6;color:var(--paper)';const t=document.createElement('div');t.textContent=o.t;if(o.now)t.style.color='var(--gold)';const e=document.createElement('div');e.style.cssText='font-size:8px;color:#9fd8ff';e.textContent=o.now?'AHORA':o.eta==null?'DESPUES DEL EVENTO ACTUAL':salEta(o.eta);r.append(t,e);d.appendChild(r)});
+ const n=document.createElement('div');n.style.cssText='font-size:7px;color:#9fc3ff;margin-top:8px;line-height:1.6';n.textContent='Los horarios son estimados y cuentan solo con el juego abierto. Los cumpleanos son por horas de juego de cada pez.';d.appendChild(n)}
+function salOpen(){salList();$('#msa').style.display='block';clearInterval(salIv);salIv=setInterval(()=>{if($('#msa').style.display!='block'){clearInterval(salIv);return}salList()},1000)}
+$('#sac').onclick=()=>{$('#msa').style.display='none';clearInterval(salIv)};
 function salFront(){const S=slS(ri),E=S.ev;if(!E||E.ph!='on')return;const Q=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};x.save();
  if(E.k=='bd'&&E.who.rm==10&&E.who.ri==ri){const f=E.who,hx=Math.round(f.x),hy=Math.round(f.y-f.h/2);for(let r=0;r<10;r++)Q(r%4<2?'#ff4fa3':'#ffd35a',hx-(2+r)/2,hy-12+r,2+r,1);Q('#fff',hx-2,hy-15,4,3)}
  if(E.k=='fi'){x.globalAlpha=.1;for(let i=0;i<5;i++){const a=1.57+Math.sin(T*.9+i*1.25)*.7,L=H*.9;x.fillStyle='hsl('+((T*50+i*70)%360|0)+',90%,60%)';x.beginPath();x.moveTo(W/2,26);x.lineTo(W/2+Math.cos(a-.09)*L,26+Math.sin(a-.09)*L);x.lineTo(W/2+Math.cos(a+.09)*L,26+Math.sin(a+.09)*L);x.fill()}x.globalAlpha=1}
@@ -2755,4 +2779,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v104 -->
+<!-- tgpeces-version: v105 -->
