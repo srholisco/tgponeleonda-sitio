@@ -1066,7 +1066,7 @@ function netSave(){if(SAVEOFF)return;try{localStorage.setItem('acuario8n',JSON.s
 const NMG={hk:'Hooked Up',c4:'4 en Linea',ttt:'Ta Te Ti',bn:'Batalla Naval',pr:'Pez-Race',bj:'Blackjack',pg:'Pong',an:'Anguila'};
 KTG.push([/ciber|vidrio|\bpost\b|\bposte|\blikes?\b/i,'ciber']);KTG.push([/laboratorio|escane|incubadora/i,'laboratorio']);
 KRM[8]=['ciber'];
-function cybPc(i){const a=H*.1,m=H-SAND-a,r=i<5?0:1,c=i%5,cx=W*(.12+c*.19),dy=a+m*(r?.6:.24),w=Math.min(64,W*.15);return{i,cx,x:cx-w/2,y:dy-46,w,h:56,dy,fx:cx,fy:a+m*(r?.86:.5)}}
+function cybPc(i){const a=H*.1,m=H-SAND-a,r=i<5?0:1,c=i%5,cx=W*(.12+c*.19),dy=a+m*(r?.6:.24),w=Math.min(64,W*.15);return{i,cx,x:cx-w/2,y:dy-46,w,h:56,dy,fx:cx,fy:dy+22}}
 function cybOcc(id){return(WA||fish).filter(f=>f.rm==8&&f.ri==id&&f.pc!=null)}
 function cybDraw(){const o={};cybOcc(ri).forEach(f=>o[f.pc]=f);
  x.font='8px "Press Start 2P",monospace';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#081530';
@@ -2458,4 +2458,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v84 -->
+<!-- tgpeces-version: v85 -->
