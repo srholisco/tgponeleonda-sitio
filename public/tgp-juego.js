@@ -114,7 +114,7 @@
         box.appendChild(el('h2', { text: 'COOP ONLINE' }));
         coopModes.forEach(function (m, i) {
           var seen = {}, list = tables[modes.length + i].filter(function (f) {
-            var k = [f.username, (f.extra && f.extra.partner) || ''].sort().join('+');
+            var x = f.extra || {}, k = [f.username, x.partner || ''].concat(Array.isArray(x.others) ? x.others.map(function (o) { return (o && o.n) || ''; }) : []).sort().join('+');
             return !seen[k] && (seen[k] = true);
           }).slice(0, 10);
           box.appendChild(el('h3', { text: G.modosCoop[m] }));
@@ -126,6 +126,10 @@
             if (pr) {
               li.append(' + ', el('a', { href: new URL('./#u/' + encodeURIComponent(pr), tag.src).href, target: '_blank', rel: 'noopener', text: ((f.extra.pav || '') + ' ' + pr).trim() }));
             }
+            if (f.extra && Array.isArray(f.extra.others)) f.extra.others.forEach(function (o) {
+              if (!o || !o.n) return;
+              li.append(' + ', el('a', { href: new URL('./#u/' + encodeURIComponent(o.n), tag.src).href, target: '_blank', rel: 'noopener', text: ((o.a || '') + ' ' + o.n).trim() }));
+            });
             li.appendChild(el('span', { text: Number(f.score).toLocaleString('es-AR') }));
             ol.appendChild(li);
           });
