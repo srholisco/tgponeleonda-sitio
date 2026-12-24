@@ -15,6 +15,7 @@ body{display:flex;flex-direction:column}
 .b.on{background:var(--coral);color:#fff}
 .b:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
 #m,#mv,#mi,#mr,#mf,#ml,#mh,#mx,#mt,#mj,#mk,#mq{position:fixed;inset:0;background:rgba(4,10,28,.94);display:none;overflow:auto;touch-action:pan-y;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 24px}
+@media(min-width:900px){#mr,#mf{padding-left:20vw;padding-right:20vw}}
 #m h2,#mv h2,#mi h2,#mr h2,#mf h2,#ml h2,#mh h2,#mx h2,#mt h2,#mj h2,#mk h2,#mq h2{font-size:13px;color:var(--gold);margin:0 0 12px}
 #m .r{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #m .g{margin:12px 0}
@@ -470,7 +471,7 @@ function torArt(kind,fl){const cv=document.createElement('canvas');cv.width=96;c
   for(let i=0;i<90;i++)Q(['#ff5d4d','#ffd35a','#4dd9ff','#ff9ae0','#9aff9a','#fff'][i%6],R()*96,R()*46,1+(R()<.4?1:0),1+(R()<.3?1:0));
   for(let i=0;i<6;i++){const sx=6+R()*84,sy=4+R()*22;Q('#fff4b0',sx,sy-1,1,3);Q('#fff4b0',sx-1,sy,3,1)}
  }
- cv.style.cssText='width:100%;height:auto;image-rendering:pixelated;display:block;border:2px solid #081530;margin:0 0 6px';cv.setAttribute('aria-label',kind=='send'?'Estadio del torneo de peces':'Los peces vuelven del torneo');return cv}
+ cv.style.cssText='width:100%;max-width:480px;height:auto;image-rendering:pixelated;display:block;border:2px solid #081530;margin:0 auto 6px';cv.setAttribute('aria-label',kind=='send'?'Estadio del torneo de peces':'Los peces vuelven del torneo');return cv}
 function torUi(){const b=$('#tor0');if(!b)return;if(VIS){b.style.display='none';return}b.style.display='block';const a=$('#torArt');a.textContent='';a.appendChild(torArt('send'));
  $('#torSt').textContent=TOR.f.length?'En el torneo: '+TOR.f.map(f=>f.name+' ('+TGN[f.tg]+')').join(', ')+'. Vuelven en '+torRem()+' (tiempo de juego).':'Elige peces de tu acuario: 1 por juego (2 en bowling). Vuelven a los 20 minutos de juego y ganas de 100 a 500 TGPESOS por cada competidor, segun como les vaya en sus 10 partidas.';
  $('#torGo').textContent=TOR.f.length?'VER TORNEO':'ENVIAR COMPETIDORES'}
@@ -2548,4 +2549,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v87 -->
+<!-- tgpeces-version: v88 -->
