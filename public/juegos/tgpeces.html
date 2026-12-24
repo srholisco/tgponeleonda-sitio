@@ -1582,7 +1582,7 @@ $('#pgl').onpointerdown=$('#pgr').onpointerdown=null;
 [['anu',[0,-1]],['and',[0,1]],['anl',[-1,0]],['anr',[1,0]]].forEach(([id,d])=>{const e=$('#'+id);e.onpointerdown=ev=>{ev.preventDefault();if(OV&&OV.k=='an'&&OV.hum&&OV.ph=='play')anSet(OV,0,d)}});
 /* secretitos */
 $('#sk').onclick=()=>{$('#qm').textContent='';$('#qi').value='';$('#mq').style.display='block'};$('#qv').onclick=()=>$('#mq').style.display='none';
-$('#qs').onclick=()=>{const c=$('#qi').value.trim().toLowerCase();$('#qi').value='';if(c=='aguantetgp'){$('#qm').textContent='';addT(2000);dlg({h:'Codigo secreto!',star:1,img:coinC(16).width?(()=>{const k=document.createElement('canvas');k.width=k.height=96;const q=k.getContext('2d');q.imageSmoothingEnabled=false;const s=coinC(16);q.drawImage(s,0,0,96,96);return k})():null,lines:['Codigo valido.','Premio: +2000 TGPESOS'],btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})}else $('#qm').textContent=c?'Codigo invalido':'Escribe un codigo'};
+$('#qs').onclick=()=>{const c=$('#qi').value.trim().toLowerCase();$('#qi').value='';if(c=='vuelvanya'){if(!TOR.f.length||VIS){$('#qm').textContent=VIS?'No disponible de visita':'No hay peces en el torneo';return}$('#qm').textContent='';$('#mq').style.display='none';TOR.t=TORD;torReturn();return}if(c=='aguantetgp'){$('#qm').textContent='';addT(2000);dlg({h:'Codigo secreto!',star:1,img:coinC(16).width?(()=>{const k=document.createElement('canvas');k.width=k.height=96;const q=k.getContext('2d');q.imageSmoothingEnabled=false;const s=coinC(16);q.drawImage(s,0,0,96,96);return k})():null,lines:['Codigo valido.','Premio: +2000 TGPESOS'],btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})}else $('#qm').textContent=c?'Codigo invalido':'Escribe un codigo'};
 /* persistencia */
 function savew(){if(SAVEOFF)return;try{localStorage.setItem('acuario8w',JSON.stringify({t:tgp,rec:WS.rec,job:WS.job,paused:WS.paused,pend:WS.pend,own:toys.filter(o=>o.cr).map(o=>({k:o.k,h:o.hid?1:0})),oh:toys.filter(o=>(o.rm||0)==0&&!o.cr&&o.hid).map(o=>o.k)}))}catch(e){}}
 try{const d=JSON.parse(localStorage.getItem('acuario8w')||'null');if(d){if(typeof d.t=='number')tgp=d.t;if(Array.isArray(d.rec))WS.rec=d.rec.filter(k=>NT.includes(k));if(d.job&&TG[d.job.k])WS.job={ty:d.job.ty,k:d.job.k,p:+d.job.p||0,who:Array.isArray(d.job.who)?d.job.who:[]};WS.paused=!!d.paused;if(Array.isArray(d.pend))WS.pend=d.pend.filter(p=>p&&TG[p.k]);(d.own||[]).forEach(a=>{if(TG[a.k]&&NT.includes(a.k)){const o=newToy(a.k,!!a.h);o.hid=!!a.h}});(d.oh||[]).forEach(k=>{const o=toys.find(z=>z.k==k&&!z.cr);if(o){o.sx=o.x;o.sy=o.y;o.hid=true}})}}catch(e){}
@@ -2548,4 +2548,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v86 -->
+<!-- tgpeces-version: v87 -->
