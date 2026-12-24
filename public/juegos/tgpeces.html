@@ -20,6 +20,8 @@ body{display:flex;flex-direction:column}
 #m h2,#mv h2,#mi h2,#mr h2,#mf h2,#ml h2,#mh h2,#mx h2,#mt h2,#mj h2,#mk h2,#mq h2{font-size:13px;color:var(--gold);margin:0 0 12px}
 #m .r{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #m .g{margin:12px 0}
+.sec{font-size:9px;line-height:1.4;color:var(--gold);margin:22px 0 4px;padding:0 0 4px;border-bottom:3px solid #2a4a8a;font-weight:normal;letter-spacing:1px}
+#ms .sec:first-of-type{margin-top:8px}
 #m .g>span,#m label{display:block;font-size:8px;margin-bottom:6px;color:#9fc3ff}
 #pv{width:160px;height:100px;image-rendering:pixelated;border:3px solid var(--gold);display:block}
 #nm{width:100%;font:inherit;font-size:11px;padding:10px;background:#0c2147;color:var(--paper);border:3px solid var(--paper)}
@@ -79,18 +81,23 @@ body{display:flex;flex-direction:column}
 <div class="r"><button class="b" id="dd">🎲 DADO</button><button class="b" id="ad">AGREGAR</button><button class="b" id="cn">CERRAR</button></div>
 <div class="r"><button class="b" id="rm">QUITAR ÚLTIMO PEZ</button></div></div>
 <div id="ms" style="display:none"><h2>Ajustes</h2>
+<h3 class="sec">SONIDO Y MUSICA</h3>
 <div class="g"><span>Música</span><input type="range" id="vm" min="0" max="100"></div>
 <div class="g"><span>Efectos</span><input type="range" id="vs" min="0" max="100"></div>
 <div class="g"><span>Filtrar sonido por habitacion</span><input type="checkbox" id="vr" style="width:22px;height:22px;flex:none"></div>
-<div class="g"><span>Mostrar boton de autonavegacion</span><input type="checkbox" id="vb" style="width:22px;height:22px;flex:none"></div>
-<div class="g"><span>Velocidad del recorrido automatico (segundos)</span><div style="display:flex;gap:8px;align-items:center"><input type="range" id="va" min="1" max="60" step="0.5" style="flex:1"><input type="number" id="vn" min="1" max="60" step="0.5" style="width:70px;font:inherit;font-size:11px;padding:6px;background:#0c2147;color:var(--paper);border:3px solid var(--paper)"></div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="vl" style="width:22px;height:22px;flex:none"><span style="font-size:8px;line-height:1.5">Sincronizar con el BPM (pulsos enteros)</span></div><span id="vi" style="font-size:7px;color:#9fc3ff;display:block;margin-top:4px"></span></div>
 <div class="g"><span>Género musical</span><div id="gn"></div></div>
 <div class="g"><span>Música: tempo, tono y melodía</span><div id="mcf"></div></div>
+<h3 class="sec">AUTONAVEGACION</h3>
+<div class="g"><span>Mostrar boton de autonavegacion</span><input type="checkbox" id="vb" style="width:22px;height:22px;flex:none"></div>
+<div class="g"><span>Velocidad del recorrido automatico (segundos)</span><div style="display:flex;gap:8px;align-items:center"><input type="range" id="va" min="1" max="60" step="0.5" style="flex:1"><input type="number" id="vn" min="1" max="60" step="0.5" style="width:70px;font:inherit;font-size:11px;padding:6px;background:#0c2147;color:var(--paper);border:3px solid var(--paper)"></div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="vl" style="width:22px;height:22px;flex:none"><span style="font-size:8px;line-height:1.5">Sincronizar con el BPM (pulsos enteros)</span></div><span id="vi" style="font-size:7px;color:#9fc3ff;display:block;margin-top:4px"></span></div>
+<h3 class="sec">ACUARIO</h3>
 <div class="g"><span>Fondo</span><div id="bg"></div></div>
 <div class="g"><span>Decoración</span><div id="dc"></div></div>
+<h3 class="sec">ARCHIVOS</h3>
 <div class="g"><span>Peces</span><button class="b" id="ex">DESCARGAR</button><button class="b" id="ld">CARGAR</button><input type="file" id="fi" accept=".txt,.json,text/plain" class="cx"></div>
 <div class="g"><span>Partida completa</span><button class="b" id="ea">GUARDAR PARTIDA</button><button class="b" id="la">CARGAR PARTIDA</button><button class="b" id="cgb">PARTIDAS GUARDADAS</button><button class="b" id="cgs">ACTUALIZAR PARTIDA DE LA CUENTA</button><input type="file" id="fa" accept=".txt,.json,text/plain" class="cx"></div>
 <div class="g"><span>Amigos</span><button class="b" id="pubb">COPIA PARA AMIGOS</button><p id="pubn"></p><button class="b" id="vidb">MIS PECES EN LA RED WEB</button><p id="vidn"></p></div>
+<h3 class="sec">INTERFAZ</h3>
 <div class="g"><span>Colores de interfaz</span><div id="th"></div><button class="b" id="thr">RESTABLECER</button></div>
 <div class="r"><button class="b" id="cs">CERRAR</button></div>
 <p style="font-size:7px;line-height:1.7;color:#9fc3ff;margin:22px 0 0">TGPECES© es un producto creación y propiedad de TGP LABEL™.</p><p style="font-size:7px;line-height:1.7;color:var(--gold);margin:6px 0 0">alias para donaciones: “zenon.”</p><p style="font-size:7px;line-height:1.7;color:#9fc3ff;margin:6px 0 0">Su donación contribuye al desarrollo de este juego, otros proyectos, y mis ganas de vivir.</p><p style="font-size:7px;line-height:1.7;color:var(--gold);margin:6px 0 0"><a href="https://tgp.lat/" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">tgp.lat</a> · <a href="https://tgponeleonda.neocities.org/" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">tgponeleonda.neocities.org</a></p><div class="r" style="margin-top:14px"><button class="b" id="sk">SECRETITOS</button></div></div>
@@ -2602,4 +2609,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v97 -->
+<!-- tgpeces-version: v98 -->
