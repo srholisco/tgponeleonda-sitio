@@ -992,6 +992,9 @@ function rtI(f,d,pref){const s=RI(f.ri);if(!s||s.gx==null)return null;const pt=p
 function hopF(f,d,pref){if(f.rcv>performance.now()){f.ti=null;return null}const n=rtI(f,d,pref);if(n==null){f.ti=null;return null}f.ti=n;return RI(n).t}
 function dorI(f){const a=RI(f.ri),b=f.ti!=null?RI(f.ti):null;if(!a||!b||a.gx==null||b.gx==null)return null;const dx=b.gx-a.gx,dy=b.gy-a.gy;if(dx==-1&&!dy)return 'L';if(dx==1&&!dy)return 'R';if(dy==-1&&!dx)return 'U';if(dy==1&&!dx)return 'D';return null}
 
+/* v93: en PC, las flechas del teclado activan la flecha de cambio de habitacion que este disponible (misma accion que el toque) */
+function kbBusy(){if(MZ||VIS||OV||HG||document.getElementById('cf'))return true;if(['#mn','#mp','#mx','#mh','#mr','#tv','#kd','#gv','#mf','#ml','#mt','#mj','#mk','#mq','#ms'].some(i=>{const e=$(i);return e&&getComputedStyle(e).display!='none'}))return true;return [...document.body.children].some(e=>e.tagName=='DIV'&&e.style.position=='fixed'&&e.style.zIndex=='90')}
+addEventListener('keydown',e=>{const d={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key];if(!d||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.repeat)return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||t=='SELECT'||(e.target&&e.target.isContentEditable))return;if(kbBusy())return;const nb=nbr(ri,d);if(!nb)return;e.preventDefault();ri=nb.id;room=nb.t;lbt=performance.now();au();sfx('touch')});
 /* bordes de habitacion con compuertas */
 function frameWall(){const m=WM;x.fillStyle='#081530';x.fillRect(0,0,W,m);x.fillRect(0,H-m,W,m);x.fillRect(0,m,m,H-2*m);x.fillRect(W-m,m,m,H-2*m);x.strokeStyle='#c9d6ea';x.lineWidth=3;x.strokeRect(m-1.5,m-1.5,W-2*m+3,H-2*m+3);
  const cx=Math.round(W/2),cy=Math.round(H/2);
@@ -2565,4 +2568,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v92 -->
+<!-- tgpeces-version: v93 -->
