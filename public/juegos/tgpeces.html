@@ -2023,28 +2023,31 @@ function slMeet(a,b){const k=ak(a,b);if(MET[k])return false;MET[k]=1;AF[k]=Math.
  hearts.push({x:(a.x+b.x)/2,y:Math.min(a.y,b.y)-a.h/2-6,t:1.2,s:1,r:10,ri:a.ri});logm('Salon',a.name+' y '+b.name+' se conocieron');
  slS(a.ri).fu.push({a,b,t:5+Math.random()*3});return true}
 function slFreeF(f){return !f.job&&!f.gm&&!f.ma&&!(f.sl>0)&&!f.bw&&f.trip==null&&f.dest==null&&!f.ct&&!(f.cx>0)&&f.sq>30&&f.hu>25}
-function slEvNew(S,k,who,h){const all=FAL(),inSal=fish.filter(f=>f.rm==10&&f.ri===S.id),cand=all.filter(f=>f!==who&&!inSal.includes(f)&&slFreeF(f));
+function slEvNew(S,k,who,h,xs){xs=(xs||[]).filter(o=>o.f!==who);const all=FAL(),inSal=fish.filter(f=>f.rm==10&&f.ri===S.id),xf=xs.map(o=>o.f),cand=all.filter(f=>f!==who&&!inSal.includes(f)&&!xf.includes(f)&&slFreeF(f));
  const tot=inSal.length+cand.length+(who&&!inSal.includes(who)?1:0);if(tot<(k=='bd'?2:3))return false;
  if(who&&!inSal.includes(who)&&!slFreeF(who))return false;
  let list;if(who&&k=='bd')list=cand.sort((a,b)=>af(who,b)-af(who,a)).slice(0,8);else list=cand.sort(()=>Math.random()-.5).slice(0,4+(Math.random()*4|0));
- const inv=new Set([...inSal,...list]);if(who)inv.add(who);const wh=who||pk2([...inSal,...list]);
+ xs=xs.filter(o=>inSal.includes(o.f)||slFreeF(o.f));const inv=new Set([...inSal,...list,...xs.map(o=>o.f)]);if(who)inv.add(who);const wh=who||pk2([...inSal,...list]);
  if(!wh)return false;inv.add(wh);
  inv.forEach(f=>{if(!(f.rm==10&&f.ri===S.id)){f.dest=10;f.dri=S.id;f.keep=0}});
  const E={k,who:wh,inv,at:[],ph:'g',t:150,ext:0,rv:2,tt:0,h:h||0,bp:wh.bh||0,why:k=='ce'?pk2(SCT):k=='ru'?pk2(SRT):'',sp:3,mq:6,lit:true,bl:0,dzT:1};
- if(k=='bd')wh.bh=h;S.ev=E;
- const nm=wh.name;logm('Salon',k=='bd'?'Preparan el cumpleanos de '+nm:k=='ru'?'Se arma una reunion en el salon':k=='ce'?'Se arma una celebracion en el salon':'Se arma una fiesta en el salon');return true}
+ if(k=='bd'){E.__BDS=[{f:wh,h,bp:wh.bh||0},...xs.map(o=>({f:o.f,h:o.h,bp:o.f.bh||0}))];E.__BDS.forEach(o=>{o.f.bh=o.h});E.bds=E.__BDS;delete E.__BDS}S.ev=E;
+ const nm=wh.name;logm('Salon',k=='bd'?(slBd(E).length>1?'Preparan un cumpleanos conjunto: '+slBdList(E):'Preparan el cumpleanos de '+nm):k=='ru'?'Se arma una reunion en el salon':k=='ce'?'Se arma una celebracion en el salon':'Se arma una fiesta en el salon');return true}
+function slBd(E){return E.bds||[{f:E.who,h:E.h,bp:E.bp}]}
+function slBdList(E){return slBd(E).map(o=>o.f.name+' ('+o.h+(o.h==1?' hora)':' horas)')).join(', ')}
+function slBdNames(E){return slBd(E).length>1?slBd(E).map(o=>o.f.name).join(', '):E.who.name}
 function slEvClear(E){E.at.forEach(f=>{if(f.ma=='sa'||f.ma=='st')slFree(f)})}
 function slEvGo(S,E){E.ph='on';E.t=SLD[E.k];E.tt=0;E.sp=2;
- if(!(ann&&ann.l>0))ann={t:E.k=='bd'?'Cumple '+E.who.name+': '+E.h+(E.h==1?' hora!':' horas!'):E.k=='ru'?'Reunion en el salon':E.k=='ce'?'Celebracion en el salon':'Fiesta en el salon!',l:6};
- sfx('party');logm('Salon',E.k=='bd'?'Empieza el cumpleanos de '+E.who.name:E.k=='ru'?'Empieza la reunion':E.k=='ce'?'Empieza la celebracion':'Empieza la fiesta')}
+ if(!(ann&&ann.l>0))ann={t:E.k=='bd'?(slBd(E).length>1?'Cumpleanos conjunto: '+slBdList(E):'Cumple '+E.who.name+': '+E.h+(E.h==1?' hora!':' horas!')):E.k=='ru'?'Reunion en el salon':E.k=='ce'?'Celebracion en el salon':'Fiesta en el salon!',l:6};
+ sfx('party');logm('Salon',E.k=='bd'?'Empieza el cumpleanos de '+slBdNames(E):E.k=='ru'?'Empieza la reunion':E.k=='ce'?'Empieza la celebracion':'Empieza la fiesta')}
 function slEvEnd(S,E){const at=E.at;
- if(E.k=='bd')at.forEach(f=>{if(f!==E.who)AF[ak(E.who,f)]=Math.min(100,af(E.who,f)+4)});
+ if(E.k=='bd')slBd(E).forEach(o=>{if(at.includes(o.f))at.forEach(f=>{if(f!==o.f)AF[ak(o.f,f)]=Math.min(100,af(o.f,f)+4)})});
  for(let i=0;i<Math.min(6,at.length);i++){const a=pk2(at),b=pk2(at);if(a!==b)AF[ak(a,b)]=Math.min(100,af(a,b)+2)}
  slEvClear(E);at.forEach(f=>{f.mt=20+Math.random()*70;f.dz=0});S.ev=null;S.cool=90;S.nr=170+Math.random()*250;logm('Salon','Termino '+(E.k=='bd'?'el cumpleanos':E.k=='ru'?'la reunion':E.k=='ce'?'la celebracion':'la fiesta'))}
-function slEvCancel(S,E){slEvClear(E);if(E.k=='bd'){const w=E.who;w.bhr=(w.bhr||0)+1;if(w.bhr<3)w.bh=E.bp;else w.bhr=0}S.ev=null;S.cool=60}
-function slEvSay(E){const P=SEV[E.k],rp=s=>s.replace(/\{h\}/g,E.h).replace(/\{t\}/g,E.why).replace(/\{n\}/g,E.who.name);
- if(E.who.say==null&&E.at.includes(E.who)&&Math.random()<.55){E.who.say={t:rp(pk2(P.p)),l:4.5};return}
- const g=E.at.filter(f=>f!==E.who&&!f.say);if(g.length){const f=pk2(g);f.say={t:rp(pk2(P.g)),l:4.5}}}
+function slEvCancel(S,E){slEvClear(E);if(E.k=='bd')slBd(E).forEach(o=>{const w=o.f;w.bhr=(w.bhr||0)+1;if(w.bhr<3)w.bh=o.bp;else w.bhr=0});S.ev=null;S.cool=60}
+function slEvSay(E){const P=SEV[E.k],cb=E.k=='bd'?slBd(E).filter(o=>E.at.includes(o.f)):[],o=cb.length?pk2(cb):null,rp=(s,q)=>s.replace(/\{h\}/g,q?q.h:E.h).replace(/\{t\}/g,E.why).replace(/\{n\}/g,q?q.f.name:E.who.name),sp=o?o.f:E.who;
+ if(sp.say==null&&E.at.includes(sp)&&Math.random()<.55){sp.say={t:rp(pk2(P.p),o),l:4.5};return}
+ const g=E.at.filter(f=>f!==E.who&&!f.say&&!cb.some(z=>z.f===f));if(g.length){const f=pk2(g);f.say={t:rp(pk2(P.g),o),l:4.5}}}
 function slEvRun(S,E,dt){E.sp-=dt;if(E.sp<=0){E.sp=5+Math.random()*4;slEvSay(E)}
  if(E.k=='fi'){E.dzT-=dt;if(E.dzT<=0){E.dzT=1.2;E.at.forEach(f=>{f.dz=Math.max(f.dz||0,2.5);if(Math.random()<.3)f.dn=Math.random()*4|0})}}
  if(E.k=='bd'&&!E.bl&&E.tt>=44){E.bl=1;E.lit=false;sfx('party');if(E.at.includes(E.who))E.who.say={t:'Soplo!',l:3};E.at.filter(f=>f!==E.who).slice(0,5).forEach((f,i)=>rq.push({f,t:pk2(['Hip hip hurra!','Viva!','Bravo!','Que se cumpla!']),d:.5+i*.5}));for(let i=0;i<10;i++)ptc.push({x:W*.62+(Math.random()-.5)*30,y:H*.3,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,l:1.2,r:10,ri:S.id})}
@@ -2064,7 +2067,7 @@ function salTick(dt){if(WRM)return;const S=slS(),F=fish.filter(f=>f.rm==10&&f.ri
  S.cool-=dt;S.nr-=dt;S.bt-=dt;
  if(S.cool<=0&&S.bt<=0){S.bt=10;
   const b=FAL().find(f=>{const h=Math.floor(f.ag/3600);if(h<1||h<=(f.bh||0))return false;if(f.ag-h*3600>1800){f.bh=h;return false}return !(f.sl>0)&&!f.job&&!f.gm});
-  if(b){const h=Math.floor(b.ag/3600);if(!slEvNew(S,'bd',b,h)){b.bhr=(b.bhr||0)+1;if(b.bhr>=4){b.bh=h;b.bhr=0}}}}
+  if(b){const h=Math.floor(b.ag/3600),xs=FAL().filter(f=>f!==b&&!(f.sl>0)&&!f.job&&!f.gm&&!f.bw).map(f=>{const g=Math.floor(f.ag/3600);if(g>=1&&g>(f.bh||0)&&f.ag-g*3600<=1800)return{f,h:g};const n=g+1;if(n>(f.bh||0)&&n*3600-f.ag<=600)return{f,h:n};return null}).filter(Boolean);if(!slEvNew(S,'bd',b,h,xs)){b.bhr=(b.bhr||0)+1;if(b.bhr>=4){b.bh=h;b.bhr=0}}}}
  if(!S.ev&&S.cool<=0&&S.nr<=0){S.nr=60;S.nk=S.nk||pk2(['ru','ce','fi','fi','ce','ru']);if(slEvNew(S,S.nk))S.nk=null}}
 function salTalk(){const c=fish.filter(f=>f.rm==10&&!f.say);if(c.length<2)return;const a=pk2(c),b=pk2(c.filter(z=>z!==a));if(Math.random()<.6){const d=pkD(SD,a,b);a.say={t:d[0].replace('{n}',b.name),l:4.5};rq.push({f:b,t:pk2(d[1]).replace('{n}',a.name),d:2.4})}else opx(a,b)}
 function salDraw(){const S=slS(ri),E=S.ev,on=E&&E.ph=='on'?E:null,k=on?on.k:null,FL=H-SAND,sx=W/300,sy=H/500,FD=FL/sy,cx=Math.round(W/2),
@@ -2093,7 +2096,7 @@ function salDraw(){const S=slS(ri),E=S.ev,on=E&&E.ph=='on'?E:null,k=on?on.k:null
  else{Q('#c9a050',cx-1,0,2,22);Q('#e8c878',cx-26,22,52,3);Q('#c9a050',cx-18,26,36,2);for(let i=0;i<5;i++){const px=cx-24+i*12;Q('#f3e6cf',px,15,3,7);Q(Math.sin(T*9+i*2)>-.2?'#ffd35a':'#ffb347',px,Math.sin(T*9+i*2)>-.2?11:12,3,4)}for(let i=0;i<6;i++)Q('#bfe4ff',cx-24+i*10,30+(i%2)*3,2,4)}
  const pc=W>=420,kk=pc?1.5:1,sw=Math.round(92*kk),sh=Math.round(32*kk),y0=pc?60:34;Q('#1c0d12',cx-sw,y0,sw*2,sh);Q('#c9a050',cx-sw,y0,sw*2,2);Q('#c9a050',cx-sw,y0+sh-2,sw*2,2);Q('#c9a050',cx-sw,y0,2,sh);Q('#c9a050',cx+sw-2,y0,2,sh);
  x.textAlign='center';let l1='SALON DE ENCUENTROS',l2='MESAS LIBRES: '+(24-Object.keys(slOcc(S.id)).length);
- if(E){const nm=(E.who.name||'').toUpperCase(),g=E.ph=='g';l1=E.k=='bd'?'CUMPLEANOS DE '+nm:E.k=='ru'?'REUNION':E.k=='ce'?'CELEBRACION':'FIESTA';l2=g?'LLEGAN LOS INVITADOS...':E.k=='bd'?nm+' CUMPLE '+E.h+(E.h==1?' HORA':' HORAS'):E.k=='ru'?E.why:E.k=='ce'?E.why.toUpperCase().slice(0,28):'ENTRADA LIBRE'}
+ if(E){const nm=(E.who.name||'').toUpperCase(),g=E.ph=='g';const jn=E.k=='bd'&&slBd(E).length>1;l1=E.k=='bd'?(jn?(slBd(E).length==2&&('CUMPLEANOS DE '+slBd(E).map(o=>o.f.name).join(' Y ')).length<=26?'CUMPLEANOS DE '+slBd(E).map(o=>o.f.name.toUpperCase()).join(' Y '):'CUMPLEANOS CONJUNTO'):'CUMPLEANOS DE '+nm):E.k=='ru'?'REUNION':E.k=='ce'?'CELEBRACION':'FIESTA';l2=g?'LLEGAN LOS INVITADOS...':E.k=='bd'?(jn?(()=>{const o=slBd(E)[Math.floor(T/3)%slBd(E).length];return o.f.name.toUpperCase()+' CUMPLE '+o.h+(o.h==1?' HORA':' HORAS')})():nm+' CUMPLE '+E.h+(E.h==1?' HORA':' HORAS')):E.k=='ru'?E.why:E.k=='ce'?E.why.toUpperCase().slice(0,28):'ENTRADA LIBRE'}
  x.font=Math.round(7*kk)+'px "Press Start 2P",monospace';x.fillStyle='#ffe9b0';x.fillText(l1.slice(0,26),cx,y0+Math.round(14*kk));x.font=Math.round(5*kk)+'px "Press Start 2P",monospace';x.fillStyle='#e8c878';x.fillText(l2.slice(0,34),cx,y0+Math.round(25*kk));
  Z('#6b3f26',0,200,300,FD-200);for(let j=200;j<FD;j+=14){Z('#5a321d',0,j,300,1);for(let i=((j/14|0)%2)*17;i<300;i+=34)Z('#5a321d',i,j,1,14)}
  if(k=='fi'){x.globalAlpha=.5;for(let i=0;i<9;i++)for(let j=0;j<10;j++)Z('hsl('+(((i+j)*40+T*120)%360|0)+',85%,'+(((i+j+(T*3|0))%2)?60:35)+'%)',36+i*24,214+j*(FD-214)/10,24,(FD-214)/10);x.globalAlpha=1}
@@ -2108,7 +2111,7 @@ function salDraw(){const S=slS(ri),E=S.ev,on=E&&E.ph=='on'?E:null,k=on?on.k:null
 const SLN={bd:'CUMPLEANOS',ru:'REUNION',ce:'CELEBRACION',fi:'FIESTA'};
 function salEta(t){t=Math.max(0,Math.round(t));if(t<60)return'EN MENOS DE 1 MIN';const m=Math.round(t/60);return m<60?'EN '+m+' MIN':'EN '+(m/60|0)+' H '+(m%60)+' MIN'}
 function salAgenda(S){const out=[],E=S.ev,w=Math.max(0,S.cool||0);
- if(E){const nm=E.who&&E.who.name||'';out.push({now:1,t:E.ph=='g'?'LLEGAN LOS INVITADOS: '+(E.k=='bd'?SLN.bd+' DE '+nm:SLN[E.k]):'EN CURSO: '+(E.k=='bd'?SLN.bd+' DE '+nm:SLN[E.k]),eta:0})}
+ if(E){const nm=E.k=='bd'?slBdNames(E):E.who&&E.who.name||'';out.push({now:1,t:E.ph=='g'?'LLEGAN LOS INVITADOS: '+(E.k=='bd'?SLN.bd+' DE '+nm:SLN[E.k]):'EN CURSO: '+(E.k=='bd'?SLN.bd+' DE '+nm:SLN[E.k]),eta:0})}
  for(const f of FAL()){const h=Math.floor(f.ag/3600);let hh,eta;if(h>=1&&h>(f.bh||0)&&f.ag-h*3600<=1800){hh=h;eta=w}else{hh=h+1;eta=(h+1)*3600-f.ag}if(hh<=(f.bh||0))continue;out.push({t:SLN.bd+' DE '+f.name+' ('+hh+(hh==1?' HORA)':' HORAS)'),eta:Math.max(eta,w)})}
  S.nk=S.nk||pk2(['ru','ce','fi','fi','ce','ru']);out.push({t:SLN[S.nk]+' (A CONFIRMAR)',eta:E?null:Math.max(w,S.nr||0)});
  return out.sort((a,b)=>(a.now?-1:b.now?1:(a.eta==null?1e12:a.eta)-(b.eta==null?1e12:b.eta)))}
@@ -2123,12 +2126,12 @@ function salTVDraw(S){const g=salTV(),Q=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(M
 function salClick(p){if(VIS)return false;const g=salTV();if(p.x>=g.x-8&&p.x<=g.x+g.w+8&&p.y>=g.y-8&&p.y<=g.y+g.h+10){salOpen();sfx('touch');return true}return false}
 let salIv=null;
 function salList(){const S=slS(ri),a=salAgenda(S),d=$('#sal');d.innerHTML='';
- a.slice(0,9).forEach(o=>{const r=document.createElement('div');r.style.cssText='border:3px solid var(--paper);background:rgba(29,63,122,.55);padding:8px;margin:6px 0;font-size:9px;line-height:1.6;color:var(--paper)';const t=document.createElement('div');t.textContent=o.t;if(o.now)t.style.color='var(--gold)';const e=document.createElement('div');e.style.cssText='font-size:8px;color:#9fd8ff';e.textContent=o.now?'AHORA':o.eta==null?'DESPUES DEL EVENTO ACTUAL':salEta(o.eta);r.append(t,e);d.appendChild(r)});
+ a.slice(0,18).forEach(o=>{const r=document.createElement('div');r.style.cssText='border:3px solid var(--paper);background:rgba(29,63,122,.55);padding:8px;margin:6px 0;font-size:9px;line-height:1.6;color:var(--paper)';const t=document.createElement('div');t.textContent=o.t;if(o.now)t.style.color='var(--gold)';const e=document.createElement('div');e.style.cssText='font-size:8px;color:#9fd8ff';e.textContent=o.now?'AHORA':o.eta==null?'DESPUES DEL EVENTO ACTUAL':salEta(o.eta);r.append(t,e);d.appendChild(r)});
  const n=document.createElement('div');n.style.cssText='font-size:7px;color:#9fc3ff;margin-top:8px;line-height:1.6';n.textContent='Los horarios son estimados y cuentan solo con el juego abierto. Los cumpleanos son por horas de juego de cada pez.';d.appendChild(n)}
 function salOpen(){salList();$('#msa').style.display='block';clearInterval(salIv);salIv=setInterval(()=>{if($('#msa').style.display!='block'){clearInterval(salIv);return}salList()},1000)}
 $('#sac').onclick=()=>{$('#msa').style.display='none';clearInterval(salIv)};
 function salFront(){const S=slS(ri),E=S.ev;if(!E||E.ph!='on')return;const Q=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};x.save();
- if(E.k=='bd'&&E.who.rm==10&&E.who.ri==ri){const f=E.who,hx=Math.round(f.x),hy=Math.round(f.y-f.h/2);for(let r=0;r<10;r++)Q(r%4<2?'#ff4fa3':'#ffd35a',hx-(2+r)/2,hy-12+r,2+r,1);Q('#fff',hx-2,hy-15,4,3)}
+ if(E.k=='bd')slBd(E).forEach(o=>{const f=o.f;if(f.rm!=10||f.ri!=ri)return;const hx=Math.round(f.x),hy=Math.round(f.y-f.h/2);for(let r=0;r<10;r++)Q(r%4<2?'#ff4fa3':'#ffd35a',hx-(2+r)/2,hy-12+r,2+r,1);Q('#fff',hx-2,hy-15,4,3)})
  if(E.k=='fi'){x.globalAlpha=.1;for(let i=0;i<5;i++){const a=1.57+Math.sin(T*.9+i*1.25)*.7,L=H*.9;x.fillStyle='hsl('+((T*50+i*70)%360|0)+',90%,60%)';x.beginPath();x.moveTo(W/2,26);x.lineTo(W/2+Math.cos(a-.09)*L,26+Math.sin(a-.09)*L);x.lineTo(W/2+Math.cos(a+.09)*L,26+Math.sin(a+.09)*L);x.fill()}x.globalAlpha=1}
  if(E.k!='ru'){const n=E.k=='fi'?36:22,C=['#ff4fa3','#4dd2ff','#ffd35a','#4cd964','#c05cff','#ff8a1f'];for(let i=0;i<n;i++)Q(C[i%6],(i*57+Math.sin(T*1.3+i)*14+i*13)%W,(T*(26+(i%5)*9)+i*83)%(H-SAND),3,3)}
  x.restore()}
@@ -2795,4 +2798,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v107 -->
+<!-- tgpeces-version: v108 -->
