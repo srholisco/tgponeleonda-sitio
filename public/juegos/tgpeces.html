@@ -39,11 +39,11 @@ body{display:flex;flex-direction:column}
 #cf p{font-size:9px;line-height:1.7;color:#cfe0ff;margin:6px 0}
 #cf .r{display:flex;gap:8px;margin-top:12px}
 #cf .r .b{flex:1;font-size:8px;padding:9px 2px}#mp .rw .b{flex:none;padding:8px 6px;font-size:8px}
-#tar{opacity:.55;position:absolute;left:58px;bottom:6px;width:40px;height:40px;padding:3px;flex:none;z-index:2;background:var(--sea);border:3px solid var(--paper);box-shadow:0 3px 0 #000;cursor:pointer}
-#tar.mh{display:none!important}
+#tar{opacity:.55;position:absolute;right:6px;bottom:6px;width:40px;height:40px;padding:3px;flex:none;z-index:2;background:var(--sea);border:3px solid var(--paper);box-shadow:0 3px 0 #000;cursor:pointer}
+#tar.mh,#tar.hs{display:none!important}
 #tar.on{opacity:1;border-color:var(--gold);background:#2a5aa8}
 #tar canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
-#tg{opacity:.55;position:absolute;left:104px;bottom:6px;height:40px;padding:0 10px;display:flex;align-items:center;gap:7px;z-index:2;background:var(--sea);border:3px solid var(--paper);box-shadow:0 3px 0 #000;font-size:10px;color:var(--gold);pointer-events:none}
+#tg{opacity:.55;position:absolute;left:52px;bottom:6px;height:40px;padding:0 10px;display:flex;align-items:center;gap:7px;z-index:2;background:var(--sea);border:3px solid var(--paper);box-shadow:0 3px 0 #000;font-size:10px;color:var(--gold);pointer-events:none}
 #mj .rw{display:flex;align-items:center;gap:8px;border:3px solid var(--paper);padding:8px;margin:8px 0;background:#0c2147;font-size:9px;line-height:1.6;flex-wrap:wrap}#mj .rw span{flex:1;min-width:80px}#mj .rw .b{flex:none;padding:8px 6px;font-size:8px}
 #mk p,#mq p{font-size:9px;line-height:1.7;color:#cfe0ff;margin:8px 0}#zbw{height:18px;border:3px solid var(--paper);background:#0c2147;margin:8px 0}#zbf{height:100%;background:var(--gold);width:0}
 #qi{width:100%;font:inherit;font-size:11px;padding:10px;background:#0c2147;color:var(--paper);border:3px solid var(--paper);margin:8px 0}
@@ -82,6 +82,7 @@ body{display:flex;flex-direction:column}
 <div class="g"><span>Música</span><input type="range" id="vm" min="0" max="100"></div>
 <div class="g"><span>Efectos</span><input type="range" id="vs" min="0" max="100"></div>
 <div class="g"><span>Filtrar sonido por habitacion</span><input type="checkbox" id="vr" style="width:22px;height:22px;flex:none"></div>
+<div class="g"><span>Mostrar boton de autonavegacion</span><input type="checkbox" id="vb" style="width:22px;height:22px;flex:none"></div>
 <div class="g"><span>Velocidad del recorrido automatico (segundos)</span><div style="display:flex;gap:8px;align-items:center"><input type="range" id="va" min="1" max="60" step="0.5" style="flex:1"><input type="number" id="vn" min="1" max="60" step="0.5" style="width:70px;font:inherit;font-size:11px;padding:6px;background:#0c2147;color:var(--paper);border:3px solid var(--paper)"></div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="vl" style="width:22px;height:22px;flex:none"><span style="font-size:8px;line-height:1.5">Sincronizar con el BPM (pulsos enteros)</span></div><span id="vi" style="font-size:7px;color:#9fc3ff;display:block;margin-top:4px"></span></div>
 <div class="g"><span>Género musical</span><div id="gn"></div></div>
 <div class="g"><span>Música: tempo, tono y melodía</span><div id="mcf"></div></div>
@@ -1017,8 +1018,10 @@ function arStart(){if(!arIv){arL0=Date.now();arIv=setInterval(arTick,250)}}
 function arStop(){if(arIv){clearInterval(arIv);arIv=0}}
 function arTick(){try{const n=Date.now(),dt=Math.min(1,Math.max(0,(n-arL0)/1000));arL0=n;if(!AR.on){arStop();return}if(document.hidden||VIS)return;if(ri!==AR.last){AR.last=ri;AR.t=0;return}if(n-arBc>1000){arBc=n;arBv=kbBusy()}if(arBv)return;AR.t+=dt;if(AR.t>=arSecs()){AR.t=0;if(kbBusy()){arBv=true;arBc=n;return}arNext()}}catch(e){AR.t=0}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AR.on){arL0=Date.now();arBc=0;arStart()}});
-{const ms=$('#ms'),u=()=>arUi();ms.addEventListener('input',u);ms.addEventListener('click',()=>setTimeout(u,0));$('#bs').addEventListener('click',()=>setTimeout(u,0))}
+{const ms=$('#ms'),u=e=>{if(e&&e.target&&(e.target.id=='vl'||e.target.id=='vb'))return;arUi()};ms.addEventListener('input',u);ms.addEventListener('click',()=>setTimeout(u,0));$('#bs').addEventListener('click',()=>setTimeout(u,0))}
 $('#tar').onclick=()=>{au();arSet(!AR.on)};drawAr();
+function arShow(){const on=vol.ab!==0;$('#tar').classList.toggle('hs',!on);$('#vb').checked=on;if(!on&&AR.on)arSet(0)}
+$('#vb').onchange=e=>{vol.ab=e.target.checked?1:0;sv();arShow()};arShow();
 /* v93: en PC, las flechas del teclado activan la flecha de cambio de habitacion que este disponible (misma accion que el toque) */
 let KBE=null;
 function kbMenu(){return(KBE||(KBE=['#mn','#mp','#mx','#mh','#mr','#tv','#kd','#gv','#mf','#ml','#mt','#mj','#mk','#mq','#m'].map(i=>$(i)).filter(Boolean))).some(e=>{const d=e.style.display;return d?d!='none':getComputedStyle(e).display!='none'})}
@@ -2599,4 +2602,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v96 -->
+<!-- tgpeces-version: v97 -->
