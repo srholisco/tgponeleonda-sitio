@@ -17,6 +17,13 @@ button,textarea,input{font:inherit;color:inherit}
 .bub{position:fixed;bottom:-20px;width:8px;height:8px;border:2px solid #7fe3ff55;background:#7fe3ff14;pointer-events:none;animation:up 16s linear infinite;z-index:0}
 .bub:nth-child(1){left:8%;animation-duration:19s}.bub:nth-child(2){left:27%;animation-delay:-6s;width:6px;height:6px}.bub:nth-child(3){left:61%;animation-delay:-11s;animation-duration:22s}.bub:nth-child(4){left:84%;animation-delay:-3s;width:12px;height:12px}
 @keyframes up{to{transform:translateY(-110vh)}}
+.bub:nth-child(n+5){display:none}
+@media (min-width:900px){
+.bub:nth-child(n+5){display:block}
+.bub:nth-child(2){left:3%}.bub:nth-child(3){left:93%}
+.bub:nth-child(5){left:14%;animation-duration:17s;animation-delay:-2s;width:10px;height:10px}.bub:nth-child(6){left:21%;animation-duration:24s;animation-delay:-14s;width:6px;height:6px}.bub:nth-child(7){left:6%;animation-duration:21s;animation-delay:-9s;width:12px;height:12px}.bub:nth-child(8){left:17%;animation-duration:26s;animation-delay:-18s}
+.bub:nth-child(9){left:79%;animation-duration:18s;animation-delay:-5s;width:6px;height:6px}.bub:nth-child(10){left:88%;animation-duration:23s;animation-delay:-12s;width:10px;height:10px}.bub:nth-child(11){left:96%;animation-duration:20s;animation-delay:-8s}.bub:nth-child(12){left:74%;animation-duration:27s;animation-delay:-20s;width:12px;height:12px}
+}
 header.top{position:sticky;top:0;z-index:5;background:#100e24ee;border-bottom:4px solid var(--line)}
 header.top .in{max-width:760px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .back{font-size:9px;text-decoration:none;color:var(--paper);border:3px solid var(--paper);background:var(--sea);box-shadow:0 3px 0 #000;padding:8px 10px;display:inline-block}
@@ -84,7 +91,7 @@ footer{position:relative;z-index:1;text-align:center;color:var(--mute);font-size
 @media (prefers-reduced-motion:reduce){.bub{animation:none;display:none}html{scroll-behavior:auto}.b:active{transform:none}}
 </style></head>
 <body>
-<span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span>
+<span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span><span class="bub"></span>
 <header class="top"><div class="in">
  <a class="back" href="index.html">← Volver al sitio</a>
  <span id="tgpSlot"></span>
