@@ -23,6 +23,7 @@ nav a:hover,nav a:focus-visible{color:var(--text);background:var(--panel);outlin
 h1{font:400 clamp(38px,8vw,84px)/.98 Bungee,sans-serif;margin:0 0 18px;max-width:11ch}
 h1 span{color:var(--lime)}
 .hero p{max-width:46ch;color:var(--mute);font-size:18px;margin:0 0 24px}
+.tgpthumb{display:block;max-width:560px;margin:0 0 14px;border-radius:10px;overflow:hidden;border:1px solid var(--line);line-height:0}.tgpthumb img{width:100%;height:auto;display:block}
 .cta{display:inline-block;background:var(--lime);color:#14200a;font-weight:800;padding:13px 22px;border-radius:999px;text-decoration:none}
 .cta:hover,.cta:focus-visible{background:#d8ff55;outline:3px solid #fff3}
 section{padding:44px 0}
@@ -100,7 +101,7 @@ body,header.top,.item,.gcard,.box,.card{transition:background-color .25s,color .
 <body>
 <header class="top"><div class="wrap">
  <a class="logo" href="#">CIUDADANOS DEL TODO<small class="lsub">TGPONELE <b>ONDA</b></small></a>
- <nav aria-label="Secciones"><a href="#juegos">Juegos</a><a href="#herramientas">Herramientas</a><a href="#tienda">Tienda</a><a href="#tgp">TGP</a><a href="#redes">Redes</a></nav><span id="tgpSocial"></span><span id="tgpSlot"></span><button id="dice" type="button" aria-label="Tirar el dado: cambiar los colores del sitio" title="Tirar el dado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/></svg></button>
+ <nav aria-label="Secciones"><a href="#juegos">Juegos</a><a href="#herramientas">Herramientas</a><a href="#tgp">TGP</a><a href="#tienda">Tienda</a><a href="#redes">Redes</a></nav><span id="tgpSocial"></span><span id="tgpSlot"></span><button id="dice" type="button" aria-label="Tirar el dado: cambiar los colores del sitio" title="Tirar el dado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/></svg></button>
 </div></header>
 <main>
 <div class="wrap hero">
@@ -117,6 +118,7 @@ body,header.top,.item,.gcard,.box,.card{transition:background-color .25s,color .
  <h2>Herramientas</h2><p class="sub">Cosas para usar además de jugar.</p>
  <a class="tool" href="vidrio.html"><div><h3>MÁS ALLÁ DEL VIDRIO</h3><p>La red social de los peces de TGPECES: mirá qué postean los peces de todos los acuarios, publicá vos y mirá cómo reaccionan tus peces.</p><span class="go">Entrar →</span></div></a>
 </div></section>
+<section id="tgp"><div class="wrap"><h2>TGP</h2><p class="sub">Nuestra web oficial.</p><div class="box tgp"><div><a class="tgpthumb" href="https://tgp.lat" target="_blank" rel="noopener" aria-label="Abrir tgp.lat en una pestaña nueva"><img src="img/tgp-lat.png" width="1200" height="630" alt="Portada de tgp.lat, el sitio oficial de TGP LABEL" loading="lazy"></a><p>Nuestra web oficial, tgp.lat. Se abre en una pestaña nueva.</p><a class="cta" href="https://tgp.lat" target="_blank" rel="noopener">Abrir tgp.lat</a></div></div></div></section>
 <section id="tienda"><div class="wrap">
  <h2>Tienda</h2><p class="sub">Lo que se compra en nuestra tienda de Sucuchito. El pago y la entrega se hacen ahí.</p>
  <div class="shop">
@@ -127,7 +129,7 @@ body,header.top,.item,.gcard,.box,.card{transition:background-color .25s,color .
  </div>
  <p class="sub" style="margin-top:16px">Ver <a href="https://sucuchito.app/tgponele">toda la tienda</a>.</p>
 </div></section>
-<section id="tgp"><div class="wrap"><h2>TGP</h2><p class="sub">Nuestra web oficial.</p><div class="box tgp"><div><p>Nuestra web oficial, tgp.lat. Se abre en una pestaña nueva.</p><a class="cta" href="https://tgp.lat" target="_blank" rel="noopener">Abrir tgp.lat</a></div></div></div></section>
+
 <section id="redes"><div class="wrap">
  <h2>Redes</h2><p class="sub">Seguinos y escuchá lo que subimos.</p>
  <div class="links">
