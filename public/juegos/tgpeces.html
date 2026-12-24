@@ -473,13 +473,17 @@ function seatFor(c){const e=CF,fr=i=>!e.st[i],nb=i=>[i%6>0?i-1:-1,i%6<5?i+1:-1].
 function staff(){const old=[CF.ck,CF.sv0].filter(Boolean),mn=f=>Math.min(f.hu,f.sq,f.fu);if(!U1||FAL().length<4){old.forEach(f=>f.job=null);CF.ck=CF.sv0=null;CF.sv=null;CF.ok=false;return}
  const keep=old.filter(f=>fish.includes(f)&&f.job&&!f.gm&&mn(f)>11),nw=2-keep.length;
  if(nw==0){CF.ok=true;CF.sh=3600;return}
- const base=f=>!old.includes(f)&&f.job!='deal'&&!f.job&&!f.gm&&f.ct!='eat'&&!(f.sl>0),good=f=>base(f)&&!f.cn&&f.hu>=60&&f.sq>=60&&f.fu>=60,okay=f=>base(f)&&mn(f)>=30;
- let c=fish.filter(good);if(c.length<nw)c=fish.filter(okay);
- if(VIS&&c.length<nw)c=fish.filter(f=>base(f)&&mn(f)>11);if(VIS&&c.length<nw)c=fish.filter(base);if(VIS&&c.length<nw)c=fish.filter(f=>!old.includes(f)&&f.job!='deal'&&!f.job&&!f.gm&&f.ct!='eat');
- if(c.length<nw){if(old.length==2&&fish.includes(old[0])&&fish.includes(old[1])){CF.sh=8;return}old.forEach(f=>f.job=null);CF.ck=CF.sv0=null;CF.sv=null;CF.ok=false;CF.sh=3;return}
+ const rq2=[],wb=f=>!old.includes(f)&&f.job!='deal'&&!f.job&&!f.gm&&f.ct!='eat'&&!(f.sl>0);
+ for(const r of ['cook','serve'])if(!keep.some(k=>k.job==r)){const q=fish.find(f=>f.wreq&&f.wreq.role==r&&f.wreq.ri===CTX&&f.wreq.t>Date.now()&&f.rm==-1&&wb(f)&&mn(f)>11&&!rq2.some(z=>z.f===f));if(q)rq2.push({f:q,role:r})}
+ const nwR=nw-rq2.length,base=f=>wb(f)&&!rq2.some(z=>z.f===f),good=f=>base(f)&&!f.cn&&f.hu>=60&&f.sq>=60&&f.fu>=60,okay=f=>base(f)&&mn(f)>=30;
+ let c=fish.filter(good);if(c.length<nwR)c=fish.filter(okay);
+ if(VIS&&c.length<nwR)c=fish.filter(f=>base(f)&&mn(f)>11);if(VIS&&c.length<nwR)c=fish.filter(base);if(VIS&&c.length<nwR)c=fish.filter(f=>!old.includes(f)&&f.job!='deal'&&!f.job&&!f.gm&&f.ct!='eat'&&!rq2.some(z=>z.f===f));
+ if(c.length<nwR){if(old.length==2&&fish.includes(old[0])&&fish.includes(old[1])){CF.sh=8;return}
+  const vol=keep.filter(f=>f.wsel>Date.now());if(rq2.length||vol.length){old.forEach(f=>{if(!vol.includes(f))f.job=null});rq2.forEach(z=>{z.f.job=z.role;z.f.jri=CTX;z.f.sl=0;z.f.ct=null;z.f.rcw=0;z.f.wreq=null;z.f.wsel=Date.now()+300000});const ws=vol.concat(rq2.map(z=>z.f));CF.ck=ws.find(f=>f.job=='cook')||null;CF.sv0=ws.find(f=>f.job=='serve')||null;CF.ok=false;CF.sh=3;return}
+  old.forEach(f=>f.job=null);CF.ck=CF.sv0=null;CF.sv=null;CF.ok=false;CF.sh=3;return}
  c.sort((a,b)=>a.wk-b.wk+(Math.random()-.5)*30-(a.rcw>0?1e6:0)+(b.rcw>0?1e6:0));const fresh=!keep.length;
- const pick=c.slice(0,nw),roles=['cook','serve'].filter(r=>!keep.some(k=>k.job==r));old.forEach(f=>{if(!keep.includes(f))f.job=null});
- pick.forEach((f,i)=>{f.job=roles[i];f.jri=CTX;f.sl=0;f.ct=null;f.rcw=0});
+ const pick=c.slice(0,nwR),roles=['cook','serve'].filter(r=>!keep.some(k=>k.job==r)&&!rq2.some(z=>z.role==r));old.forEach(f=>{if(!keep.includes(f))f.job=null});
+ pick.forEach((f,i)=>{f.job=roles[i];f.jri=CTX;f.sl=0;f.ct=null;f.rcw=0});rq2.forEach(z=>{z.f.job=z.role;z.f.jri=CTX;z.f.sl=0;z.f.ct=null;z.f.rcw=0;z.f.wreq=null;z.f.wsel=Date.now()+300000;pick.push(z.f)});
  const ck=keep.find(k=>k.job=='cook')||pick.find(f=>f.job=='cook'),sv=keep.find(k=>k.job=='serve')||pick.find(f=>f.job=='serve');CF.ck=ck;CF.sv0=sv;CF.sh=3600;CF.ok=true;if(fresh){CF.rd=0;CF.cp=0;CF.sv=null}}
 function cline(s,o){const r=Math.random();return r<.35?opn(s,pk2(tpnF(s,o))):r<.55?thk(s):r<.7?pkD(DL,s,o)[0].replace('{n}',o.name):r<.78&&s.rt>8?qt(s):pk2(['Y a ti que te parece?','Jaja, tienes razon','Hmm, no estoy tan seguro','Esto esta riquisimo','Que buena compania'])}
 function cafeTick(dt){const e=CF;e.rc=(e.rc||0)-dt;e.sh-=dt;if(e.sh<=0||!e.ck||!e.sv0||!fish.includes(e.ck)||!fish.includes(e.sv0))staff();if(!e.ok)return;
@@ -538,6 +542,13 @@ function cmd(s,T){const has=(...a)=>a.some(w=>s.includes(w)),A=T||fish.filter(f=
  if(has('dejen de leer','deja de leer','dejar de leer','basta de leer','no lean','no leas','dejen la lectura'))return each(['Ok, dejo de leer','Basta de libros, entonces'],g=>{g.keep=0;if(g.rm==1)g.dest=0});
  if(has('foto','selfie','fotografi'))return each(['Sonrian!','Digan glub!','Mi mejor angulo!'],g=>snap(g));
  if(has('taller','inventar','invent','fabric')){if(T&&T.length&&!WS.paused){const g0=T[0];return each(['Voy al taller!','A inventar!'],g=>{if(g!==g0)return;if(g.gm||(g.job&&g.job!='inv')){g.say={t:'Ahora no puedo',l:3};return}const w=WS.w;if(w&&w!==g&&w.job=='inv')w.job=null;g.job='inv';g.jri=1;g.sl=0;g.ct=null;g.rcw=0;g.keep=0;WS.w=g;WS.sh=3600})}return each(['Voy a ver el taller','Inventemos algo!'],g=>{if(!g.job&&!g.gm)go(g,0)})}  if(has('juguete','pelota','hueso','tronco','harina','vodka')&&has('jueg','jugar','agarr','usa'))return each(['A jugar!','Me encantan los juguetes!'],g=>{if(g.rm==0&&toys.some(o=>!o.hid&&!o.rm)){g.pl=pickToy(g);g.plt=14}else go(g,0)});
+ if(has('a servir','servir','mesero','mozo','a cocinar','cocinar','cocinero','cocinen')){const cl=RM.filter(r=>r.t==-1&&r.gx!=null);if(!U1||!cl.length)return each(['La cafeteria esta cerrada ahora'],()=>{});
+  const al=FAL(),roles=[has('cocin')&&'cook',has('servir','mesero','mozo')&&'serve'].filter(Boolean),mn=f=>Math.min(f.hu,f.sq,f.fu),okf=f=>!f.gm&&!(f.sl>0)&&!f.job&&f.ct!='eat'&&mn(f)>11&&!(f.wreq&&f.wreq.t>Date.now()),used=[];let any=false,busy=false;
+  for(const role of roles){const need=cl.filter(r=>{const b=r.id===CTX?{CF}:BAG[r.id],w=b&&b.CF?(role=='cook'?b.CF.ck:b.CF.sv0):null;return(!w||!al.includes(w)||w.job!=role)&&!al.some(f=>f.wreq&&f.wreq.role==role&&f.wreq.ri===r.id&&f.wreq.t>Date.now())});if(!need.length)continue;
+   const tg=need.find(r=>r.id===CTX)||need[0],cand=(T&&T.length?T:A).filter(f=>okf(f)&&!used.includes(f)).sort((a,b)=>((b.rm==-1&&b.ri===tg.id)-(a.rm==-1&&a.ri===tg.id))||mn(b)-mn(a));
+   if(!cand.length){busy=true;continue}const f=cand[0];used.push(f);any=true;
+   ack(f,used.length-1,pk2(role=='cook'?['A cocinar!','Voy a la cocina!']:['A servir!','Voy a atender las mesas!']),()=>{f.wreq={role,ri:tg.id,t:Date.now()+150000};if(!(f.rm==-1&&f.ri===tg.id)){go(f,-1);f.dri=tg.id}})}
+  if(!any)return each(busy?['Ahora estoy ocupado','No puedo, estoy cansado o ocupado']:['Ya hay quien cocine y sirva','La cafeteria ya tiene personal'],()=>{});return true}
  if(has('blackjack','casino','veintiuna')){if(!U7)return each(['El casino se desbloquea con 30 peces'],()=>{});return each(['Al casino!','A jugar blackjack!'],g=>go(g,5))}
  if(has('cine','peli','pelicula','peliculas','pochoclo','pochoclos')){if(!U8)return each(['El cine se compra en la tienda de habitaciones'],()=>{});return each(['Al cine!','A ver una pelicula!'],g=>go(g,6))}
  if(has('batalla naval','naval','barcos','hundir','acorazado')){if(!U3)return each(['El arcade todavia esta cerrado'],()=>{});if(!U6)return each(['La maquina de Batalla Naval se desbloquea con 26 peces'],()=>{});if(arcPickI('bn')==null)return each(['Las maquinas de Batalla Naval estan ocupadas'],()=>{});let P=(T&&T.length>=2?T:A).filter(f=>!f.gm&&!f.job&&!(f.sl>0));if(T&&T.length==1){const o=fish.filter(z=>z!==T[0]&&!z.gm&&!z.job&&!(z.sl>0)).sort(()=>Math.random()-.5)[0];P=o&&!T[0].gm&&!T[0].job?[T[0],o]:[]}if(P.length<2)return each(['Necesito un rival'],()=>{});const pr=P.slice().sort(()=>Math.random()-.5).slice(0,2);pr.forEach((f,i)=>ack(f,i,pk2(['A hundir barcos!','Prepara tu flota!']),g=>go(g,3)));PDS.push({a:pr[0],b:pr[1],k:'bn',t:120,w:3,ri:arcPickI('bn')});pr[0].pd=pr[1].pd=1;return true}
@@ -2313,4 +2324,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v73 -->
+<!-- tgpeces-version: v74 -->
