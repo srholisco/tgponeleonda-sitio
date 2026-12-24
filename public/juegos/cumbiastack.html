@@ -1,14 +1,14 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>TGPONELE ONDA</title>
 <style>html,body{margin:0;height:100%;background:#0b0b10;color:#eee;font-family:system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;background:#0b0b10}
-#mu{position:fixed;top:8px;right:8px;z-index:5;background:#1b1b2a;color:#c6ff3d;border:1px solid #ff3da5;border-radius:8px;padding:4px 10px;font-size:17px;cursor:pointer}
 #lang{position:fixed;top:8px;left:8px;z-index:5;background:#1b1b2a;color:#eee;border:1px solid #ff3da5;border-radius:8px;padding:5px 8px;font-size:14px}
 #ui{position:fixed;left:0;right:0;bottom:12px;text-align:center;z-index:5;display:none}
 #ui button,#ui a{background:#c6ff3d;color:#111;border:0;border-radius:10px;padding:11px 16px;font-size:16px;font-weight:700;margin:4px;text-decoration:none;display:inline-block;cursor:pointer}
 #ui a{background:#ff3da5;color:#fff}</style></head><body>
-<select id="lang" aria-label="Language"></select><button id="mu" aria-label="Música / Music" title="Música / Music"></button>
+<select id="lang" aria-label="Language"></select>
 <div id="wrap"><canvas id="c" width="360" height="640"></canvas></div>
 <div id="ui"><button id="rt"></button><button id="sh"></button><a id="mo" href="../index.html#juegos"></a></div>
+<script src="../tgp-ajustes.js"></script>
 <script>
 const TR={"en": {"tap": "Tap to start", "score": "Score", "best": "Best", "over": "Game over", "retry": "Play again", "share": "Share score", "copied": "Copied!", "more": "More games", "title": "Cumbia Stack", "sub": "Tap to drop the block. Stack it perfectly.", "perfect": "PERFECT!", "stext": "I stacked {n} blocks in Cumbia Stack. Beat me:"}, "es": {"tap": "Tocá para empezar", "score": "Puntos", "best": "Récord", "over": "Fin del juego", "retry": "Jugar de nuevo", "share": "Compartir puntaje", "copied": "¡Copiado!", "more": "Más juegos", "title": "Cumbia Stack", "sub": "Tocá para soltar el bloque. Apilalo perfecto.", "perfect": "¡PERFECTO!", "stext": "Apilé {n} bloques en Cumbia Stack. Ganame:"}, "pt": {"tap": "Toque para começar", "score": "Pontos", "best": "Recorde", "over": "Fim de jogo", "retry": "Jogar de novo", "share": "Compartilhar", "copied": "Copiado!", "more": "Mais jogos", "title": "Cumbia Stack", "sub": "Toque para soltar o bloco. Empilhe perfeito.", "perfect": "PERFEITO!", "stext": "Empilhei {n} blocos no Cumbia Stack. Me vença:"}, "fr": {"tap": "Touche pour jouer", "score": "Score", "best": "Record", "over": "Partie finie", "retry": "Rejouer", "share": "Partager", "copied": "Copié !", "more": "Plus de jeux", "title": "Cumbia Stack", "sub": "Touche pour lâcher le bloc. Empile parfaitement.", "perfect": "PARFAIT !", "stext": "J'ai empilé {n} blocs dans Cumbia Stack. Bats-moi :"}, "de": {"tap": "Tippen zum Start", "score": "Punkte", "best": "Rekord", "over": "Spiel vorbei", "retry": "Nochmal", "share": "Teilen", "copied": "Kopiert!", "more": "Mehr Spiele", "title": "Cumbia Stack", "sub": "Tippe, um den Block fallen zu lassen. Stapel perfekt.", "perfect": "PERFEKT!", "stext": "Ich habe {n} Blöcke in Cumbia Stack gestapelt. Schlag mich:"}, "ru": {"tap": "Нажми, чтобы начать", "score": "Счёт", "best": "Рекорд", "over": "Игра окончена", "retry": "Ещё раз", "share": "Поделиться", "copied": "Скопировано!", "more": "Ещё игры", "title": "Cumbia Stack", "sub": "Нажимай, чтобы бросить блок. Складывай ровно.", "perfect": "ИДЕАЛЬНО!", "stext": "Я сложил {n} блоков в Cumbia Stack. Побей:"}, "tr": {"tap": "Başlamak için dokun", "score": "Skor", "best": "Rekor", "over": "Oyun bitti", "retry": "Tekrar oyna", "share": "Paylaş", "copied": "Kopyalandı!", "more": "Daha fazla oyun", "title": "Cumbia Stack", "sub": "Bloğu bırakmak için dokun. Tam üst üste koy.", "perfect": "MÜKEMMEL!", "stext": "Cumbia Stack'te {n} blok dizdim. Geç beni:"}};const LANGS={"en": "English", "es": "Español", "pt": "Português", "fr": "Français", "de": "Deutsch", "ru": "Русский", "tr": "Türkçe"};
 function pickLang(){try{const s=localStorage.getItem('tg_lang');if(s&&TR[s])return s}catch(e){}const n=((navigator.language||'en')+'').slice(0,2).toLowerCase();return TR[n]?n:'en'}
@@ -20,7 +20,7 @@ sel.onchange=()=>{LANG=sel.value;try{localStorage.setItem('tg_lang',LANG)}catch(
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=360,H=640,KEY='cumbiastack';
 
 let VW=360,VH=640,SC=1,OX=0,OY=0,DPR=1,X0=0,Y0=0,X1=360,Y1=640;
-function fit(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;SC=Math.min(VW/W,VH/H);OX=(VW-W*SC)/2;OY=(VH-H*SC)/2;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR)}
+function fit(){DPR=Math.min(2,window.devicePixelRatio||1)*TGPAj.res();VW=innerWidth;VH=innerHeight;SC=Math.min(VW/W,VH/H);OX=(VW-W*SC)/2;OY=(VH-H*SC)/2;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR)}
 function view(c){c.setTransform(SC*DPR,0,0,SC*DPR,OX*DPR,OY*DPR);X0=-OX/SC;Y0=-OY/SC;X1=(VW-OX)/SC;Y1=(VH-OY)/SC}
 addEventListener('resize',fit);fit();
 let best=0;try{best=+localStorage.getItem('best_'+KEY)||0}catch(e){}
@@ -29,70 +29,48 @@ function txt(s,x,y,size,col,al){ctx.font='700 '+size+'px system-ui,sans-serif';c
 function wrap(s,x,y,size,col,max){const w=s.split(' ');let l='';ctx.font='600 '+size+'px system-ui,sans-serif';for(const a of w){const t=l?l+' '+a:a;if(ctx.measureText(t).width>max&&l){txt(l,x,y,size,col);y+=size+6;l=a}else l=t}txt(l,x,y,size,col)}
 sh.onclick=async()=>{const m=T.stext.replace('{n}',window.__score||0)+' '+location.href.split('?')[0];try{if(navigator.share){await navigator.share({text:m});return}}catch(e){}try{await navigator.clipboard.writeText(m);sh.textContent=T.copied;setTimeout(()=>sh.textContent=T.share,1500)}catch(e){prompt(m)}};
 rt.onclick=()=>{ui.style.display='none';reset()};
-function over(n){window.__score=n;saveBest(n);ui.style.display='block'}
+function over(n){TGPAj.sfx('bad');window.__score=n;saveBest(n);ui.style.display='block'}
 document.addEventListener('visibilitychange',()=>{});
 let st,blocks,cur,dir,speed,score,hue,pop,state,cam,perfectN,fall;
+function hm(h){const p=TGPAj.get('paleta');return p==='atardecer'?(330+(h%100))%360:p==='hielo'?170+(h%70):h}
+function hc(h,sa,l){const p=TGPAj.get('paleta');if(p==='pastel')return 'hsl('+h+',70%,'+Math.min(88,l+18)+'%)';if(p==='mono')return 'hsl(210,12%,'+Math.max(28,l-6+(h%30)/3)+'%)';return 'hsl('+hm(h)+','+sa+'%,'+l+'%)'}
+function blk(x,y,w,h,c){ctx.fillStyle=c;const gl=TGPAj.get('brillo');if(gl!=='0'){ctx.shadowColor=c;ctx.shadowBlur=gl==='2'?22:10}
+ if(TGPAj.get('borde')==='1'&&ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y,w,h,8);ctx.fill()}else ctx.fillRect(x,y,w,h);ctx.shadowBlur=0}
 function reset(){const w=200;blocks=[{x:W/2-w/2,w:w,h:hue=Math.random()*360}];score=0;speed=2.2;state='ready';cam=0;pop=0;perfectN=0;fall=[];spawn()}
 function spawn(){const b=blocks[blocks.length-1];cur={x:dir>0?-b.w:W,w:b.w,h:(b.h+14)%360};dir=blocks.length%2?1:-1;cur.x=dir>0?-cur.w:W}
 let dir0=1;dir=1;
-function drop(){if(state==='over')return;if(state==='ready'){state='play';return}
+function drop(){if(state==='over')return;if(state==='ready'){state='play';TGPAj.sfx('tap');return}
  const b=blocks[blocks.length-1];const l=Math.max(cur.x,b.x),r=Math.min(cur.x+cur.w,b.x+b.w);const ov=r-l;
  if(ov<=0){fall.push({x:cur.x,w:cur.w,y:0,v:0,h:cur.h});state='over';over(score);return}
- if(Math.abs(cur.x-b.x)<5){cur.x=b.x;cur.w=b.w;pop=30;perfectN++;if(perfectN>=3&&cur.w<220)cur.w=Math.min(220,cur.w+6)}else{perfectN=0;
+ if(Math.abs(cur.x-b.x)<5){cur.x=b.x;cur.w=b.w;pop=30;TGPAj.sfx('perfect');perfectN++;if(perfectN>=3&&cur.w<220)cur.w=Math.min(220,cur.w+6)}else{perfectN=0;
   if(cur.x<b.x)fall.push({x:cur.x,w:b.x-cur.x,y:0,v:0,h:cur.h});else fall.push({x:b.x+b.w,w:cur.x+cur.w-(b.x+b.w),y:0,v:0,h:cur.h});cur.x=l;cur.w=ov}
- blocks.push({x:cur.x,w:cur.w,h:cur.h});score++;speed=Math.min(6,2.2+score*0.07);spawn();}
+ if(pop<=0)TGPAj.sfx('good');blocks.push({x:cur.x,w:cur.w,h:cur.h});score++;speed=Math.min(6,2.2+score*0.07);spawn();}
 // Las físicas están pensadas para 60 pasos por segundo: en pantallas de más Hz no se aceleran.
 // Ante un tirón no se recuperan pasos de golpe.
 const STEP=1000/60;let last=performance.now(),acc=0;
 function loop(now){requestAnimationFrame(loop);
  acc+=now-last;last=now;if(acc<STEP-.5)return;acc-=STEP;if(acc>STEP)acc=0;
- if(state==='play'){cur.x+=dir*speed;if(cur.x>W-0&&dir>0)dir=-1;if(cur.x+cur.w<0&&dir<0)dir=1}
+ if(state==='play'&&!TGPAj.open){cur.x+=dir*speed;if(cur.x>W-0&&dir>0)dir=-1;if(cur.x+cur.w<0&&dir<0)dir=1}
  const bh=26,target=Math.max(0,(blocks.length-8)*bh);cam+=(target-cam)*.1;
- view(ctx);const g=ctx.createLinearGradient(0,Y0,0,Y1);g.addColorStop(0,'hsl('+((blocks.length*14)%360)+',45%,14%)');g.addColorStop(1,'#0b0b10');ctx.fillStyle=g;ctx.fillRect(X0,Y0,X1-X0,Y1-Y0);
+ view(ctx);const g=ctx.createLinearGradient(0,Y0,0,Y1);const fd=TGPAj.get('fondo'),hh=(blocks.length*14)%360;g.addColorStop(0,TGPAj.get('paleta')==='mono'?'hsl(210,10%,14%)':'hsl('+hm(hh)+',45%,14%)');g.addColorStop(1,'#0b0b10');ctx.fillStyle=fd==='liso'?'#0b0b10':g;ctx.fillRect(X0,Y0,X1-X0,Y1-Y0);
+ if(fd==='estrellas'){const tn=Date.now()/400;for(let i=0;i<60;i++){ctx.globalAlpha=.25+.35*Math.sin(tn+i*1.7);ctx.fillStyle='#fff';ctx.fillRect(X0+((i*137)%1000)/1000*(X1-X0),Y0+((i*263)%1000)/1000*(Y1-Y0),2,2)}ctx.globalAlpha=1}
  const base=H-90+cam;
  ctx.save();ctx.beginPath();ctx.rect(0,Y0,W,Y1-Y0);ctx.clip();
- blocks.forEach((b,i)=>{ctx.fillStyle='hsl('+b.h+',85%,58%)';ctx.fillRect(b.x,base-i*bh,b.w,bh-2)});
- if(state!=='over'){ctx.fillStyle='hsl('+cur.h+',85%,62%)';ctx.fillRect(cur.x,base-blocks.length*bh,cur.w,bh-2)}
- fall.forEach(f=>{f.v+=.6;f.y+=f.v;ctx.fillStyle='hsl('+f.h+',70%,45%)';ctx.fillRect(f.x,base-(blocks.length)*bh+f.y,f.w,bh-2)});fall=fall.filter(f=>f.y<700);
+ blocks.forEach((b,i)=>{blk(b.x,base-i*bh,b.w,bh-2,hc(b.h,85,58))});
+ if(state!=='over'){blk(cur.x,base-blocks.length*bh,cur.w,bh-2,hc(cur.h,85,62))}
+ fall.forEach(f=>{f.v+=.6;f.y+=f.v;blk(f.x,base-(blocks.length)*bh+f.y,f.w,bh-2,hc(f.h,70,45))});fall=fall.filter(f=>f.y<700);
  ctx.restore();
  if(X0<-1){ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(X0,Y0,-X0,Y1-Y0);ctx.fillRect(W,Y0,X1-W,Y1-Y0);ctx.fillStyle='rgba(255,61,165,.55)';ctx.fillRect(-2,Y0,2,Y1-Y0);ctx.fillRect(W,Y0,2,Y1-Y0)}
  txt(score,W/2,70,56,'#fff');txt(T.best+': '+best,W/2,98,16,'#c6ff3d');
  if(pop>0){txt(T.perfect,W/2,140,26,'#ff3da5');pop--}
  if(state==='ready'){txt(T.title,W/2,200,34,'#c6ff3d');wrap(T.sub,W/2,236,16,'#ddd',300);txt(T.tap,W/2,H-30,20,'#ff3da5')}
  if(state==='over'){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(X0,Y0,X1-X0,Y1-Y0);txt(T.over,W/2,230,36,'#ff3da5');txt(T.score+': '+score,W/2,280,26);txt(T.best+': '+best,W/2,312,18,'#c6ff3d')}}
-function tap(e){if(e.target.closest&&e.target.closest('#ui,#lang,#mu'))return;e.preventDefault();drop()}
+function tap(e){if(e.target.closest&&e.target.closest('#ui,#lang'))return;e.preventDefault();drop()}
 document.addEventListener('pointerdown',tap);document.addEventListener('keydown',e=>{if(e.code==='Space')drop()});
 
 
 
-/* ---- música generativa (WebAudio, sin archivos) ---- */
-const MUS=(function(cfg){
- let ac,mg,nb,on=true,timer=0,step=0,next=0;
- try{on=localStorage.getItem('tg_mute')!=='1'}catch(e){}
- const mtof=n=>440*Math.pow(2,(n-69)/12);
- function tone(t,f,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.03)}
- function noise(t,d,v,hp,type){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type=type||'highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(mg);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
- function thump(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(mg);o.start(t);o.stop(t+.2)}
- function play(s,t){const bar=(s>>2)%cfg.prog.length,i=s&3,ch=cfg.prog[bar];
-  noise(t,i%2?.05:.09,i%2?.05:.09,5200);
-  if(i==0||i==2)thump(t);
-  if(i==1||i==3)noise(t,.07,.16,1800,'bandpass');
-  if(i==0)tone(t,mtof(ch.r-24),.32,'triangle',.3);
-  if(i==2)tone(t,mtof(ch.r-24+7),.3,'triangle',.26);
-  if(i==3)tone(t,mtof(ch.r-12),.16,'triangle',.18);
-  if(i==1||i==3)ch.c.forEach(k=>tone(t,mtof(ch.r+k),.15,'square',.028));
-  const m=cfg.mel[s%cfg.mel.length];if(m)tone(t,mtof(m),.26,'square',.05),tone(t,mtof(m)*1.004,.26,'triangle',.05)}
- function sched(){if(!ac||!on)return;while(next<ac.currentTime+.3){play(step,next);next+=60/cfg.bpm/2;step++}}
- function start(){if(!on)return;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=.42;mg.connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;next=ac.currentTime+.05}
-  if(ac.state==='suspended')ac.resume();if(!timer)timer=setInterval(sched,80)}catch(e){}}
- function stop(){if(timer){clearInterval(timer);timer=0}try{ac&&ac.suspend()}catch(e){}}
- const btn=document.getElementById('mu');
- function paint(){btn.textContent=on?'\u266B':'\u266B\u0338';btn.style.opacity=on?'1':'.55';btn.setAttribute('aria-pressed',on?'true':'false')}
- btn.onclick=()=>{on=!on;try{localStorage.setItem('tg_mute',on?'0':'1')}catch(e){}paint();if(on){if(ac)next=ac.currentTime+.05;start()}else stop()};
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(on&&ac){next=ac.currentTime+.05;start()}});
- ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(on&&!(ac&&ac.state==='running'&&timer))start()},true));
- paint();return{start,stop}
-})({bpm:96,prog:[{r:57,c:[0,3,7]},{r:62,c:[0,3,7]},{r:64,c:[0,4,7]},{r:57,c:[0,3,7]}],mel:[76,0,72,76,74,0,77,74,76,0,80,76,72,0,69,0]});
 
+TGPAj.init({key:'cumbiastack',canvas:cv,presetName:{es:'Cumbia (original)',en:'Cumbia (original)',pt:'Cumbia (original)'},preset:{bpm:96,key:9,mode:'minor',legacy:{prog:[{r:57,c:[0,3,7]},{r:62,c:[0,3,7]},{r:64,c:[0,4,7]},{r:57,c:[0,3,7]}],mel:[76,0,72,76,74,0,77,74,76,0,80,76,72,0,69,0]}},options:[{id:'paleta',es:'Paleta de bloques',en:'Block palette',pt:'Paleta de blocos',def:'neon',ch:[['neon',{es:'Neón',en:'Neon',pt:'Neon'}],['pastel',{es:'Pastel',en:'Pastel',pt:'Pastel'}],['mono',{es:'Monocromo',en:'Mono',pt:'Mono'}],['atardecer',{es:'Atardecer',en:'Sunset',pt:'Pôr do sol'}],['hielo',{es:'Hielo',en:'Ice',pt:'Gelo'}]]},{id:'borde',es:'Bordes',en:'Corners',pt:'Cantos',def:'0',ch:[['0',{es:'Rectos',en:'Square',pt:'Retos'}],['1',{es:'Redondeados',en:'Rounded',pt:'Arredondados'}]]},{id:'brillo',es:'Brillo',en:'Glow',pt:'Brilho',def:'0',ch:[['0',{es:'Sin brillo',en:'None',pt:'Nenhum'}],['1',{es:'Suave',en:'Soft',pt:'Suave'}],['2',{es:'Fuerte',en:'Strong',pt:'Forte'}]]},{id:'fondo',es:'Fondo',en:'Background',pt:'Fundo',def:'degrade',ch:[['degrade',{es:'Degradé',en:'Gradient',pt:'Degradê'}],['estrellas',{es:'Estrellas',en:'Stars',pt:'Estrelas'}],['liso',{es:'Liso',en:'Plain',pt:'Liso'}]]}],onRes:fit});
 applyLang();reset();requestAnimationFrame(loop);
 </script></body></html>
