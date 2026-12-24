@@ -40,6 +40,7 @@ body{display:flex;flex-direction:column}
 #cf .r{display:flex;gap:8px;margin-top:12px}
 #cf .r .b{flex:1;font-size:8px;padding:9px 2px}#mp .rw .b{flex:none;padding:8px 6px;font-size:8px}
 #tar{opacity:.55;position:absolute;left:58px;bottom:6px;width:40px;height:40px;padding:3px;flex:none;z-index:2;background:var(--sea);border:3px solid var(--paper);box-shadow:0 3px 0 #000;cursor:pointer}
+#tar.mh{display:none!important}
 #tar.on{opacity:1;border-color:var(--gold);background:#2a5aa8}
 #tar canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 #tg{opacity:.55;position:absolute;left:104px;bottom:6px;height:40px;padding:0 10px;display:flex;align-items:center;gap:7px;z-index:2;background:var(--sea);border:3px solid var(--paper);box-shadow:0 3px 0 #000;font-size:10px;color:var(--gold);pointer-events:none}
@@ -1008,13 +1009,23 @@ function drawAr(){const c=$('#tarc'),k=c.getContext('2d');k.clearRect(0,0,16,16)
  Q(11,12,3,1);Q(12,13,1,1);Q(11,11,1,1);Q(2,3,3,1);Q(2,2,1,1);Q(3,4,1,1);
  /* puertita al centro */
  Q(6,5,4,6,'#c98a4a');Q(6,5,4,1,'#e9c97a');Q(9,8,1,1,'#081530')}
-function arSet(v){AR.on=v?1:0;AR.t=0;AR.last=ri;const b=$('#tar');b.classList.toggle('on',!!AR.on);b.setAttribute('aria-pressed',AR.on?'true':'false');drawAr()}
-function arNext(){const L=RM.filter(r=>r.gx!=null);if(L.length<2)return;const i=L.findIndex(r=>r.id==ri),n=L[(i+1)%L.length];ri=n.id;room=n.t;lbt=performance.now();AR.last=ri}
-{let l0=Date.now();setInterval(()=>{const n=Date.now(),dt=Math.min(1,(n-l0)/1000);l0=n;if($('#ms').style.display!='none')arUi();if(!AR.on)return;if(VIS){arSet(0);return}if(ri!==AR.last){AR.last=ri;AR.t=0;return}if(kbBusy())return;AR.t+=dt;if(AR.t>=arSecs()){AR.t=0;arNext()}},250)}
+function arSet(v){AR.on=v?1:0;AR.t=0;AR.last=ri;arBc=0;const b=$('#tar');b.classList.toggle('on',!!AR.on);b.setAttribute('aria-pressed',AR.on?'true':'false');drawAr();AR.on?arStart():arStop()}
+function arNext(){const L=RM.filter(r=>r.gx!=null);if(L.length<2)return;const i=L.findIndex(r=>r.id==ri),n=L[(i+1)%L.length];ri=n.id;room=n.t;AR.last=ri}
+/* el reloj solo existe mientras el modo esta activo; el chequeo de menus abiertos (getComputedStyle) se hace como mucho 1 vez por segundo y justo antes de cambiar; si algo lo perturba (visita, pestana oculta, menu, error) se pausa y se retoma solo */
+let arIv=0,arL0=0,arBc=0,arBv=false;
+function arStart(){if(!arIv){arL0=Date.now();arIv=setInterval(arTick,250)}}
+function arStop(){if(arIv){clearInterval(arIv);arIv=0}}
+function arTick(){try{const n=Date.now(),dt=Math.min(1,Math.max(0,(n-arL0)/1000));arL0=n;if(!AR.on){arStop();return}if(document.hidden||VIS)return;if(ri!==AR.last){AR.last=ri;AR.t=0;return}if(n-arBc>1000){arBc=n;arBv=kbBusy()}if(arBv)return;AR.t+=dt;if(AR.t>=arSecs()){AR.t=0;if(kbBusy()){arBv=true;arBc=n;return}arNext()}}catch(e){AR.t=0}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AR.on){arL0=Date.now();arBc=0;arStart()}});
+{const ms=$('#ms'),u=()=>arUi();ms.addEventListener('input',u);ms.addEventListener('click',()=>setTimeout(u,0));$('#bs').addEventListener('click',()=>setTimeout(u,0))}
 $('#tar').onclick=()=>{au();arSet(!AR.on)};drawAr();
 /* v93: en PC, las flechas del teclado activan la flecha de cambio de habitacion que este disponible (misma accion que el toque) */
-function kbBusy(){if(MZ||VIS||OV||HG||document.getElementById('cf'))return true;if(['#mn','#mp','#mx','#mh','#mr','#tv','#kd','#gv','#mf','#ml','#mt','#mj','#mk','#mq','#ms'].some(i=>{const e=$(i);return e&&getComputedStyle(e).display!='none'}))return true;return [...document.body.children].some(e=>e.tagName=='DIV'&&e.style.position=='fixed'&&e.style.zIndex=='90')}
-addEventListener('keydown',e=>{const d={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key];if(!d||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.repeat)return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||t=='SELECT'||(e.target&&e.target.isContentEditable))return;if(kbBusy())return;const nb=nbr(ri,d);if(!nb)return;e.preventDefault();ri=nb.id;room=nb.t;lbt=performance.now();au();sfx('touch')});
+let KBE=null;
+function kbMenu(){return(KBE||(KBE=['#mn','#mp','#mx','#mh','#mr','#tv','#kd','#gv','#mf','#ml','#mt','#mj','#mk','#mq','#m'].map(i=>$(i)).filter(Boolean))).some(e=>{const d=e.style.display;return d?d!='none':getComputedStyle(e).display!='none'})}
+function kbBusy(){if(MZ||VIS||OV||HG||document.getElementById('cf'))return true;if(kbMenu())return true;return [...document.body.children].some(e=>e.tagName=='DIV'&&e.style.position=='fixed'&&e.style.zIndex=='90')}
+addEventListener('keydown',e=>{const d={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key];if(!d||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.repeat)return;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||t=='SELECT'||(e.target&&e.target.isContentEditable))return;if(kbBusy())return;const nb=nbr(ri,d);if(!nb)return;e.preventDefault();ri=nb.id;room=nb.t;au();sfx('touch')});
+/* el boton se esconde cuando hay un menu abierto (se reevalua solo cuando cambia el estilo de algun menu) */
+{const b=$('#tar'),f=()=>b.classList.toggle('mh',kbMenu());kbMenu();const mo=new MutationObserver(f);KBE.forEach(e=>mo.observe(e,{attributes:true,attributeFilter:['style']}));f()}
 /* bordes de habitacion con compuertas */
 function frameWall(){const m=WM;x.fillStyle='#081530';x.fillRect(0,0,W,m);x.fillRect(0,H-m,W,m);x.fillRect(0,m,m,H-2*m);x.fillRect(W-m,m,m,H-2*m);x.strokeStyle='#c9d6ea';x.lineWidth=3;x.strokeRect(m-1.5,m-1.5,W-2*m+3,H-2*m+3);
  const cx=Math.round(W/2),cy=Math.round(H/2);
@@ -2588,4 +2599,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v95 -->
+<!-- tgpeces-version: v96 -->
