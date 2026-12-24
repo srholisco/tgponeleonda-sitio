@@ -81,6 +81,7 @@ body{display:flex;flex-direction:column}
 <div class="g"><span>Música</span><input type="range" id="vm" min="0" max="100"></div>
 <div class="g"><span>Efectos</span><input type="range" id="vs" min="0" max="100"></div>
 <div class="g"><span>Filtrar sonido por habitacion</span><input type="checkbox" id="vr" style="width:22px;height:22px;flex:none"></div>
+<div class="g"><span>Velocidad del recorrido automatico (segundos)</span><div style="display:flex;gap:8px;align-items:center"><input type="range" id="va" min="1" max="60" step="0.5" style="flex:1"><input type="number" id="vn" min="1" max="60" step="0.5" style="width:70px;font:inherit;font-size:11px;padding:6px;background:#0c2147;color:var(--paper);border:3px solid var(--paper)"></div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="vl" style="width:22px;height:22px;flex:none"><span style="font-size:8px;line-height:1.5">Sincronizar con el BPM (pulsos enteros)</span></div><span id="vi" style="font-size:7px;color:#9fc3ff;display:block;margin-top:4px"></span></div>
 <div class="g"><span>Género musical</span><div id="gn"></div></div>
 <div class="g"><span>Música: tempo, tono y melodía</span><div id="mcf"></div></div>
 <div class="g"><span>Fondo</span><div id="bg"></div></div>
@@ -997,6 +998,10 @@ function dorI(f){const a=RI(f.ri),b=f.ti!=null?RI(f.ti):null;if(!a||!b||a.gx==nu
 
 /* v94: recorrido automatico: cambia de habitacion cada 7 segundos ciclando por todas las del acuario */
 const AR={on:0,t:0,last:null,s:7};
+function arBeat(){return 60/Math.max(20,mbp(GN[gn]))}
+function arSecs(){let s=Math.max(1,Math.min(60,+vol.as||7));if(vol.al){const b=arBeat();s=Math.max(1,Math.round(s/b))*b}return s}
+function arUi(){const e=arSecs(),n=$('#vn'),r=$('#va');if(r)r.value=e;if(n&&document.activeElement!==n)n.value=String(Math.round(e*100)/100);$('#vl').checked=!!vol.al;const i=$('#vi');if(i)i.textContent=vol.al?'= '+Math.round(e/arBeat())+' pulsos a '+Math.round(mbp(GN[gn]))+' BPM ('+(Math.round(e*100)/100)+' s)':'Cada '+(Math.round(e*100)/100)+' s'}
+$('#va').oninput=e=>{vol.as=+e.target.value;sv();arUi()};$('#vn').oninput=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(Number.isFinite(v)&&v>=1&&v<=60){vol.as=v;sv();arUi()}};$('#vn').onchange=()=>{$('#vn').blur();arUi()};$('#vl').onchange=e=>{vol.al=e.target.checked?1:0;if(vol.al)vol.as=arSecs();sv();arUi()};arUi();
 function drawAr(){const c=$('#tarc'),k=c.getContext('2d');k.clearRect(0,0,16,16);const col=AR.on?'#ffd35a':'#bfe4ff',Q=(x,y,w,h,f)=>{k.fillStyle=f||col;k.fillRect(x,y,w,h)};
  /* anillo de dos flechas circulares */
  for(let a=0;a<360;a+=6){if((a>=150&&a<=185)||(a>=330||a<=5))continue;const x=Math.round(7.5+Math.cos(a*Math.PI/180)*5.4),y=Math.round(7.5+Math.sin(a*Math.PI/180)*5.4);Q(x,y,1,1)}
@@ -1005,7 +1010,7 @@ function drawAr(){const c=$('#tarc'),k=c.getContext('2d');k.clearRect(0,0,16,16)
  Q(6,5,4,6,'#c98a4a');Q(6,5,4,1,'#e9c97a');Q(9,8,1,1,'#081530')}
 function arSet(v){AR.on=v?1:0;AR.t=0;AR.last=ri;const b=$('#tar');b.classList.toggle('on',!!AR.on);b.setAttribute('aria-pressed',AR.on?'true':'false');drawAr()}
 function arNext(){const L=RM.filter(r=>r.gx!=null);if(L.length<2)return;const i=L.findIndex(r=>r.id==ri),n=L[(i+1)%L.length];ri=n.id;room=n.t;lbt=performance.now();AR.last=ri}
-{let l0=Date.now();setInterval(()=>{const n=Date.now(),dt=Math.min(1,(n-l0)/1000);l0=n;if(!AR.on)return;if(VIS){arSet(0);return}if(ri!==AR.last){AR.last=ri;AR.t=0;return}if(kbBusy())return;AR.t+=dt;if(AR.t>=AR.s){AR.t=0;arNext()}},250)}
+{let l0=Date.now();setInterval(()=>{const n=Date.now(),dt=Math.min(1,(n-l0)/1000);l0=n;if($('#ms').style.display!='none')arUi();if(!AR.on)return;if(VIS){arSet(0);return}if(ri!==AR.last){AR.last=ri;AR.t=0;return}if(kbBusy())return;AR.t+=dt;if(AR.t>=arSecs()){AR.t=0;arNext()}},250)}
 $('#tar').onclick=()=>{au();arSet(!AR.on)};drawAr();
 /* v93: en PC, las flechas del teclado activan la flecha de cambio de habitacion que este disponible (misma accion que el toque) */
 function kbBusy(){if(MZ||VIS||OV||HG||document.getElementById('cf'))return true;if(['#mn','#mp','#mx','#mh','#mr','#tv','#kd','#gv','#mf','#ml','#mt','#mj','#mk','#mq','#ms'].some(i=>{const e=$(i);return e&&getComputedStyle(e).display!='none'}))return true;return [...document.body.children].some(e=>e.tagName=='DIV'&&e.style.position=='fixed'&&e.style.zIndex=='90')}
@@ -2583,4 +2588,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v94 -->
+<!-- tgpeces-version: v95 -->
