@@ -1060,9 +1060,9 @@ function closeCreator(){LABM=null;$('#m').style.display='none';$('#mc h2').textC
 
 /* ===== v41: ciber + red social MÁS ALLÁ DEL VIDRIO ===== */
 const CYB={w:['#1a1838','#181634','#161430','#14122c','#120f28','#100e24'],s:'#2a2760',t:'#241f54'};
-let NET={p:[],n:1,c:0,rp:[]},NETV=20;
-try{const d=JSON.parse(localStorage.getItem('acuario8n')||'null');if(d&&Array.isArray(d.p)){NET.p=d.p.slice(-80);NET.n=d.n||NET.p.reduce((a,q)=>Math.max(a,q.id),0)+1;NET.c=d.c||0}}catch(e){}
-function netSave(){if(SAVEOFF)return;try{localStorage.setItem('acuario8n',JSON.stringify({p:NET.p,n:NET.n,c:NET.c}))}catch(e){}}
+let NET={p:[],n:1,c:0,rp:[],ad:[{lk:[],cm:[]},{lk:[],cm:[]}]},NETV=20;
+try{const d=JSON.parse(localStorage.getItem('acuario8n')||'null');if(d&&Array.isArray(d.p)){NET.p=d.p.slice(-80);NET.n=d.n||NET.p.reduce((a,q)=>Math.max(a,q.id),0)+1;NET.c=d.c||0;if(Array.isArray(d.ad))d.ad.slice(0,2).forEach((a,i)=>{if(a&&Array.isArray(a.lk)&&Array.isArray(a.cm))NET.ad[i]={lk:a.lk.slice(0,300),cm:a.cm.slice(-14)}})}}catch(e){}
+function netSave(){if(SAVEOFF)return;try{localStorage.setItem('acuario8n',JSON.stringify({p:NET.p,n:NET.n,c:NET.c,ad:NET.ad}))}catch(e){}}
 const NMG={hk:'Hooked Up',c4:'4 en Linea',ttt:'Ta Te Ti',bn:'Batalla Naval',pr:'Pez-Race',bj:'Blackjack',pg:'Pong',an:'Anguila'};
 KTG.push([/ciber|vidrio|\bpost\b|\bposte|\blikes?\b/i,'ciber']);KTG.push([/laboratorio|escane|incubadora/i,'laboratorio']);
 KRM[8]=['ciber'];
@@ -1177,7 +1177,13 @@ function netAd(k){const a=NAD[k%2],d=mkEl('div');d.style.cssText='border:2px das
  const hd=mkEl('div');hd.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:6px';hd.appendChild(mkEl('span',{textContent:'PUBLICIDAD',style:'font-size:8px;color:'+a.c[3]}));hd.appendChild(mkEl('span',{textContent:'Spotify',style:'font-size:7px;color:#9fc3ff;margin-left:auto'}));d.appendChild(hd);
  d.appendChild(netAdArt(k%2));const bd=d;
  bd.appendChild(mkEl('p',{textContent:a.t,style:'font-size:10px;line-height:1.5;margin:8px 0 0;color:'+a.c[4]}));bd.appendChild(mkEl('p',{textContent:'de '+a.a,style:'font-size:8px;line-height:1.5;margin:3px 0 0;color:'+a.c[3]}));bd.appendChild(mkEl('p',{textContent:a.s+' | '+a.tx,style:'font-size:8px;line-height:1.6;margin:4px 0 8px'}));
- const b=mkEl('button',{className:'b',textContent:'ESCUCHAR EN SPOTIFY',style:'width:100%'});b.onclick=()=>{try{window.open(a.u,'_blank','noopener')}catch(e){}};bd.appendChild(b);return d}
+ const b=mkEl('button',{className:'b',textContent:'ESCUCHAR EN SPOTIFY',style:'width:100%'});b.onclick=()=>{try{window.open(a.u,'_blank','noopener')}catch(e){}};bd.appendChild(b);
+ /* v82: like y comentarios en las publicidades (se guardan en la red web sobre las filas ancla VAD) */
+ const A=NET.ad[k%2],ac=mkEl('div');ac.style.cssText='display:flex;gap:8px;align-items:center;margin:8px 0 6px';const me2=A.lk.includes('yo'),lb=mkEl('button',{className:'b'+(me2?' on':''),textContent:'♥ '+A.lk.length});lb.style.cssText='padding:5px 9px;font-size:8px;width:auto;flex:none';
+ lb.onclick=()=>{const i=A.lk.indexOf('yo');if(i<0){A.lk.push('yo');vidReact({sid:VAD[k%2]},'like',null)}else A.lk.splice(i,1);netSave();d.replaceWith(netAd(k))};ac.appendChild(lb);ac.appendChild(mkEl('span',{textContent:A.cm.length+' comentarios',style:'font-size:7px;color:#9fc3ff'}));d.appendChild(ac);
+ A.cm.forEach(c=>{const r=mkEl('p',{style:'font-size:8px;line-height:1.5;margin:3px 0'});r.appendChild(mkEl('b',{textContent:c.an+': ',style:'color:#ffd35a;font-weight:normal'}));r.appendChild(document.createTextNode(c.tx));d.appendChild(r)});
+ const row=mkEl('div');row.style.cssText='display:flex;gap:6px;margin-top:6px';const inp=document.createElement('input');inp.type='text';inp.maxLength=80;inp.placeholder='Comentar...';inp.style.cssText='flex:1;min-width:0;font:inherit;font-size:9px;padding:5px;background:#081530;color:#fff;border:2px solid #2a4a8a';
+ const sb=mkEl('button',{className:'b',textContent:'ENVIAR'});sb.style.cssText='padding:5px 8px;font-size:8px;width:auto;flex:none';sb.onclick=()=>{const t=inp.value.trim().slice(0,80);if(!t)return;A.cm.push({a:0,an:'Tu',tx:t});if(A.cm.length>14)A.cm.shift();vidReact({sid:VAD[k%2]},'comment',null,t);netSave();d.replaceWith(netAd(k))};row.appendChild(inp);row.appendChild(sb);d.appendChild(row);return d}
 function netOpen(){vidPull(15000);const w=mkEl('div',{className:'netw'});w.appendChild(mkEl('h2',{textContent:'MÁS ALLÁ DEL VIDRIO',style:'color:#7fe3ff;margin:0 0 4px'}));w.appendChild(mkEl('p',{textContent:'La red social de los peces. Publican desde las computadoras del ciber.',style:'font-size:8px;line-height:1.6;margin:0 0 10px'}));
  if(!NET.p.length)w.appendChild(mkEl('p',{textContent:'Todavia no hay publicaciones. Cuando los peces usen las PCs, apareceran aca.',style:'font-size:8px;line-height:1.6'}));
  const L=NET.p.slice().reverse();L.slice(0,NETV).forEach((p,i)=>{w.appendChild(netCard(p));if((i+1)%4==0)w.appendChild(netAd(((i+1)/4-1)%2))});
@@ -1835,6 +1841,7 @@ function vidLook(s,hat){if(!s||typeof s!='object')return null;const hx=/^#[0-9a-
 function vidPerson(){if(VPC)return VPC;const R=['..hhhhh..','.hhhhhhh.','.hkhhhkh.','.hhhhhhh.','..hhhhh..','.bbbbbbb.','bbbbbbbbb','bbbbbbbbb','bb.bbb.bb','...bbb...','..bb.bb..'],C={h:'#ffcf9f',k:'#222',b:'#7fe3ff'},c=document.createElement('canvas');c.width=11;c.height=13;const k=c.getContext('2d');R.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch=='.')return;k.fillStyle=C[ch];k.fillRect(i+1,j+1,1,1)}));return VPC=c}
 const VTG={room:'CambioDeHabitacion',sleep:'ADormir',read:'Leyendo',party:'DeFiesta',egg:'HuevoNuevo',taller:'EnElTaller',film:'DePelicula',eat:'Comiendo',toy:'Jugando',game:'EnElArcade',mate:'EnPareja',mood:'DeHumor'};
 function vidTags(p){return '#MasAllaDelVidrio'+(Object.prototype.hasOwnProperty.call(VTG,p.k)?' #'+VTG[p.k]:'')}
+const VAD=[142,143];
 function vidSpr(p){return p.s?spr(p.s):vidPerson()}
 function vidIns(t,row){const T=TGs();if(!T)return Promise.resolve(null);let q;try{q=T.sb.from(t).insert(row);if(t=='vidrio_posts')q=q.select('id').single()}catch(e){vidErr(e);return Promise.resolve(null)}
  return Promise.resolve(q).then(r=>{if(r&&r.error){vidErr(r.error);return null}VID.fail=0;return(r&&r.data)||{}}).catch(e=>{vidErr(e);return null})}
@@ -1854,13 +1861,14 @@ async function vidPull(gap){
   if(rm.error){vidErr(rm.error);return}
   let rf={data:[]};if(fr.length){rf=await T.sb.from('vidrio_posts').select(SEL).in('user_id',fr).gte('created_at',new Date(now-7*864e5).toISOString()).order('created_at',{ascending:false}).limit(40);if(rf.error){vidErr(rf.error);return}}
   if(!vidOn())return;
-  const all=(rm.data||[]).concat(rf.data||[]).filter(x=>x&&Number.isFinite(+x.id)),have=new Map(NET.p.filter(q=>q.sid!=null).map(q=>[q.sid,q]));
+  const all=(rm.data||[]).concat(rf.data||[]).filter(x=>x&&Number.isFinite(+x.id)&&!(x.meta&&typeof x.meta=='object'&&x.meta.ad!=null)),have=new Map(NET.p.filter(q=>q.sid!=null).map(q=>[q.sid,q]));
   const rows=all.filter(x=>!have.has(+x.id));
-  if(!all.length){VID.fail=0;return}
   const need=[...new Set(all.map(x=>x.user_id))].filter(u=>!VID.un[u]);
   if(need.length){const q=await T.sb.from('profiles').select('id,username').in('id',need.slice(0,100));if(q&&!q.error)(q.data||[]).forEach(u=>{if(u&&u.id)VID.un[u.id]=String(u.username||'').slice(0,24)})}
-  const rr=await T.sb.from('vidrio_reacts').select('post_id,user_id,kind,actor,fish_id,fish_name,body').in('post_id',all.map(x=>+x.id)).order('created_at',{ascending:true}).limit(1000);
+  const rr=await T.sb.from('vidrio_reacts').select('post_id,user_id,kind,actor,fish_id,fish_name,body').in('post_id',all.map(x=>+x.id).concat(VAD)).order('created_at',{ascending:true}).limit(1000);
   if(rr.error){vidErr(rr.error);return}if(!vidOn())return;
+  const need2=[...new Set((rr.data||[]).map(y=>y.user_id))].filter(u=>u&&u!=me&&!VID.un[u]).slice(0,100);
+  if(need2.length){const q=await T.sb.from('profiles').select('id,username').in('id',need2);if(q&&!q.error)(q.data||[]).forEach(u=>{if(u&&u.id)VID.un[u.id]=String(u.username||'').slice(0,24)})}
   const nw=[],by={};let chg=0;
   for(const x of rows){const hu=x.kind=='humano',mine=x.user_id==me,m=(x.meta&&typeof x.meta=='object')?x.meta:{},un=VID.un[x.user_id]||'amigo',lk=hu?null:vidLook(x.look,x.look&&x.look.hat);
    const k=['film','sleep','eat','game','room','party','egg','taller','toy','mate','read','mood'].includes(m.k)?m.k:'mood',ik=typeof m.ik=='string'&&Object.prototype.hasOwnProperty.call(ICN,m.ik)?m.ik:'star',rmm=Number.isInteger(m.r)&&m.r>=-1&&m.r<=9?m.r:0,ok=typeof m.ok=='string'&&/^[a-z0-9_]{1,12}$/.test(m.ok)?m.ok:null,v=Math.max(-1,Math.min(1,+m.v||0));
@@ -1872,7 +1880,7 @@ async function vidPull(gap){
    have.set(o.sid,o);nw.push(o)}
   /* reacciones: mias (mis peces y yo) con los ids de siempre; las de otras cuentas con ids propios para no pisar a mis peces */
   const un2=u=>VID.un[u]||'amigo',cut=t=>String(t).slice(0,80);
-  for(const y of(rr.data||[])){const o=have.get(+y.post_id);if(!o)continue;const mine=y.user_id==me,oid=String(y.user_id||'').slice(0,6);
+  for(const y of(rr.data||[])){const ai=VAD.indexOf(+y.post_id),o=ai>=0?NET.ad[ai]:have.get(+y.post_id);if(!o)continue;const mine=y.user_id==me,oid=String(y.user_id||'').slice(0,6);
    if(y.kind=='like'){let w=null;if(y.actor=='humano')w=mine?'yo':'h'+oid;else if(Number.isFinite(+y.fish_id))w=mine?+y.fish_id:'u'+oid+':'+(+y.fish_id);
     if(w!=null&&!o.lk.includes(w)){o.lk.push(w);chg++}}
    else if(y.kind=='comment'&&y.body&&o.cm.length<14){let a,an;if(y.actor=='humano'){a=mine?0:-2;an=mine?'Tu':un2(y.user_id)}else{a=mine&&Number.isFinite(+y.fish_id)?+y.fish_id:-2;an=String(y.fish_name||'Pez').slice(0,20)}
@@ -2450,4 +2458,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v81 -->
+<!-- tgpeces-version: v82 -->
