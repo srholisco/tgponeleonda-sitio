@@ -892,7 +892,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.b:not(.nd),select'))
 const WM=10,DX={L:[-1,0],R:[1,0],U:[0,-1],D:[0,1]};
 function RI(id){return RM.find(r=>r.id==id)}
 function nbr(id,d){const a=RI(id);if(!a||a.gx==null)return null;const v=DX[d];return RM.find(r=>r.gx===a.gx+v[0]&&r.gy===a.gy+v[1])||null}
-function syncU(){const h=t=>RM.some(r=>r.t==t&&r.gx!=null);U1=h(-1);U2=h(2);U3=h(3);U4=h(4);U7=h(5);U8=h(6);U9=h(7);U10=h(8);U11=h(9)}
+function syncU(){const h=t=>RM.some(r=>r.t==t&&r.gx!=null);U1=h(-1);U2=h(2);U3=h(3);U5=U6=true;U4=h(4);U7=h(5);U8=h(6);U9=h(7);U10=h(8);U11=h(9)}
 function rtI(f,d,pref){const s=RI(f.ri);if(!s||s.gx==null)return null;const pt=pref!=null&&RI(pref)&&RI(pref).t===d?pref:null,okF=a=>pt!=null?a.id===pt:d===-1?cfOk(a.id):true,q=[[s.id,null]],seen=new Set([s.id]);while(q.length){const[id,first]=q.shift(),a=RI(id);if(id!=s.id&&a.t===d&&okF(a))return first;for(const k of 'LRUD'){const n=nbr(id,k);if(n&&!seen.has(n.id)){seen.add(n.id);q.push([n.id,first||n.id])}}}return null}
 function hopF(f,d,pref){if(f.rcv>performance.now()){f.ti=null;return null}const n=rtI(f,d,pref);if(n==null){f.ti=null;return null}f.ti=n;return RI(n).t}
 function dorI(f){const a=RI(f.ri),b=f.ti!=null?RI(f.ti):null;if(!a||!b||a.gx==null||b.gx==null)return null;const dx=b.gx-a.gx,dy=b.gy-a.gy;if(dx==-1&&!dy)return 'L';if(dx==1&&!dy)return 'R';if(dy==-1&&!dx)return 'U';if(dy==1&&!dx)return 'D';return null}
@@ -2458,4 +2458,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v82 -->
+<!-- tgpeces-version: v83 -->
