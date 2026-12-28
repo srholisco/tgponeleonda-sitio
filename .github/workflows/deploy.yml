@@ -14,11 +14,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       # Francis y los Chuchos vive en su propio repo: se toma siempre la última versión de su main.
       - uses: actions/checkout@v4
         with:
           repository: srholisco/francis-y-los-chuchos
           path: fyc
+          fetch-depth: 40
       - name: Traer Francis y los Chuchos
         run: |
           G=public/juegos/francis-y-los-chuchos
@@ -28,6 +31,8 @@ jobs:
           sed -i "s#src=\"levels.js\"#src=\"levels.js?v=$S\"#; s#src=\"modlevels.js\"#src=\"modlevels.js?v=$S\"#; s#src=\"mods.js\"#src=\"mods.js?v=$S\"#; s#src=\"pads.js\"#src=\"pads.js?v=$S\"#; s#src=\"net.js\"#src=\"net.js?v=$S\"#; s#src=\"game.js\"#src=\"game.js?v=$S\"#; s#href=\"style.css\"#href=\"style.css?v=$S\"#" $G/index.html
       # Conecta los juegos a las cuentas (modifica solo la copia que se sube).
       - run: node .github/scripts/conectar.js public
+      # Novedades que se leen solas del historial (juegos sincronizados y Francis) para ACTUALIZACIONES.
+      - run: node .github/scripts/novedades.js public fyc
       # Sube solo lo que cambió de public/. No borra nada de Neocities (cleanup: false).
       - uses: bcomnes/deploy-to-neocities@v3.0.7
         with:

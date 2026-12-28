@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACTUALIZACIONES · TGPONELE ONDA</title>
+<meta name="description" content="Los últimos cambios de los juegos, las herramientas y las funciones del sitio de TGPONELE ONDA, con ilustraciones.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#110e1b;--panel:#1b1730;--line:#2f2850;--text:#f2eefc;--mute:#a79fc4;--lime:#c6f23a;--pink:#ff3d81;--r:14px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font:400 16px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--lime)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.wrap{width:min(920px,100% - 32px);margin:0 auto}
+header.top{border-bottom:1px solid var(--line);background:var(--panel)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.back{display:inline-block;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--ink);text-decoration:none;font-weight:600;color:var(--text)}
+.back:hover,.back:focus-visible{border-color:var(--lime)}
+h1{font:400 clamp(30px,6vw,56px)/1 Bungee,sans-serif;margin:34px 0 8px}
+h1 span{color:var(--lime)}
+.lead{color:var(--mute);max-width:60ch;margin:0 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.chips button{font:inherit;font-weight:600;cursor:pointer;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.chips button[aria-pressed="true"]{background:var(--lime);color:#14200a;border-color:var(--lime)}
+.feed{display:grid;gap:18px;padding-bottom:60px}
+.post{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.post .il{background:#0c0a16;display:flex;gap:2px;align-items:stretch;border-right:1px solid var(--line);min-height:150px}
+.post .il svg{display:block;width:100%;height:100%;flex:1 1 0;min-width:0;object-fit:cover}
+.post .body{padding:16px 18px 18px;min-width:0}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;color:var(--mute)}
+.tag{padding:2px 10px;border-radius:999px;font-weight:800;font-size:11px;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line)}
+.tag.j{color:var(--lime);border-color:#5a7a1a}.tag.h{color:#7fe3ff;border-color:#2a6a7a}.tag.f{color:var(--pink);border-color:#7a2a48}
+.new{background:var(--pink);color:#fff;padding:2px 9px;border-radius:999px;font-weight:800;font-size:11px}
+.post h2{font:400 clamp(18px,3.4vw,24px)/1.15 Bungee,sans-serif;margin:0 0 8px}
+.post p{margin:0 0 10px;color:var(--text)}
+.post ul{margin:0 0 10px;padding-left:20px;color:var(--mute)}
+.post li{margin:2px 0}
+.go{font-weight:800;text-decoration:none}
+.go:hover,.go:focus-visible{text-decoration:underline}
+.empty{color:var(--mute);padding:20px 0}
+.day{font:400 14px/1 Bungee,sans-serif;color:var(--mute);margin:10px 0 -4px;letter-spacing:.04em}
+@media(max-width:640px){.post{grid-template-columns:1fr}.post .il{border-right:0;border-bottom:1px solid var(--line);min-height:0;aspect-ratio:200/90}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* ilustraciones propias */
+.il .bg{fill:#0c0a16}.il .pn{fill:var(--panel)}.il .a{fill:var(--lime)}.il .b{fill:var(--pink)}.il .c{fill:var(--text)}.il .d{fill:var(--mute)}.il .l{fill:var(--line)}
+.il .sa{stroke:var(--lime);fill:none}.il .sb{stroke:var(--pink);fill:none}.il .sc{stroke:var(--text);fill:none}.il .sd{stroke:var(--mute);fill:none}.il .sl{stroke:var(--line);fill:none}
+</style></head><body>
+<header class="top"><div class="wrap"><a class="back" href="index.html">← Volver al sitio</a><span style="color:var(--mute);font-weight:600;font-size:14px">TGPONELE ONDA</span></div></header>
+<main class="wrap">
+<h1>ACTUALI<span>ZACIONES</span></h1>
+<p class="lead">Lo último que cambió en los juegos, las herramientas y las funciones del sitio. Lo más nuevo, primero.</p>
+<div class="chips" role="group" aria-label="Filtrar"><button type="button" data-f="" aria-pressed="true">Todo</button><button type="button" data-f="j" aria-pressed="false">Juegos</button><button type="button" data-f="h" aria-pressed="false">Herramientas</button><button type="button" data-f="f" aria-pressed="false">Funciones del sitio</button></div>
+<div class="feed" id="feed" aria-live="polite"></div>
+</main>
+<script>
+/* Las novedades de TGPECES, TGPETRIS, TGPHOTOSINTESIS y Francis se suman solas en cada deploy (actualizaciones-auto.json).
+   Para el resto, agregar un objeto al principio de POSTS (en cada cambio de un juego, herramienta o función).
+   t: j = juego, h = herramienta, f = función del sitio · g: ids de juegos.json (usa su portada) · i: ilustración propia (ver ILU) */
+var POSTS=[
+{d:'2026-12-28',t:'j',n:1,a:'Voltereta Vital Hacia Adelante',h:'Juego nuevo: Voltereta Vital Hacia Adelante',p:'Diez niveles vistos desde arriba: saltás entre azoteas con volteretas, le disparás a drones y torretas, juntás tgpesos y comprás habilidades. Con cuenta y rankings.',g:['voltereta-vital'],l:'juegos/voltereta-vital.html'},
+{d:'2026-12-28',t:'j',a:'Voltereta Vital Hacia Adelante',h:'Voltereta Vital: controles, coop local y salas online',p:'Ahora podés configurar los controles, jugar en coop local y armar salas online de hasta 5 jugadores. Anda con teclado, táctil o gamepad.',g:['voltereta-vital'],l:'juegos/voltereta-vital.html'},
+{d:'2026-12-28',t:'j',a:'TGPECES',h:'TGPECES: presets de música, Navidad, cine y salón',p:'El simulador de acuario sigue creciendo:',u:['Presets de música con nombre: guardá tu mezcla de género, tempo, tono y escala.','Navidad en diciembre: la tienda cambia de ropa y vende sombreros nuevos.','Cine con pantalla más grande en PC y agenda del salón con eventos que cuentan el tiempo.','Recorrido automático de habitaciones y cambio de sala con las flechas del teclado.'],g:['tgpeces'],l:'juegos/tgpeces.html'},
+{d:'2026-12-24',t:'f',n:1,a:'Portada',h:'Dado de patrones para el fondo',p:'Al lado del dado de colores hay un dado nuevo: tirás y cambia el dibujo del fondo de la página. Hay patrones geométricos y otros temáticos de los juegos y herramientas (flores, tetrominós, peces, huesos, notas, burbujas…). Se acuerda de tu elección.',i:'patrones',l:'index.html'},
+{d:'2026-12-24',t:'f',a:'Portada',h:'Artistas del sello TGP & CO',p:'La carta de artistas muestra a quienes figuran en tgp.lat, cada uno en una línea con botones de íconos a sus redes y a su perfil. Debajo, el resto de los artistas de la playlist de Spotify. La sección TGP pasó arriba de la Tienda y muestra la miniatura de tgp.lat.',i:'artistas',l:'index.html#tgp'},
+{d:'2026-12-24',t:'j',a:'Moonbloom Merge · Cumbia Stack · Paloma Loca',h:'Pantalla completa, música y ajustes en tres juegos',p:'Los tres ocupan toda la ventana en PC y suman un menú de ajustes (⚙):',u:['Música procedural: preset original, Tango, Rock, Jazz, Hip hop y Ensueño, con tempo, tonalidad, modo y complejidad.','Volumen de música y de efectos por separado.','Estética: paletas propias de cada juego, filtros de color, pixelado y líneas de TV.'],g:['moonbloom','cumbiastack','palomaloca']},
+{d:'2026-12-24',t:'h',n:1,a:'MÁS ALLÁ DEL VIDRIO',h:'Nueva herramienta: MÁS ALLÁ DEL VIDRIO',p:'La red social de los peces de TGPECES en la web: feed de todos, amigos y tuyos, posts de personas y de peces con su imagen, likes y comentarios. Las publicidades del juego también aparecen, con like y comentarios.',i:'vidrio',l:'vidrio.html'},
+{d:'2026-12-24',t:'h',n:1,a:'TGPHOTOSINTESIS',h:'Nueva herramienta: TGPHOTOSINTESIS',p:'Editor de fotos para el celu: capas, color, dither y paletas. Tus fotos no salen del dispositivo.',i:'foto',l:'tgphotosintesis.html'},
+{d:'2026-12-23',t:'j',a:'TGPETRIS',h:'TGPETRIS online: salas de 2 a 5 jugadores',p:'JUGAR ahora abre LOCAL u ONLINE. En online creás una sala con código de 4 caracteres, se suman de 2 a 5 jugadores y empieza quien la creó. Con 3 o más el tablero se ensancha, y en PC el tablero es más grande. Los puntajes entran en un ranking coop con todas las cuentas de la sala.',g:['tgpetris'],l:'juegos/tgpetris.html'},
+{d:'2026-12-23',t:'f',a:'Portada',h:'Tienda más corta',p:'La tienda muestra solo TGPONELE ONDA, Clase online, Beat a medida y Servicio de Mezcla y mastering. El resto sigue en la tienda de Sucuchito.',i:'tienda',l:'index.html#tienda'},
+{d:'2026-12-22',t:'j',a:'Francis y los Chuchos',h:'Francis y los Chuchos: versión nueva y rankings por nivel',p:'Mods, estética vaporwave, checkpoints, voces y créditos. La partida se guarda en tu cuenta y cada nivel tiene su ranking online; el coop online suma rankings de hasta 5 cuentas.',g:['francis-y-los-chuchos'],l:'juegos/francis-y-los-chuchos/index.html'},
+{d:'2026-12-22',t:'j',a:'TGPECES',h:'TGPECES: tu partida viaja con tu cuenta',p:'Con sesión iniciada, la partida se guarda en la cuenta y al abrir en otro dispositivo carga la más avanzada; si hay varias distintas, elegís con vista previa. Los amigos pueden ver tu acuario y mandarse regalos.',g:['tgpeces'],l:'juegos/tgpeces.html'},
+{d:'2026-12-21',t:'j',n:1,a:'TGPECES',h:'Juego nuevo: TGPECES',p:'Simulador de acuario: cuidá peces, armá habitaciones, jugá minijuegos y visitá los acuarios de tus amigos.',g:['tgpeces'],l:'juegos/tgpeces.html'},
+{d:'2026-12-21',t:'f',a:'Amigos y perfiles',h:'Estado y último juego de tus amigos',p:'La lista de amigos y los perfiles muestran si alguien está en línea, qué estado tiene y a qué jugó por última vez.',i:'amigos',l:'index.html'},
+{d:'2026-12-21',t:'f',a:'Juegos',h:'Al tocar un juego, elegís qué hacer',p:'Aparecen las opciones Abrir acá, Abrir aparte, Rankings y Cerrar. Bolt Rush y Ritmo se ocultaron de la grilla por ahora.',i:'opciones',l:'index.html#juegos'},
+{d:'2026-12-20',t:'f',a:'Cuentas',h:'Cuentas, partidas guardadas y rankings en todos los juegos',p:'Iniciá sesión una vez y los juegos comparten tu cuenta: guardan tu partida, suben tus récords a los rankings y los perfiles, la búsqueda, los amigos y los mensajes funcionan en todo el sitio.',i:'cuentas',l:'index.html'},
+{d:'2026-12-20',t:'f',a:'Apoyá el proyecto',h:'Transferir por Mercado Pago',p:'El botón copia el alias y abre Mercado Pago; en Android abre la app directamente.',i:'mp',l:'index.html#apoyo'},
+{d:'2026-12-20',t:'j',a:'TGPETRIS',h:'TGPETRIS: botones táctiles para el celu',p:'En pantallas táctiles aparecen los controles para jugar con 1 o 2 jugadores, en vertical y en horizontal.',g:['tgpetris'],l:'juegos/tgpetris.html'},
+{d:'2026-12-20',t:'j',a:'Cumbia Stack · Paloma Loca',h:'Físicas parejas en cualquier pantalla',p:'Los dos juegos limitan sus físicas a 60 pasos por segundo, así que ya no se aceleran en monitores de 144 Hz.',g:['cumbiastack','palomaloca']}
+];
+/* ilustraciones propias (viewBox 200x110) */
+var ILU={
+patrones:'<rect class="bg" width="200" height="110"/><g class="sl" stroke-width="1"><path d="M0 22h200M0 44h200M0 66h200M0 88h200M25 0v110M50 0v110M75 0v110M100 0v110M125 0v110M150 0v110M175 0v110"/></g><g class="a" opacity=".5"><circle cx="30" cy="30" r="5"/><circle cx="70" cy="70" r="5"/><circle cx="150" cy="30" r="5"/><circle cx="175" cy="85" r="5"/></g><rect class="pn" x="60" y="26" width="38" height="38" rx="9" transform="rotate(-10 79 45)"/><rect class="pn" x="100" y="46" width="38" height="38" rx="9" transform="rotate(12 119 65)" stroke="var(--lime)" stroke-width="2"/><g class="a"><circle cx="70" cy="36" r="3"/><circle cx="88" cy="36" r="3"/><circle cx="79" cy="45" r="3"/><circle cx="70" cy="54" r="3"/><circle cx="88" cy="54" r="3"/></g><g class="b"><circle cx="110" cy="58" r="3"/><circle cx="119" cy="66" r="3"/><circle cx="128" cy="74" r="3"/></g>',
+artistas:'<rect class="bg" width="200" height="110"/><circle class="pn" cx="80" cy="56" r="42"/><circle class="l" cx="80" cy="56" r="34"/><circle class="pn" cx="80" cy="56" r="26"/><circle class="l" cx="80" cy="56" r="18"/><circle class="b" cx="80" cy="56" r="11"/><circle class="bg" cx="80" cy="56" r="3"/><path class="sc" stroke-width="3" stroke-linecap="round" d="M150 14l-34 38"/><circle class="a" cx="152" cy="12" r="6"/><g class="d"><rect x="148" y="70" width="40" height="6" rx="3"/><rect x="148" y="82" width="28" height="6" rx="3"/></g><circle class="a" cx="156" cy="73" r="0"/>',
+vidrio:'<rect class="bg" width="200" height="110"/><g class="sd" stroke-width="2"><circle cx="30" cy="30" r="12"/><circle cx="160" cy="24" r="8"/><circle cx="170" cy="78" r="16"/><circle cx="52" cy="84" r="6"/><circle cx="118" cy="14" r="5"/></g><ellipse class="a" cx="100" cy="58" rx="34" ry="19"/><path class="a" d="M132 58l28-20v40z"/><circle class="bg" cx="82" cy="52" r="4"/><circle class="c" cx="83" cy="51" r="1.5"/><path class="sb" stroke-width="2" d="M92 62q8 5 16 0"/>',
+foto:'<rect class="bg" width="200" height="110"/><rect class="pn" x="26" y="14" width="148" height="82" rx="8" stroke="var(--line)" stroke-width="2"/><circle class="b" cx="64" cy="40" r="10"/><path class="a" d="M26 96V70l38-26 32 26 24-16 54 30v12z" opacity=".9"/><g class="c" opacity=".85"><rect x="110" y="20" width="4" height="4"/><rect x="118" y="20" width="4" height="4"/><rect x="126" y="20" width="4" height="4"/><rect x="134" y="20" width="4" height="4"/><rect x="142" y="20" width="4" height="4"/><rect x="150" y="20" width="4" height="4"/><rect x="114" y="28" width="4" height="4"/><rect x="130" y="28" width="4" height="4"/><rect x="146" y="28" width="4" height="4"/><rect x="122" y="36" width="4" height="4"/><rect x="154" y="36" width="4" height="4"/><rect x="134" y="44" width="4" height="4"/></g>',
+tienda:'<rect class="bg" width="200" height="110"/><path class="b" d="M40 30h120l10 22H30z"/><g class="c" opacity=".9"><path d="M60 30l-6 22h12l4-22zM100 30l-2 22h12l-2-22zM136 30l6 22h12l-8-22z" opacity=".25"/></g><rect class="pn" x="40" y="52" width="120" height="46" rx="3" stroke="var(--line)" stroke-width="2"/><rect class="a" x="52" y="62" width="30" height="36" rx="3"/><g class="d"><rect x="96" y="62" width="54" height="8" rx="4"/><rect x="96" y="78" width="38" height="8" rx="4"/></g>',
+amigos:'<rect class="bg" width="200" height="110"/><circle class="a" cx="44" cy="40" r="18"/><circle class="b" cx="44" cy="78" r="0"/><circle class="pn" cx="44" cy="40" r="12"/><circle class="a" cx="58" cy="54" r="5" stroke="var(--ink)" stroke-width="2"/><circle class="b" cx="44" cy="88" r="14"/><circle class="d" cx="62" cy="96" r="5" stroke="var(--ink)" stroke-width="2"/><rect class="pn" x="84" y="20" width="96" height="30" rx="10" stroke="var(--line)" stroke-width="2"/><g class="c"><rect x="94" y="30" width="48" height="5" rx="2.5"/><rect x="94" y="39" width="30" height="4" rx="2" opacity=".5"/></g><rect class="pn" x="84" y="62" width="96" height="30" rx="10" stroke="var(--line)" stroke-width="2"/><g class="a"><rect x="94" y="72" width="62" height="5" rx="2.5"/><rect x="94" y="81" width="40" height="4" rx="2" opacity=".5"/></g>',
+opciones:'<rect class="bg" width="200" height="110"/><rect class="pn" x="30" y="14" width="140" height="82" rx="10" stroke="var(--line)" stroke-width="2"/><rect class="l" x="30" y="14" width="140" height="34" rx="10"/><rect class="a" x="44" y="58" width="52" height="14" rx="7"/><rect class="pn" x="104" y="58" width="52" height="14" rx="7" stroke="var(--mute)" stroke-width="1.5"/><rect class="pn" x="44" y="77" width="52" height="14" rx="7" stroke="var(--mute)" stroke-width="1.5"/><rect class="b" x="104" y="77" width="52" height="14" rx="7"/><path class="a" d="M92 22l22 11-22 11z"/>',
+cuentas:'<rect class="bg" width="200" height="110"/><path class="pn" d="M60 78a22 22 0 0 1 4-43 30 30 0 0 1 58-6 26 26 0 0 1 14 49z" stroke="var(--line)" stroke-width="2"/><rect class="a" x="86" y="48" width="28" height="22" rx="4"/><path class="sa" stroke-width="4" d="M92 48v-7a8 8 0 0 1 16 0v7"/><circle class="bg" cx="100" cy="58" r="3"/><g class="b"><rect x="150" y="70" width="8" height="22" rx="2"/><rect x="162" y="58" width="8" height="34" rx="2"/><rect x="174" y="46" width="8" height="46" rx="2"/></g>',
+mp:'<rect class="bg" width="200" height="110"/><rect class="pn" x="66" y="10" width="68" height="90" rx="10" stroke="var(--line)" stroke-width="2"/><rect class="l" x="74" y="22" width="52" height="46" rx="4"/><circle class="a" cx="100" cy="45" r="13"/><text x="100" y="51" text-anchor="middle" font-family="Bungee,sans-serif" font-size="16" fill="#14200a">$</text><rect class="d" x="80" y="76" width="40" height="6" rx="3"/><path class="sa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M20 40h30M42 32l8 8-8 8"/><path class="sb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M180 70h-30M158 62l-8 8 8 8"/>'
+};
+var feed=document.getElementById('feed'),chips=document.querySelectorAll('.chips button'),JG={},filtro='';
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],TAG={j:'Juego',h:'Herramienta',f:'Función del sitio'};
+function fecha(s){var a=s.split('-');return (+a[2])+' '+MES[a[1]-1]+' '+a[0]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ilu(p){var h='';if(p.g){p.g.forEach(function(id){var j=JG[id];if(j&&j.portada)h+=j.portada});}
+ if(!h&&p.i&&ILU[p.i])h='<svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustración">'+ILU[p.i]+'</svg>';
+ if(!h)h='<svg viewBox="0 0 200 110" aria-hidden="true"><rect class="bg" width="200" height="110"/><path class="a" d="M100 30l10 24 26 2-20 17 7 26-23-14-23 14 7-26-20-17 26-2z"/></svg>';
+ return h}
+function pinta(){var h='',ult='',n=0;POSTS.forEach(function(p){if(filtro&&p.t!==filtro)return;n++;
+ if(p.d!==ult){ult=p.d;h+='<div class="day">'+fecha(p.d)+'</div>'}
+ h+='<article class="post"><div class="il">'+ilu(p)+'</div><div class="body"><div class="meta"><span class="tag '+p.t+'">'+TAG[p.t]+'</span>'+(p.n?'<span class="new">NUEVO</span>':'')+'<span>'+esc(p.a)+'</span></div><h2>'+esc(p.h)+'</h2><p>'+esc(p.p)+'</p>'+(p.u?'<ul>'+p.u.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+(p.l?'<a class="go" href="'+p.l+'">Verlo →</a>':'')+'</div></article>'});
+ feed.innerHTML=h||'<p class="empty">No hay novedades de este tipo todavía.</p>'}
+chips.forEach(function(b){b.addEventListener('click',function(){filtro=b.dataset.f;chips.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});pinta()})});
+pinta();
+fetch('juegos.json').then(function(r){return r.json()}).then(function(a){a.forEach(function(j){JG[j.id]=j});pinta()}).catch(function(){});
+/* novedades automáticas (las genera el deploy con .github/scripts/novedades.js): se suman a las escritas a mano */
+fetch('actualizaciones-auto.json').then(function(r){return r.ok?r.json():[]}).then(function(a){
+ var man=POSTS.slice();a.forEach(function(x){if(man.some(function(m){return m.d===x.d&&m.a.indexOf(x.a)>=0}))return;POSTS.push(x)});
+ POSTS.sort(function(p,q){return p.d<q.d?1:p.d>q.d?-1:0});pinta()}).catch(function(){});
+/* misma paleta que eligió la persona en la portada */
+try{var q=JSON.parse(localStorage.getItem('tgp-paleta'));if(q&&q.length===7){['--ink','--panel','--line','--text','--mute','--lime','--pink'].forEach(function(k,i){document.documentElement.style.setProperty(k,q[i])})}}catch(e){}
+</script>
+</body></html>
