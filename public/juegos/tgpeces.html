@@ -319,7 +319,35 @@ function mcf(){const d=$('#mcf');if(!d)return;d.innerHTML='';const g=GN[gn];
  const sel=(opts,get,set)=>{const e=document.createElement('select');e.style.cssText='font:inherit;font-size:9px;padding:4px';opts.forEach((o,k)=>{const q=document.createElement('option');q.value=o[0];q.textContent=o[1];e.appendChild(q)});e.value=get();e.onchange=()=>{set(e.value);sv();mcf()};t.appendChild(e)};
  sel(['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'].map((n,k)=>[k,n]),()=>mtn(),v=>vol.tn=+v);
  sel([['m','Menor'],['M','Mayor']],()=>mva(),v=>vol.va=v);
- const rb=document.createElement('button');rb.className='b';rb.textContent='PRESET';rb.style.cssText='padding:5px 7px;font-size:8px;'+(vol.tn==null&&vol.va==null?'opacity:.4':'');rb.onclick=()=>{vol.tn=null;vol.va=null;sv();mcf()};t.appendChild(rb);d.appendChild(t)}
+ const rb=document.createElement('button');rb.className='b';rb.textContent='PRESET';rb.style.cssText='padding:5px 7px;font-size:8px;'+(vol.tn==null&&vol.va==null?'opacity:.4':'');rb.onclick=()=>{vol.tn=null;vol.va=null;sv();mcf()};t.appendChild(rb);d.appendChild(t);mpUi(d)}
+/* v117: presets de musica: guardar la configuracion actual (genero, tempo, melodia, tono, escala), cargar, renombrar, eliminar y pasar a/desde un .txt */
+let mpEd=-1,mpMsg='';
+const mpClean=t=>String(t||'').replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,24);
+function mpCur(){const g=GN[gn];return{g:vol.g|0,bp:Math.round(mbp(g)),md:Math.round(mmd(g)*100)/100,tn:mtn(),va:mva()}}
+function mpSan(q){if(!q||typeof q!='object')return null;const n=(v,a,b)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):null},g=n(q.g,0,GK.length-1),bp=n(q.bp,40,160),md=n(q.md,0,1),tn=n(q.tn,0,11);if(q.g==null||q.bp==null||q.md==null||q.tn==null||g==null||bp==null||md==null||tn==null||(q.va!='m'&&q.va!='M'))return null;return{n:mpClean(q.n)||'Preset',g:g|0,bp:Math.round(bp),md:Math.round(md*100)/100,tn:tn|0,va:q.va}}
+function mpList(){if(!Array.isArray(vol.mp))vol.mp=[];vol.mp=vol.mp.map(mpSan).filter(Boolean).slice(0,30);return vol.mp}
+function mpApply(p){vol.g=p.g;gn=GK[p.g];st=0;vol.bp=p.bp;vol.md=p.md;vol.tn=p.tn;vol.va=p.va;sv();const b=$('#gn');if(b)[...b.children].forEach((e,i)=>e.classList.toggle('on',i==p.g));mcf()}
+async function mpDl(fn,obj){const txt=JSON.stringify(obj);try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:fn,data:txt});return}}catch(e){if(e&&e.code=='declined')return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=fn;a.click()}
+function mpImport(o){const src=Array.isArray(o&&o.presets)?o.presets:o&&o.cfg?[Object.assign({n:o.n||'Importado'},o.cfg)]:[],L=mpList();let k=0;src.forEach(q=>{const e=mpSan(q);if(e&&L.length<30){L.push(e);k++}});sv();mpMsg=k?'Se cargaron '+k+(k==1?' preset':' presets'):'El archivo no tiene presets de musica validos';mcf()}
+function mpUi(d){const L=mpList(),w=document.createElement('div');w.style.cssText='margin-top:12px;border-top:3px solid var(--paper);padding-top:8px';
+ const h=document.createElement('span');h.textContent='PRESETS DE MUSICA';h.style.cssText='display:block;font-size:8px;margin-bottom:6px';w.appendChild(h);
+ const bt=(t,fn,x)=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.style.cssText='padding:5px 7px;font-size:8px;'+(x||'');b.onclick=fn;return b};
+ const r1=document.createElement('div');r1.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px';
+ const ni=document.createElement('input');ni.type='text';ni.maxLength=24;ni.placeholder='Nombre del preset';ni.style.cssText='flex:1;min-width:110px;font:inherit;font-size:9px;padding:5px';
+ const sav=()=>{const n=mpClean(ni.value);if(!n){mpMsg='Escribi un nombre para el preset';mcf();return}if(mpList().length>=30){mpMsg='Ya hay 30 presets: elimina alguno';mcf();return}vol.mp.push(Object.assign({n},mpCur()));sv();mpMsg='Guardado: '+n;mcf()};
+ ni.onkeydown=e=>{if(e.key=='Enter')sav()};
+ r1.append(ni,bt('GUARDAR ACTUAL',sav));w.appendChild(r1);
+ const fi=document.createElement('input');fi.type='file';fi.accept='.txt,.json,text/plain';fi.className='cx';fi.onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{try{mpImport(JSON.parse(r.result))}catch(er){mpMsg='Archivo no valido';mcf()}};r.readAsText(fl);e.target.value=''};
+ const r2=document.createElement('div');r2.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px';
+ r2.append(bt('DESCARGAR ACTUAL (TXT)',()=>mpDl('tgpeces-musica.txt',{juego:'tgpeces',tipo:'musica',v:1,cfg:mpCur(),n:mpClean(ni.value)||'Mi musica'})),bt('DESCARGAR TODOS (TXT)',()=>{if(!L.length){mpMsg='No hay presets para descargar';mcf();return}mpDl('tgpeces-presets-musica.txt',{juego:'tgpeces',tipo:'musica',v:1,presets:L})}),bt('CARGAR TXT',()=>fi.click()),fi);w.appendChild(r2);
+ if(mpMsg){const m=document.createElement('div');m.textContent=mpMsg;m.style.cssText='font-size:8px;color:#ffd35a;margin:4px 0';w.appendChild(m)}
+ if(!L.length){const e=document.createElement('div');e.textContent='Todavia no hay presets guardados.';e.style.cssText='font-size:8px;color:#9fc3ff';w.appendChild(e)}
+ L.forEach((p,i)=>{const r=document.createElement('div');r.style.cssText='border:3px solid var(--paper);background:rgba(29,63,122,.55);padding:6px;margin:5px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap';
+  if(mpEd==i){const ri=document.createElement('input');ri.type='text';ri.maxLength=24;ri.value=p.n;ri.style.cssText='flex:1;min-width:110px;font:inherit;font-size:9px;padding:5px';const ok=()=>{const n=mpClean(ri.value);if(n)p.n=n;mpEd=-1;sv();mpMsg='';mcf()};ri.onkeydown=e=>{if(e.key=='Enter')ok();if(e.key=='Escape'){mpEd=-1;mcf()}};r.append(ri,bt('OK',ok),bt('CANCELAR',()=>{mpEd=-1;mcf()}));setTimeout(()=>ri.focus(),0)}
+  else{const t=document.createElement('div');t.style.cssText='flex:1;min-width:100%;font-size:9px;line-height:1.5';const cur=mpCur(),same=cur.g==p.g&&cur.bp==p.bp&&Math.abs(cur.md-p.md)<.005&&cur.tn==p.tn&&cur.va==p.va;t.textContent=p.n+(same?' (ACTIVO)':'');if(same)t.style.color='var(--gold)';const i2=document.createElement('div');i2.style.cssText='min-width:100%;font-size:7px;color:#9fd8ff';i2.textContent=GN[GK[p.g]].n+' | '+p.bp+' BPM | melodia '+Math.round(p.md*100)+'% | '+['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'][p.tn]+' '+(p.va=='M'?'mayor':'menor');
+   r.append(t,i2,bt('CARGAR',()=>{mpApply(p);mpMsg='Cargado: '+p.n;mcf()}),bt('RENOMBRAR',()=>{mpEd=i;mpMsg='';mcf()}),bt('DESCARGAR',()=>mpDl('tgpeces-musica-'+(p.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'preset')+'.txt',{juego:'tgpeces',tipo:'musica',v:1,presets:[p]})),bt('ELIMINAR',()=>ask('Eliminar el preset '+p.n+'?',()=>{const k=vol.mp.indexOf(p);if(k>=0)vol.mp.splice(k,1);mpEd=-1;sv();mpMsg='Eliminado: '+p.n;mcf()})))}
+  w.appendChild(r)});
+ d.appendChild(w)}
 setInterval(()=>{const l=document.getElementById('bl');if(!l)return;let on=false;if(AC){const n=AC.currentTime;on=BTS.some(t=>n>=t&&n-t<.12)}l.style.background=on?'#ffd35a':'#3a2a10'},40);
 function mus(){nt=AC.currentTime+.1;setInterval(()=>{while(nt<AC.currentTime+.25){note(st,nt);const g=GN[gn],e=60/mbp(g)/(party?1.5:1)/2;nt+=e*(g.sw?(st&1?.8:1.2):1);st=(st+1)%(g.p.length*8)}},50)}
 // decoración y fiesta
@@ -2948,4 +2976,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v116 -->
+<!-- tgpeces-version: v117 -->
