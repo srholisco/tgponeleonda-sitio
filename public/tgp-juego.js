@@ -30,7 +30,10 @@
   for (var kc in FYC_MODOS) FYC_COOP['c:' + kc] = 'Coop online · ' + FYC_MODOS[kc];
 
   /* Voltereta Vital: niveles superados y mejor tiempo de cada uno. En los tiempos se sube 6000000 - centésimas (más alto = más rápido). */
-  var VV = ['Azoteas', 'La Torre', 'La Fábrica', 'El Derrumbe', 'A Contramano', 'El Descenso', 'El Anillo', 'El Archipiélago', 'La Serpiente', 'El Colapso Final'];
+  var VV = [ // 10 por mundo, en el orden del juego
+    'Azoteas', 'La Torre', 'La Fábrica', 'El Derrumbe', 'A Contramano', 'El Descenso', 'El Anillo', 'El Archipiélago', 'La Serpiente', 'El Colapso Final',
+    'Escarcha', 'Ventisca', 'El Toro', 'Las Prensas', 'El Alud', 'Tres Llaves', 'Torre de Viento', 'La Contracorriente', 'La Grieta', 'La Avalancha',
+    'Despegue', 'Intermitente', 'Aserradero', 'Blindaje', 'La Mira', 'Lluvia de Escombros', 'Estación Laberinto', 'Gravedad Cero', 'El Núcleo', 'Voltereta Final'];
   var VV_MODOS = { '': 'Niveles superados' };
   var VV_COOP = {}; // los sube el propio juego al terminar un nivel en online (también como tiempo invertido)
   VV.forEach(function (n, i) { VV_MODOS['t' + i] = 'Mejor tiempo · ' + n; VV_COOP['c:' + i] = 'Coop online · ' + n; });
