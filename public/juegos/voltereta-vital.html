@@ -85,6 +85,9 @@ button:disabled{box-shadow:4px 4px 0 #0007;border-color:#fff4e066}
 .lab{font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.08em;color:var(--acc)}
 label.c{font-weight:700}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
+#credits{margin-top:6px;max-width:560px;text-align:center;font-size:11px;line-height:1.5;opacity:.85}
+#credits .alias,#credits a{color:var(--acc)}
+#credits a{text-decoration:underline;user-select:text}
 </style>
 <style>[hidden]{display:none!important}</style>
 </head>
@@ -116,7 +119,8 @@ label.c{font-weight:700}
   <button data-a="back">Listo</button>
 </div>
 <div class="screen" id="paused" hidden><h2 id="pauseTitle">Pausa</h2><p id="pauseNote" hidden>En online la partida sigue mientras mirás el menú.</p><button class="main" data-a="resume">Seguir</button>
-  <div class="row"><button data-a="restart">Reiniciar nivel</button><button data-a="shop">Habilidades</button><button data-a="levels">Niveles</button><button data-a="skins">Skins</button><button data-a="settings">Ajustes</button><button data-a="home">Menú</button></div></div>
+  <div class="row"><button data-a="restart">Reiniciar nivel</button><button data-a="shop">Habilidades</button><button data-a="levels">Niveles</button><button data-a="skins">Skins</button><button data-a="settings">Ajustes</button><button data-a="home">Menú</button></div>
+  <div id="credits"><div>VOLTERETA VITAL HACIA ADELANTE© es un producto creación y propiedad de TGP LABEL™.</div><div class="alias">alias para donaciones: “zenon.”</div><div>Su donación contribuye al desarrollo de este juego, otros proyectos, y mis ganas de vivir.</div><div><a href="https://tgp.lat/" target="_blank" rel="noopener">tgp.lat</a> · <a href="https://tgponeleonda.neocities.org/" target="_blank" rel="noopener">tgponeleonda.neocities.org</a></div></div></div>
 <div class="screen" id="capture" hidden style="z-index:5"><h2>Control</h2><p id="capWhat"></p><button id="capCancel">Cancelar</button></div>
 <div class="screen" id="win" hidden><h1>¡META!</h1><p id="winText"></p><button class="main" id="next" data-a="next">Siguiente nivel</button><div class="row"><button data-a="restart">Otra vez</button><button data-a="shop">Habilidades</button><button data-a="levels">Niveles</button><button data-a="home">Menú</button></div></div>
 </div>
