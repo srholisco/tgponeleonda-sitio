@@ -1727,6 +1727,11 @@ DL.push(['Jugamos al Pong?',['Te voy a ganar 7 a 0','Prefiero la anguila']],['La
 $('#pgl').onpointerdown=$('#pgr').onpointerdown=null;
 [['pgl',-1],['pgr',1]].forEach(([id,v])=>{const e=$('#'+id);e.onpointerdown=ev=>{ev.preventDefault();if(OV&&OV.k=='pg'&&OV.hum)OV.mv=v;try{e.setPointerCapture(ev.pointerId)}catch(_){}};const up=()=>{if(OV&&OV.k=='pg'&&OV.mv==v)OV.mv=0};e.onpointerup=e.onpointercancel=e.onlostpointercapture=up});
 [['anu',[0,-1]],['and',[0,1]],['anl',[-1,0]],['anr',[1,0]]].forEach(([id,d])=>{const e=$('#'+id);e.onpointerdown=ev=>{ev.preventDefault();if(OV&&OV.k=='an'&&OV.hum&&OV.ph=='play')anSet(OV,0,d)}});
+/* v118: minijuegos con botones de direccion (Pong y Anguila): tambien con las flechas del teclado o WASD (misma accion que el toque; el Pong mantiene mientras se aprieta) */
+{const KD={ArrowLeft:'L',a:'L',ArrowRight:'R',d:'R',ArrowUp:'U',w:'U',ArrowDown:'D',s:'D'},kh=[],dir=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return null;const t=e.target&&e.target.tagName;if(t=='INPUT'||t=='TEXTAREA'||t=='SELECT'||(e.target&&e.target.isContentEditable))return null;return KD[e.key.length==1?e.key.toLowerCase():e.key]||null},pgv=()=>{const d=kh.length?kh[kh.length-1]:0;if(OV&&OV.k=='pg'&&OV.hum)OV.mv=d=='L'?-1:d=='R'?1:0};
+ addEventListener('keydown',e=>{const d=dir(e);if(!d||!OV||!OV.hum)return;if(OV.k=='pg'){if(d!='L'&&d!='R')return;e.preventDefault();const i=kh.indexOf(d);if(i>=0)kh.splice(i,1);kh.push(d);pgv()}else if(OV.k=='an'){e.preventDefault();if(e.repeat||OV.ph!='play')return;anSet(OV,0,{L:[-1,0],R:[1,0],U:[0,-1],D:[0,1]}[d])}});
+ addEventListener('keyup',e=>{const d=dir(e);if(!d)return;const i=kh.indexOf(d);if(i>=0){kh.splice(i,1);pgv()}});
+ addEventListener('blur',()=>{kh.length=0;pgv()})}
 /* secretitos */
 $('#sk').onclick=()=>{$('#qm').textContent='';$('#qi').value='';$('#mq').style.display='block'};$('#qv').onclick=()=>$('#mq').style.display='none';
 $('#qs').onclick=()=>{const c=$('#qi').value.trim().toLowerCase();$('#qi').value='';if(c=='vuelvanya'){if(!TOR.f.length||VIS){$('#qm').textContent=VIS?'No disponible de visita':'No hay peces en el torneo';return}$('#qm').textContent='';$('#mq').style.display='none';TOR.t=TORD;torReturn();return}if(c=='aguantetgp'){$('#qm').textContent='';addT(2000);dlg({h:'Codigo secreto!',star:1,img:coinC(16).width?(()=>{const k=document.createElement('canvas');k.width=k.height=96;const q=k.getContext('2d');q.imageSmoothingEnabled=false;const s=coinC(16);q.drawImage(s,0,0,96,96);return k})():null,lines:['Codigo valido.','Premio: +2000 TGPESOS'],btns:[{t:'ACEPTAR',fn:d=>d.cl()}]})}else $('#qm').textContent=c?'Codigo invalido':'Escribe un codigo'};
@@ -2976,4 +2981,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v117 -->
+<!-- tgpeces-version: v118 -->
