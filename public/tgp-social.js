@@ -193,7 +193,9 @@
     await loadActivity([p]);
     if (seq !== viewSeq) return;
     var best = {};
-    sc.forEach(function (s) { if (!(s.game in best)) best[s.game] = s.score; });
+    // los modos por tiempo (juegos.json, formato "tiempo") no son un puntaje: no entran en "Mejores puntajes"
+    var porTiempo = function (s) { return games.some(function (g) { return g.id === s.game && (g.ranking || []).some(function (m) { return m.modo === s.mode && m.formato === 'tiempo'; }); }); };
+    sc.forEach(function (s) { if (!(s.game in best) && !porTiempo(s)) best[s.game] = s.score; });
     var head = el('div', { class: 'so-big' }, [av(p), el('div', {}, [el('h2', { text: p.username }),
       el('div', { class: 'so-mute', text: 'En el sitio desde ' + new Date(p.created_at).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }) })])]);
     head.style.borderColor = color(p);

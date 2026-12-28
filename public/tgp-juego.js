@@ -29,6 +29,12 @@
   var FYC_COOP = {};
   for (var kc in FYC_MODOS) FYC_COOP['c:' + kc] = 'Coop online · ' + FYC_MODOS[kc];
 
+  /* Voltereta Vital: niveles superados y mejor tiempo de cada uno. En los tiempos se sube 6000000 - centésimas (más alto = más rápido). */
+  var VV = ['Azoteas', 'La Torre', 'La Fábrica', 'El Derrumbe', 'A Contramano', 'El Descenso', 'El Anillo', 'El Archipiélago', 'La Serpiente', 'El Colapso Final'];
+  var VV_MODOS = { '': 'Niveles superados' };
+  VV.forEach(function (n, i) { VV_MODOS['t' + i] = 'Mejor tiempo · ' + n; });
+  function tiempo(score) { var c = 6000000 - score, s = (c % 6000) / 100; return Math.floor(c / 6000) + ':' + (s < 10 ? '0' : '') + s.toFixed(2).replace('.', ','); }
+
   /* claves: lo que se guarda en la cuenta. puntajes(): {modo: récord}. paso: subir recién cada tantos puntos. */
   var JUEGOS = {
     moonbloom: { claves: ['moonbloom1'], modos: { '': 'Pedidos entregados' }, paso: 5, puntajes: function () { return { '': json('moonbloom1').orders_done }; } },
@@ -39,6 +45,11 @@
     kiosco: { claves: ['tg_kd', 'tg_kn'], modos: { dia: 'Turno normal', noche: 'Turno noche' }, puntajes: function () { return { dia: num('tg_kd'), noche: num('tg_kn') }; } },
     'pan-catacumba': { claves: ['pan-catacumba-v1'], modos: { '': 'Niveles superados' }, puntajes: function () { return { '': (json('pan-catacumba-v1').best || []).filter(function (x) { return x != null; }).length }; } },
     'francis-y-los-chuchos': { claves: ['fyc_save'], modos: FYC_MODOS, modosCoop: FYC_COOP, puntajes: function () { var b = json('fyc_save').best || {}, o = {}; for (var k in FYC_MODOS) o[k] = b[k] && b[k].score; return o; } },
+    'voltereta-vital': { claves: ['saltovector'], modos: VV_MODOS, tiempos: true, puntajes: function () {
+      var b = json('saltovector').bests || [], o = { '': 0 };
+      VV.forEach(function (n, i) { if (b[i] > 0) { o['']++; o['t' + i] = 6000000 - Math.round(b[i] * 100); } });
+      return o;
+    } },
     tgpetris: { claves: ['tgpetris.v1'], modos: { coop: 'Coop', solo: 'Solo' }, puntajes: function () { var s = json('tgpetris.v1'); return { coop: Math.max(+s.best || 0, top(s.hs)), solo: Math.max(+s.best1 || 0, top(s.hs1)) }; } }
   };
   var G = JUEGOS[id];
@@ -105,7 +116,7 @@
         var ol = el('ol', {});
         list.forEach(function (f) {
           var li = el('li', {}), a = el('a', { href: new URL('./#u/' +encodeURIComponent(f.username), tag.src).href, target: '_blank', rel: 'noopener', text: f.avatar + ' ' + f.username });
-          li.append(a, el('span', { text: Number(f.score).toLocaleString('es-AR') }));
+          li.append(a, el('span', { text: G.tiempos && m ? tiempo(f.score) : Number(f.score).toLocaleString('es-AR') }));
           ol.appendChild(li);
         });
         box.appendChild(ol);
