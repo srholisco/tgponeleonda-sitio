@@ -88,6 +88,11 @@ label.c{font-weight:700}
 .credits{margin-top:6px;max-width:560px;text-align:center;font-size:11px;line-height:1.5;opacity:.85}
 .credits .alias,.credits a{color:var(--acc)}
 .credits a{text-decoration:underline;user-select:text}
+/* categorías de ajustes: solapas sobre una línea, distintas de los botones de opciones */
+#s-tabs{flex:none;flex-wrap:nowrap;align-items:flex-end;gap:2px;width:100%;max-width:560px;border-bottom:4px solid var(--pink);margin-bottom:4px}
+#s-tabs button{flex:1 1 auto;min-width:0;font:400 13px var(--big);letter-spacing:.02em;padding:9px 6px 6px;color:#d9d5f5;background:#ffffff12;border:0;border-radius:10px 10px 0 0;box-shadow:none;transform:none}
+#s-tabs button[aria-pressed=true]{color:#fff;background:var(--pink);box-shadow:none;padding-top:12px}
+#s-tabs button:active:not(:disabled){transform:none;box-shadow:none;background:#ff3d7f88}
 </style>
 <style>[hidden]{display:none!important}</style>
 </head>
