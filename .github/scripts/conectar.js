@@ -36,3 +36,13 @@ for (const { file, full, id, up } of games) {
   fs.writeFileSync(full, html.slice(0, at) + add + html.slice(at));
   console.log('conectado:', file, own ? '(puntajes propios)' : '');
 }
+
+// TGPECES: la portada pide juegos.json siempre fresco; con ?v=<contenido> abre la versión nueva aunque el navegador tenga guardada una vieja
+// (Neocities no manda Cache-Control). Solo en la copia que se sube.
+const lista = path.join(process.argv[2] || 'public', 'juegos.json'), pez = path.join(dir, 'tgpeces.html');
+if (fs.existsSync(lista) && fs.existsSync(pez)) {
+  const v = require('crypto').createHash('sha1').update(fs.readFileSync(pez)).digest('hex').slice(0, 8);
+  const j = fs.readFileSync(lista, 'utf8'), n = j.replace(/"src":\s*"juegos\/tgpeces\.html[^"]*"/, '"src":"juegos/tgpeces.html?v=' + v + '"');
+  if (n === j) console.log('AVISO: no se encontró TGPECES en juegos.json');
+  JSON.parse(n); fs.writeFileSync(lista, n); console.log('versión en juegos.json: tgpeces', v);
+}
