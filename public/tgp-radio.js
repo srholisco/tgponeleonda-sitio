@@ -91,7 +91,7 @@
           w.bind(E.PLAY_PROGRESS, function (e) { o.p = e.currentPosition / 1000; });
           w.bind(E.ERROR, function () { o.fallo && o.fallo(); });
           var act = t.sc;
-          o.load = function (x, s) { o.suena = false; var ir = function () { w.play(); setTimeout(function () { w.seekTo(Math.max(0, s + .4) * 1000); w.setVolume(S.mudo ? 0 : S.vol); }, 400); }; if (x.sc === act && listo) ir(); else { act = x.sc; w.load(x.sc, { auto_play: false, visual: true, callback: ir }); } };
+          o.load = function (x, s) { o.suena = false; var ir = function () { w.play(); setTimeout(function () { w.seekTo(Math.max(0, s + .4) * 1000); w.setVolume(S.vol); }, 400); }; if (x.sc === act && listo) ir(); else { act = x.sc; w.load(x.sc, { auto_play: false, visual: true, callback: ir }); } };
           o.pos = function () { return o.p; }; o.seek = function (s) { w.seekTo(s * 1000); }; o.vol = function (v) { w.setVolume(v); }; o.fin = function () {};
           setTimeout(function () { no(new Error('SoundCloud no respondió')); }, 12000);
         });
@@ -121,7 +121,7 @@
     var sigue = function () { if (mio === turno && S.on) poner(a, fuentes); };
     var listo = function (o) {
       if (mio !== turno || !S.on) return;
-      pl = o; o.suena = false; o.fallo = sigue; if (S.mudo) o.vol(0); var n = now(); if (n.key !== a.key) { S.clave = ''; return; }
+      pl = o; o.suena = false; o.fallo = sigue; var n = now(); if (n.key !== a.key) { S.clave = ''; return; }
       try { o.load(n.track, n.pos); ultSeek = Date.now(); avisar(); } catch (e) { sigue(); }
     };
     if (pl && pl.tipo === f) return listo(pl);
@@ -153,7 +153,6 @@
     play: function () { if (S.on || !S.lista) return; S.on = true; S.clave = ''; tick(); },
     stop: function () { S.on = false; turno++; S.clave = S.fuente = ''; if (pl) { pl.fin(); pl = null; } S.box.innerHTML = ''; estado('off'); },
     volume: function (v) { if (v === undefined) return S.vol; S.vol = v; if (pl) pl.vol(v); try { localStorage.setItem('tgp-radio-vol', v); } catch (e) {} },
-    mute: function (v) { S.mudo = v; if (pl) pl.vol(v ? 0 : S.vol); },
     now: now, list: function () { return S.lista || []; }, playing: function () { return S.on; }
   };
 })();
