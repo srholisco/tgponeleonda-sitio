@@ -16,6 +16,7 @@ body{display:flex;flex-direction:column}
 .mnv .hd1{position:sticky;top:calc(-14px - env(safe-area-inset-top,0px));z-index:3;display:flex;align-items:center;gap:10px;background:var(--ink);padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px;margin:calc(-14px - env(safe-area-inset-top,0px)) 0 8px!important;line-height:1.5;overflow-wrap:anywhere}.mnv .hd1 .vi{width:24px;height:24px;margin:0}.mhd{font-size:13px;color:var(--gold)}#ml .hd1 h2{flex:1;margin:0;display:flex;align-items:center;gap:10px}
 #kk{position:relative}#kk>.bk{position:absolute;left:12px;top:12px;width:30px;height:28px;z-index:2}.ovb{display:flex;flex-direction:column;max-height:96vh}.ovb>.bk{align-self:flex-start;height:30px;margin-bottom:6px}.ovb>div{min-height:0}#ml .hd1{padding-right:54px}#lgp>.bk{position:sticky;top:0;z-index:1;display:flex;width:32px;height:28px;margin-bottom:6px}#mr .b[id^=rt]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#mr .b[id^=rt] .vi{margin:0}#tum .rw .vi{width:24px;height:24px;margin:0 8px 0 0}
 html.zoom,html.zoom *{touch-action:manipulation!important}#zmx{display:none;position:absolute;z-index:99;transform-origin:0 0;width:auto;padding:10px 12px;font-size:8px;white-space:nowrap}html.zoom #zmx{display:block}
+#upb{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));width:auto;max-width:96vw;padding:9px 12px;font-size:8px;border-color:var(--gold);color:var(--gold)}
 #tur{display:none;position:fixed;z-index:8;pointer-events:none;border:4px solid var(--gold);box-shadow:0 0 0 3px #000,0 0 18px 4px var(--gold);animation:tup 1s steps(2) infinite}@keyframes tup{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#tur{animation:none}}
 #tut{display:none;position:fixed;z-index:8;left:50%;transform:translateX(-50%);width:min(380px,calc(100vw - 20px));pointer-events:none;background:#0c2147;color:var(--paper);border:3px solid var(--gold);box-shadow:0 5px 0 #000;padding:10px}#tut>b{display:block;font-size:7px;font-weight:normal;color:var(--gold);margin-bottom:6px}#tut .tr{display:flex;gap:10px;align-items:center}#tut .ti{flex:none;image-rendering:pixelated}#tut p{font-size:8px;line-height:1.8;margin:0;flex:1;min-width:0}#tut .tf{display:flex;gap:8px;margin-top:10px}#tut .b{pointer-events:auto;font-size:7px;padding:9px 2px}
 body.tut #mp,body.tut #m,body.tut #mr,body.tut #mk{padding-bottom:210px}body.tut #kd{align-items:flex-start}body.tut #kk{max-height:calc(100vh - 220px)}
@@ -2769,6 +2770,20 @@ $('#btu').onclick=tuMenu;
 function tuAuto(n){if(VIS||TU||n>20)return;const o=tuGet();if(clGet('tgpeces.tut')){if(!o.off&&o.c!=null)tuStart(o.c,o.i);return}if(TGs()&&!CLR){setTimeout(()=>tuAuto(n+1),1000);return}if(!tuN()&&!kbMenu()&&!document.getElementById('cf'))tuStart(0)}
 setTimeout(()=>{try{tuAuto(0)}catch(e){}},2500);
 
+/* ===== v122: version nueva. Neocities no manda Cache-Control y el navegador puede seguir abriendo una copia vieja. El juego le pregunta al servidor (no-cache: si no cambio nada es una respuesta vacia, y si cambio renueva la copia guardada)
+   al abrir, cada 15 minutos y al volver a la pestania. Recien abierto y sin tocar nada, recarga solo (una vez por version, para no entrar en bucle); si ya se esta jugando, muestra un boton. La version es la marca tgpeces-version del final del HTML ===== */
+const UPR=/tgpeces-version: v(\d+)/;let upT=0,upU=false,upN=0;
+const upV=()=>{const c=[...document.childNodes].filter(n=>n.nodeType==8).map(n=>n.data).join().match(UPR);return c?+c[1]:0};
+function upGo(){if(!VIS)save();try{sessionStorage.setItem('tgpeces.upd',upN)}catch(e){}location.reload()}
+function upBtn(){let b=$('#upb');if(!b){b=mkEl('button',{className:'b nd',id:'upb',textContent:'HAY VERSION NUEVA: ACTUALIZAR',onclick:upGo});document.body.appendChild(b)}}
+async function upCheck(){const v=upV();if(!v||!/^https?:$/.test(location.protocol)||!/\/tgpeces(\.html)?$/.test(location.pathname))return;upT=Date.now();
+ try{const r=await fetch(location.pathname+location.search,{cache:'no-cache'});if(!r.ok)return;const m=(await r.text()).slice(-400).match(UPR);if(!m||+m[1]<=v)return;upN=+m[1];let did=0;try{did=+sessionStorage.getItem('tgpeces.upd')||0}catch(e){did=upN}
+  if(!upU&&!VIS&&!CL.run&&performance.now()<15000&&did<upN)upGo();else upBtn()}catch(e){}}
+['pointerdown','keydown'].forEach(k=>addEventListener(k,()=>{upU=true},{capture:true,once:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-upT>600000)upCheck()});
+setInterval(()=>{if(!document.hidden)upCheck()},900000);
+if(document.readyState=='complete')upCheck();else addEventListener('load',()=>upCheck());
+
 /* v28: al abrir, simular unos minutos para que los peces ya esten repartidos en sus actividades y habitaciones */
 let WRM=false;function warm(){try{if(fish.length<2||RM.filter(r=>r.gx!=null).length<2)return;
  const K=['hu','sq','fu','rt','wk','gp','gw','tp','tw','kp','kw','rp','rw','np','nw','jp','jw','xp','xw','yp','yw','zp','zw'],sv=fish.map(f=>({f,v:K.map(k=>f[k]),tc:{...f.tc},ac:{...f.ac},ag:f.ag,kn:{...f.kn}})),AF0={...AF},ml=ML.length,ri0=ri,rm0=room,lay=layEgg,sx=sfx,tg0=tgp,w0=WS.w,ws0=JSON.parse(JSON.stringify({...WS,w:null})),emt0=emt;
@@ -3460,4 +3475,4 @@ tagAll();warm();try{sessionStorage.removeItem('tgpvb')}catch(e){}
 setTimeout(()=>{try{kidsPull()}catch(e){}},3000);
 
 </script></body></html>
-<!-- tgpeces-version: v121 -->
+<!-- tgpeces-version: v122 -->
