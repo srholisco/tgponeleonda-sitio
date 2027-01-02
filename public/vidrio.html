@@ -260,8 +260,28 @@ function personSpr() {
   PERSON_ROWS.forEach(function (r, j) { for (var i = 0; i < r.length; i++) { if (r[i] === '.') continue; k.fillStyle = PERSON_COL[r[i]]; k.fillRect(i + 1, j + 1, 1, 1) } });
   return (personCv = c);
 }
+/* cuadro pintado por un pez (meta.art del juego: w ancho, p paleta hexadecimal, x pixeles). Viene de la base: se valida todo */
+function artPix(a) {
+  if (!a || typeof a !== 'object' || (a.w !== 64 && a.w !== 32) || typeof a.p !== 'string' || !/^([0-9a-f]{6}){1,36}$/.test(a.p) || typeof a.x !== 'string' || a.x.length > 3100) return null;
+  var A36 = '0123456789abcdefghijklmnopqrstuvwxyz', n = a.w * a.w * 3 / 4, m = a.p.length / 6, o = [], i, j, c, t;
+  if (a.x[0] === 'r') for (i = 1; i < a.x.length; i++) o.push(A36.indexOf(a.x[i]));
+  else if (a.x[0] === 'l') for (i = 1; i + 1 < a.x.length; i += 2) { c = A36.indexOf(a.x[i]); t = A36.indexOf(a.x[i + 1]); if (t < 1 || o.length + t > n) return null; for (j = 0; j < t; j++) o.push(c) }
+  return o.length === n && o.every(function (c) { return c >= 0 && c < m }) ? o : null;
+}
+function artImg(p, art) {
+  var a = artPix(art); if (!a) return null;
+  var q = document.createElement('canvas'); q.width = 96; q.height = 64;
+  var k = q.getContext('2d'), Q = function (c, x, y, w, h) { k.fillStyle = c; k.fillRect(x, y, w, h) }, z = 64 / art.w, i; k.imageSmoothingEnabled = false;
+  Q('#3a3050', 0, 0, 96, 64); for (i = 0; i < 96; i += 8) Q('#413659', i, 0, 4, 56);
+  Q('#6a4a2a', 0, 56, 96, 8); Q('#8a6238', 0, 56, 96, 1); Q('#1b1428', 26, 1, 70, 54); Q('#c9922e', 26, 1, 68, 52); Q('#ffd35a', 26, 1, 68, 1); Q('#ffd35a', 26, 1, 1, 52);
+  a.forEach(function (c, i) { Q('#' + art.p.slice(c * 6, c * 6 + 6), 28 + i % art.w * z, 3 + (i / art.w | 0) * z, z, z) });
+  var c = spr(cleanLook(p.look) || GENERIC), e = Math.min(1, 24 / c.width), w = c.width * e | 0, h = c.height * e | 0;
+  k.drawImage(c, 1 + ((24 - w) >> 1), 54 - h, w, h);
+  q.className = 'pimg'; q.setAttribute('role', 'img'); q.setAttribute('aria-label', 'Cuadro pintado por ' + safeName(p.fish_name, 'un pez')); return q;
+}
 function postImg(p) {
   var meta = p.meta && typeof p.meta === 'object' ? p.meta : {};
+  if (p.kind === 'pez' && meta.k === 'paint') { var ar = artImg(p, meta.art); if (ar) return ar }
   var ik = typeof meta.ik === 'string' && Object.prototype.hasOwnProperty.call(ICN, meta.ik) ? meta.ik : 'star';
   var r = Number.isInteger(meta.r) && meta.r >= -1 && meta.r <= 9 ? meta.r : 0;
   var pid = Number.isInteger(p.id) ? p.id : (Number.isFinite(Number(p.id)) ? Number(p.id) : 0);
@@ -327,7 +347,7 @@ function ago(iso) {
   if (s < 45) return 'ahora'; if (s < 3600) return 'hace ' + Math.round(s / 60) + ' min';
   if (s < 86400) return 'hace ' + Math.round(s / 3600) + ' h'; return 'hace ' + Math.round(s / 86400) + ' d';
 }
-var KINDS = { room: 'cambió de habitación', sleep: 'a dormir', read: 'leyendo', party: 'de fiesta', egg: 'huevo nuevo', taller: 'en el taller', film: 'de película', eat: 'comiendo', toy: 'jugando', game: 'en el arcade', mate: 'en pareja', mood: 'de humor' };
+var KINDS = { room: 'cambió de habitación', sleep: 'a dormir', read: 'leyendo', party: 'de fiesta', egg: 'huevo nuevo', taller: 'en el taller', film: 'de película', eat: 'comiendo', toy: 'jugando', game: 'en el arcade', mate: 'en pareja', mood: 'de humor', paint: 'subió su cuadro' };
 function kindLabel(meta) { var k = meta && typeof meta === 'object' ? meta.k : null; return typeof k === 'string' && Object.prototype.hasOwnProperty.call(KINDS, k) ? KINDS[k] : null; }
 function isMissing(err) {
   if (!err) return false;
