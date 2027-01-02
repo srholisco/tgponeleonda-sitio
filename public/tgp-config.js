@@ -5,5 +5,5 @@ window.TGP_CONFIG = {
   anonKey: 'sb_publishable_URMAReIs-mIYWcW335o99g_zEMDhuu7',
   // ID de cliente OAuth de Google (público, termina en .apps.googleusercontent.com) para dar me gusta y suscribirse
   // desde RADIO TGP sin salir del sitio. Vacío: esos botones abren YouTube. El "client secret" NUNCA va acá.
-  youtubeClientId: ''
+  youtubeClientId: '522646034533-ghku9e59mb54p43g2e3hjrpeudn6rna7.apps.googleusercontent.com'
 };
